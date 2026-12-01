@@ -1,0 +1,35 @@
+:root {
+  /* Smart Photo Organizer — brand tokens */
+  --spo-charcoal: #252725;
+  --spo-sage: #89977D;
+  --spo-amber: #D4A45E;
+  --spo-sand: #D9CDBB;
+  --spo-ivory: #F5F1E8;
+  --spo-deep-sage: #69785E;
+  --spo-soft-sage: #B9B99A;
+
+  --spo-font-brand: "Montserrat", Arial, sans-serif;
+  --spo-font-ui: "Inter", system-ui, sans-serif;
+
+  color-scheme: light;
+  --spo-bg: var(--spo-ivory);
+  --spo-surface: #FFFFFF;
+  --spo-surface-muted: #EEE8DE;
+  --spo-text: var(--spo-charcoal);
+  --spo-text-muted: #666A62;
+  --spo-border: #D9D4C9;
+  --spo-accent: var(--spo-sage);
+  --spo-highlight: var(--spo-amber);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --spo-bg: #20231F;
+  --spo-surface: #2B2F29;
+  --spo-surface-muted: #343930;
+  --spo-text: var(--spo-ivory);
+  --spo-text-muted: #C2C4BA;
+  --spo-border: #4A5046;
+  --spo-accent: var(--spo-sage);
+  --spo-highlight: var(--spo-amber);
+}

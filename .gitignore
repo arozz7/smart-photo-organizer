@@ -1,0 +1,75 @@
+# Test artifacts
+vitest_env.txt
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Local Data & Database
+dbs/
+scan_results.json
+test-exif.js
+
+# AI Agent Memory
+.gemini/
+.claude/
+
+# Generated Files
+vectors.index
+
+# Python
+.venv
+__pycache__/
+*.pyc
+*.pkl
+lint_*.txt
+verify_*.py
+verify_*.js
+
+# Debug output files
+debug_*.txt
+full_debug_output.txt
+output_vlm.txt
+inspect_schema.py
+nul
+
+# AI Models (binary)
+models/
+# Downloaded by the app, or by the face-restore library: never stored in the repository
+src/python/weights/
+gfpgan/weights/
+
+# App Build Artifacts
+dist/
+dist-electron/
+release/
+# scripts/release/ holds source (packaging hooks), not build output
+!/scripts/release/
+python-dist/
+build-temp/
+*.exe
+*.7z
+*.zip
+*.msi
+*.nupkg

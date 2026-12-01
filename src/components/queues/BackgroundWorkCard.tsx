@@ -1,0 +1,61 @@
+/**
+ * BackgroundWorkCard
+ *
+ * Queues page card: the jobs the app does in the background. Face grouping, and the face repair while it is needed.
+ */
+
+import { useAI } from '../../context/AIContext'
+import type { GroupingStatus } from '../../../electron/core/services/groupingStatus'
+import { formatDuration } from '../../utils/queueEstimate'
+import { FaceRepairRow } from './FaceRepairRow'
+import { ProgressBar } from './ProgressBar'
+import { StatusRow, type Tone } from './StatusRow'
+
+const format = (n: number) => n.toLocaleString('en-US')
+const clockTime = (at: number) => new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+
+function describeState({ state, waitingFor, retryAt }: GroupingStatus): { tone: Tone; words: string } {
+    switch (state) {
+        case 'running': return { tone: 'busy', words: 'Running' }
+        case 'waiting': return { tone: 'warn', words: waitingFor === 'recheck' ? 'Waiting for the face re-check' : 'Waiting for the scan' }
+        case 'retrying': return { tone: 'warn', words: retryAt ? `Trying again at ${clockTime(retryAt)}` : 'Trying again soon' }
+        case 'idle': return { tone: 'good', words: 'Nothing to group' }
+    }
+}
+
+function timeLeft({ state, secondsLeft }: GroupingStatus): string {
+    if (state !== 'running') return ''
+    if (secondsLeft === null) return 'Time left is shown shortly'
+    return secondsLeft < 60 ? 'Less than a minute left' : `About ${formatDuration(secondsLeft)} left`
+}
+
+function GroupingRow({ status }: { status: GroupingStatus }) {
+    const { tone, words } = describeState(status)
+
+    return (
+        <div className="space-y-1 text-sm">
+            <StatusRow label="Face grouping" tone={tone}>{words}</StatusRow>
+            {status.state !== 'idle' && (
+                <>
+                    <ProgressBar label="Face grouping progress" done={status.offset} total={status.total} />
+                    <div className="flex justify-between gap-4 text-xs text-gray-400 tabular-nums">
+                        <span>{format(status.offset)} grouped, {format(status.remaining)} left</span>
+                        <span>{timeLeft(status)}</span>
+                    </div>
+                </>
+            )}
+        </div>
+    )
+}
+
+export function BackgroundWorkCard() {
+    const { bucketingStatus } = useAI()
+
+    return (
+        <div className="bg-gray-800 p-6 rounded-lg border border-gray-700 space-y-3">
+            <h3 className="text-lg font-medium text-white">Background Work</h3>
+            <GroupingRow status={bucketingStatus} />
+            <FaceRepairRow />
+        </div>
+    )
+}
