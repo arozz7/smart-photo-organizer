@@ -8,7 +8,6 @@ import { useAI } from '../context/AIContext'
 import { useScan } from '../context/ScanContext'
 import { usePeopleCluster } from '../hooks/usePeopleCluster'
 import { useBuckets } from '../hooks/useBuckets'
-// import { useMergedBuckets } from '../hooks/useMergedBuckets' // Removed Suggestions Tab
 import { useDiscoveryMerge } from '../hooks/useDiscoveryMerge'
 import { useIgnoredFaces } from '../hooks/useIgnoredFaces'
 import { useBackgroundFaces } from '../hooks/useBackgroundFaces'

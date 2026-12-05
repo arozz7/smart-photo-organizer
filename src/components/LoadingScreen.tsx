@@ -34,10 +34,6 @@ export default function LoadingScreen({ onReady }: { onReady: () => void }) {
 
         nextStep()
 
-        // Real event listener if we had backend emitting 'ready'
-        // @ts-ignore
-        // window.ipcRenderer.on('backend-ready', () => onReady())
-
     }, [])
 
     return (

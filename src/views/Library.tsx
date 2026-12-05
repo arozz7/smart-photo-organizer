@@ -5,7 +5,6 @@ import { useAlert } from '../context/AlertContext'
 import { VirtuosoGrid } from 'react-virtuoso'
 import { useFlexZoom } from '../hooks/useFlexZoom'
 
-// import AIStatus from '../components/AIStatus'
 import ScanErrorsModal from '../components/ScanErrorsModal'
 import SettingsModal from '../components/SettingsModal'
 import SendToButton from '../components/SendToButton'
@@ -388,10 +387,7 @@ export default function Library() {
                     )}
                 </div >
 
-                {/* AI Status Indicator */}
                 < div className="flex items-center gap-2" >
-                    {/* AIStatus moved to StatusBar */}
-
                     {
                         scanErrors.length > 0 && (
                             <button
