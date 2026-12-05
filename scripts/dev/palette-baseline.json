@@ -16,11 +16,6 @@
       "whiteBlack": 3,
       "raw": 0
     },
-    "src/components/AIStatusIndicator.tsx": {
-      "palette": 17,
-      "whiteBlack": 0,
-      "raw": 0
-    },
     "src/components/AllFacesModal.tsx": {
       "palette": 40,
       "whiteBlack": 8,
@@ -64,11 +59,6 @@
     "src/components/ClusterToolbar.tsx": {
       "palette": 40,
       "whiteBlack": 1,
-      "raw": 0
-    },
-    "src/components/ConfirmationModal.tsx": {
-      "palette": 16,
-      "whiteBlack": 6,
       "raw": 0
     },
     "src/components/CreativeOperationsBar.tsx": {
@@ -209,11 +199,6 @@
     "src/components/LayerRow.tsx": {
       "palette": 24,
       "whiteBlack": 3,
-      "raw": 0
-    },
-    "src/components/Layout.tsx": {
-      "palette": 15,
-      "whiteBlack": 4,
       "raw": 0
     },
     "src/components/LibraryPhotoPickerModal.tsx": {
@@ -501,11 +486,6 @@
       "whiteBlack": 14,
       "raw": 0
     },
-    "src/components/StatusBar.tsx": {
-      "palette": 23,
-      "whiteBlack": 0,
-      "raw": 0
-    },
     "src/components/TargetedScanModal.tsx": {
       "palette": 42,
       "whiteBlack": 12,
@@ -515,26 +495,6 @@
       "palette": 0,
       "whiteBlack": 0,
       "raw": 17
-    },
-    "src/components/ui/ActionDropdown.tsx": {
-      "palette": 14,
-      "whiteBlack": 2,
-      "raw": 0
-    },
-    "src/components/ui/EmptyState.tsx": {
-      "palette": 5,
-      "whiteBlack": 1,
-      "raw": 0
-    },
-    "src/components/ui/Spinner.tsx": {
-      "palette": 1,
-      "whiteBlack": 0,
-      "raw": 0
-    },
-    "src/components/ui/ToastNotification.tsx": {
-      "palette": 19,
-      "whiteBlack": 2,
-      "raw": 0
     },
     "src/components/UnscannedPhotosCard.tsx": {
       "palette": 11,

@@ -50,7 +50,24 @@
 
 @layer base {
   *:focus-visible {
-    outline: 2px solid var(--color-indigo-500);
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
+}
+
+/* Hover and pressed fills are derived from the tokens by a rule, not tokens of their own (shared guidelines; the mixing shares are checked in tests/frontend/unit/tokens). */
+@utility bg-accent-hover {
+  background-color: color-mix(in srgb, var(--accent), var(--text-primary) 12%);
+}
+@utility bg-accent-pressed {
+  background-color: color-mix(in srgb, var(--accent), var(--text-primary) 24%);
+}
+@utility bg-pressed {
+  background-color: color-mix(in srgb, var(--surface-3), var(--text-primary) 8%);
+}
+@utility bg-danger-hover {
+  background-color: color-mix(in srgb, var(--surface-1), var(--danger) 6%);
+}
+@utility bg-danger-pressed {
+  background-color: color-mix(in srgb, var(--surface-1), var(--danger) 10%);
 }

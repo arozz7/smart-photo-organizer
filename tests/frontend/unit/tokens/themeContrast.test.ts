@@ -151,3 +151,22 @@ describe('the Tailwind mapping', () => {
         }
     });
 });
+
+describe('derived states and focus in index.css', () => {
+    const index = fs.readFileSync(path.resolve(__dirname, '../../../../src/index.css'), 'utf8');
+    const utility = (name: string) => index.match(new RegExp(`@utility ${name} [{]([^}]*)[}]`))?.[1] ?? '';
+
+    it.each([
+        ['bg-accent-hover', 'var(--accent), var(--text-primary) 12%'],
+        ['bg-accent-pressed', 'var(--accent), var(--text-primary) 24%'],
+        ['bg-pressed', 'var(--surface-3), var(--text-primary) 8%'],
+        ['bg-danger-hover', 'var(--surface-1), var(--danger) 6%'],
+        ['bg-danger-pressed', 'var(--surface-1), var(--danger) 10%'],
+    ])('defines %s with the mixing share the contrast tests check', (name, mixed) => {
+        expect(utility(name)).toContain(`color-mix(in srgb, ${mixed})`);
+    });
+
+    it('draws the keyboard focus ring in the accent', () => {
+        expect(index).toMatch(/\*:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--accent\)/);
+    });
+});

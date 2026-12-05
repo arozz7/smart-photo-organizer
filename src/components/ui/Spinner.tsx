@@ -14,7 +14,7 @@ export const Spinner: React.FC<SpinnerProps> = ({ className = '', size = 'md' })
 
     return (
         <div
-            className={`animate-spin rounded-full border-gray-200 border-t-indigo-600 ${sizeClasses[size]} ${className}`}
+            className={`animate-spin rounded-full border-border-strong border-t-accent ${sizeClasses[size]} ${className}`}
             role="status"
             aria-label="loading"
         >
