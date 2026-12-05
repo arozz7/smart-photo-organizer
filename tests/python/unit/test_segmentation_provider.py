@@ -47,8 +47,6 @@ def _make_full_mock():
                 "video": False,
             }
 
-        def cleanup(self) -> None:
-            pass
 
     return FullMockProvider
 

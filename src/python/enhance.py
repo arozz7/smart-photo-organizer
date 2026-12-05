@@ -82,9 +82,6 @@ class Enhancer:
                         progress_callback(current_size, total_size)
         return save_path
 
-    def _download_model(self, model_name):
-        # Legacy/Internal use
-        return self.download_model_with_progress(model_name)
 
     def download_model_at_url(self, url, save_path, progress_callback=None):
         if os.path.exists(save_path):
