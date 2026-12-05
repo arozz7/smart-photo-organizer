@@ -227,13 +227,15 @@ export class PythonAIProvider implements IAIProvider, IService {
 
     private closeEngine(child: ChildProcess): Promise<void> {
         return new Promise(resolve => {
+            const startedAt = Date.now();
             const timer = setTimeout(() => {
-                logger.warn('[PythonAIProvider] The engine did not exit in time; ending it.');
+                logger.warn(`[PythonAIProvider] The engine did not exit in ${Date.now() - startedAt} ms after its input was closed; ending it.`);
                 child.kill();
                 resolve();
             }, EXIT_GRACE_MS);
-            child.once('close', () => {
+            child.once('close', (code, signal) => {
                 clearTimeout(timer);
+                logger.info(`[PythonAIProvider] The engine exited ${Date.now() - startedAt} ms after its input was closed (code ${code}, signal ${signal}).`);
                 resolve();
             });
             child.stdin?.end();

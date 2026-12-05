@@ -1,4 +1,5 @@
 import sys
+import atexit
 import json
 import logging
 import time
@@ -653,7 +654,9 @@ def main_loop():
     while True:
         try:
             line = sys.stdin.readline()
-            if not line: break
+            if not line:
+                logger.info("Input closed: the app is shutting the engine down.")
+                break
             line = line.strip()
             if not line: continue
             # Parse the line as JSON
@@ -689,8 +692,11 @@ def main_loop():
 
 if __name__ == '__main__':
     # The engine talks to the app through stdin/stdout.
+    # Shutdown timing: these lines show how long the engine takes between its input closing, the end of the loop and the end of the process.
+    atexit.register(lambda: logger.info("Engine process is exiting (exit handlers running)."))
     try:
         main_loop()
+        logger.info("Command loop ended.")
     except Exception as e:
         logger.critical(f"FATAL ERROR in Python Backend: {e}")
         import traceback
