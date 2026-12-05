@@ -1,4 +1,5 @@
 import { useState, useEffect, memo } from 'react'
+import { storedClusterSuggestion, suggestionBasis } from '../utils/clusterSuggestion'
 import { Face } from '../types'
 import FaceThumbnail from './FaceThumbnail'
 import { useScan } from '../context/ScanContext'
@@ -78,45 +79,17 @@ const ClusterRow = memo(({
             return;
         }
 
-        // 1. Check for stored suggestions (Scan-Time Tiering)
-        // We look for a consensus or majority suggestion in the cluster
-        const suggestionCounts = new Map<number, number>();
-        let maxCount = 0;
-        let bestStoredId: number | null = null;
-
-        for (const f of clusterFaces) {
-            if (f.suggested_person_id) {
-                const count = (suggestionCounts.get(f.suggested_person_id) || 0) + 1;
-                suggestionCounts.set(f.suggested_person_id, count);
-                if (count > maxCount) {
-                    maxCount = count;
-                    bestStoredId = f.suggested_person_id;
-                }
-            }
-        }
-
-        if (bestStoredId) {
-            const person = people.find(p => p.id === bestStoredId);
-            if (person) {
-                // Determine similarity from match_distance of the faces
-                // Use the best (lowest) distance found for this person
-                const bestDist = Math.min(...clusterFaces
-                    .filter(f => f.suggested_person_id === bestStoredId && f.match_distance !== undefined)
-                    .map(f => f.match_distance || 1));
-
-                const suggestionData = {
-                    personId: person.id,
-                    personName: person.name,
-                    similarity: 1 / (1 + bestDist)
-                };
-                setSuggestion(suggestionData);
-                onSuggestionFound?.(index, suggestionData);
-                return; // Skip expensive matchBatch if we have a stored suggestion
-            }
+        // 1. Check for stored suggestions (Scan-Time Tiering): the person most of the group was matched to.
+        // Faces turned away from the camera never count (see suggestionBasis).
+        const stored = storedClusterSuggestion(clusterFaces, people);
+        if (stored) {
+            setSuggestion(stored);
+            onSuggestionFound?.(index, stored);
+            return; // Skip expensive matchBatch if we have a stored suggestion
         }
 
         // 2. Fallback to Real-time Matching (for old scans or unassigned)
-        const sampleDescriptors = clusterFaces
+        const sampleDescriptors = suggestionBasis(clusterFaces)
             .slice(0, 5)
             .map(f => f.descriptor)
             .filter(d => d && d.length > 0);

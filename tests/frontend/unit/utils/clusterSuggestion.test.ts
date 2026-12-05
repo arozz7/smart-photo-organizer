@@ -1,0 +1,44 @@
+import { describe, it, expect } from 'vitest';
+import { suggestionBasis, storedClusterSuggestion } from '../../../../src/utils/clusterSuggestion';
+
+const face = (id: number, pose_yaw: number | null, suggested_person_id?: number, match_distance?: number) =>
+    ({ id, pose_yaw, suggested_person_id, match_distance });
+const people = [{ id: 7, name: 'Pat' }, { id: 8, name: 'Sam' }];
+
+describe('suggestionBasis', () => {
+    it('is the forward-facing faces of a group that mostly faces the camera', () => {
+        const faces = [face(1, 0), face(2, 20), face(3, 80)];
+
+        expect(suggestionBasis(faces).map(f => f.id)).toEqual([1, 2]);
+    });
+
+    it('is empty for a group that mostly turns away (backs of heads, ears)', () => {
+        const faces = [face(1, 0), face(2, 80), face(3, -85), face(4, null)];
+
+        expect(suggestionBasis(faces)).toEqual([]);
+    });
+});
+
+describe('storedClusterSuggestion', () => {
+    it('suggests the person most of the group was already matched to, using the closest distance', () => {
+        const faces = [face(1, 0, 7, 0.5), face(2, 10, 7, 0.3), face(3, 5, 8, 0.2)];
+
+        expect(storedClusterSuggestion(faces, people)).toEqual({ personId: 7, personName: 'Pat', similarity: 1 / (1 + 0.3) });
+    });
+
+    it('ignores stored matches on turned-away faces', () => {
+        const faces = [face(1, 0), face(2, 5), face(3, 10), face(4, 90, 8, 0.4), face(5, 90, 8, 0.4)];
+
+        expect(storedClusterSuggestion(faces, people)).toBeNull();
+    });
+
+    it('gives nothing for a group of turned-away faces even when all carry a stored match', () => {
+        const faces = [face(1, 90, 7, 0.4), face(2, -70, 7, 0.4)];
+
+        expect(storedClusterSuggestion(faces, people)).toBeNull();
+    });
+
+    it('gives nothing when the matched person is not in the list', () => {
+        expect(storedClusterSuggestion([face(1, 0, 99, 0.4)], people)).toBeNull();
+    });
+});

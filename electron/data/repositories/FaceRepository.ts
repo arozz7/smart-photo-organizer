@@ -343,6 +343,12 @@ export class FaceRepository {
         }));
     }
 
+    /** Head angle (yaw, degrees; null when unknown) of every face that has no person and is not ignored. */
+    static getUnassignedYaws(): Map<number, number | null> {
+        const rows = getDB().prepare('SELECT id, pose_yaw FROM faces WHERE person_id IS NULL AND (is_ignored = 0 OR is_ignored IS NULL)').all() as { id: number; pose_yaw: number | null }[];
+        return new Map(rows.map(row => [row.id, row.pose_yaw]));
+    }
+
     /**
      * Get faces with their descriptors for a specific person.
      * Used for outlier detection analysis.

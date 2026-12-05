@@ -442,6 +442,21 @@ describe('FaceRepository', () => {
         });
     });
 
+    describe('getUnassignedYaws', () => {
+        it('maps each unassigned, non-ignored face to its head angle (null when unknown)', () => {
+            const photoId = seedPhoto(db);
+            const personId = seedPerson(db, 'Named');
+            const turned = seedFace(db, photoId, { person_id: null, pose_yaw: -80 });
+            const unknown = seedFace(db, photoId, { person_id: null, pose_yaw: null });
+            seedFace(db, photoId, { person_id: personId, pose_yaw: 5 }); // assigned
+            seedFace(db, photoId, { person_id: null, is_ignored: 1, pose_yaw: 5 }); // ignored
+
+            const result = FaceRepository.getUnassignedYaws();
+
+            expect(result).toEqual(new Map([[turned, -80], [unknown, null]]));
+        });
+    });
+
     // ==========================================
     // Phase 56: VLM Verification Methods
     // ==========================================

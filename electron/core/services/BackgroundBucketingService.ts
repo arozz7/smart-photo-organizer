@@ -1,5 +1,6 @@
 import { getDB } from '../../db';
 import { BACKGROUND } from '../interfaces/IAIProvider';
+import { isSuggestible } from './suggestionEligibility';
 import { getAISettings } from '../../store';
 import { FaceRepository } from '../../data/repositories/FaceRepository';
 import { PersonRepository } from '../../data/repositories/PersonRepository';
@@ -307,6 +308,13 @@ export class BackgroundBucketingService implements IService {
             if (!face.descriptor) {
                 // If no descriptor, we cannot bucket it. Mark as processed.
                 this.saveGrouped(1, () => FaceRepository.setNeedsBucketing([face.id], false));
+                processedCount++;
+                continue;
+            }
+
+            // A face turned away from the camera has no features the match could rely on: it is grouped with look-alikes instead.
+            if (!isSuggestible(face.pose_yaw)) {
+                remainingFaces.push(face);
                 processedCount++;
                 continue;
             }

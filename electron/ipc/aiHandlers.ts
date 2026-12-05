@@ -23,6 +23,7 @@ import { RequestNotAnswered } from '../core/interfaces/RequestNotAnswered';
 import { AnalysisNotSaved } from '../core/services/AnalysisResultSaver';
 import { isEngineUnable } from '../core/services/engineUnable';
 import { aiRuntimeAddress } from '../core/services/aiRuntimeAddress';
+import { clusterMaySuggest, suggestibleOnly } from '../core/services/suggestionEligibility';
 
 const REVIEW_NEEDED_MIN_COHESION = 0.40;
 
@@ -396,9 +397,18 @@ export function registerAIHandlers() {
                     const clusterCentroids: number[][] = [];
                     const validClusterIndices: number[] = [];
 
+                    // A group of faces turned away from the camera (side views, backs of heads) looks alike to the model and
+                    // would match some person by chance, so it carries no suggestion; the rest use only their forward-facing faces.
+                    const yawById = FaceRepository.getUnassignedYaws();
+                    const yawOf = (id: number) => yawById.get(id);
+
                     processedClusters.forEach((clusterIds: number[], idx: number) => {
+                        if (!clusterMaySuggest(clusterIds, yawOf)) {
+                            logger.debug(`[AI] No suggestion for cluster ${idx} (Size: ${clusterIds.length}): most faces are turned away`);
+                            return;
+                        }
                         // Take sample of faces (up to 20 for better stability)
-                        const sampleIds = clusterIds.slice(0, 20);
+                        const sampleIds = suggestibleOnly(clusterIds, yawOf).slice(0, 20);
                         const descriptors = sampleIds.map(id => faceMap.get(id)).filter((d): d is number[] => !!d);
 
                         if (descriptors.length > 0) {
