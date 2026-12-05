@@ -70,11 +70,13 @@ export interface AdvancedFaceConfig {
     strictFalsePositiveMode?: boolean; // Default false
 }
 
+/** The main window's normal (not maximised) size and position, and whether it was maximised. Without a position the system places it. */
 export interface WindowBounds {
     width: number;
     height: number;
-    x: number;
-    y: number;
+    x?: number;
+    y?: number;
+    maximized?: boolean;
 }
 
 export interface QueueConfig {
@@ -176,7 +178,7 @@ export const DEFAULT_CONFIG: AppConfig = {
         autoAssignThreshold: 0.7,       // Scan-time auto-assign distance (what the code already fell back to)
         reviewThreshold: 0.9            // Scan-time review tier distance (what the code already fell back to)
     },
-    windowBounds: { width: 1200, height: 800, x: 0, y: 0 },
+    windowBounds: { width: 1200, height: 800 },
     firstRun: true,
     queue: { batchSize: 0, cooldownSeconds: 60 },
     smartIgnore: {
