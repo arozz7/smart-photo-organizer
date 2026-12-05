@@ -22,19 +22,6 @@ export function registerDBHandlers() {
         } catch (e) { return { success: false, error: String(e) }; }
     });
 
-    // Generic SQL query handler (use sparingly, prefer specific handlers)
-    ipcMain.handle('db:query', async (_, { sql, params = [] }) => {
-        try {
-            const db = getDB();
-            const result = db.prepare(sql).all(...params);
-            return result;
-        } catch (e) {
-            console.error('[Main] db:query failed:', e);
-            return [];
-        }
-    });
-
-
     // --- SCAN ERRORS ---
     ipcMain.handle('db:getScanErrors', async () => {
         try {
@@ -189,11 +176,6 @@ export function registerDBHandlers() {
         return { success: true };
     });
 
-    ipcMain.handle('db:restoreFace', async (_, id) => {
-        FaceRepository.restoreFaces([id]);
-        return { success: true };
-    });
-
     ipcMain.handle('db:removeDuplicateFaces', async () => {
         // return FaceService.removeDuplicateFaces(); // Need to implement
         return { success: false, error: 'Not implemented' };
@@ -214,12 +196,6 @@ export function registerDBHandlers() {
     ipcMain.handle('db:updateFaces', async (_, _args) => {
         // return FaceService.updateFaces(args); // Need to implement
         return { success: false, error: 'Not implemented' };
-    });
-
-    ipcMain.handle('db:deleteFaces', async (_, faceIds) => {
-        FaceRepository.deleteFaces(faceIds);
-
-        return { success: true };
     });
 
     ipcMain.handle('db:recalculatePersonModel', async (_, personId) => {
@@ -452,16 +428,6 @@ export function registerDBHandlers() {
             return { success: true, confirmed: faceIds.length };
         } catch (error) {
             console.error('[Main] db:confirmFaces failed:', error);
-            return { success: false, error: String(error) };
-        }
-    });
-
-    ipcMain.handle('db:unconfirmFaces', async (_, faceIds: number[]) => {
-        try {
-            await PersonService.setFacesConfirmed(faceIds, false);
-            return { success: true, unconfirmed: faceIds.length };
-        } catch (error) {
-            console.error('[Main] db:unconfirmFaces failed:', error);
             return { success: false, error: String(error) };
         }
     });
@@ -752,10 +718,6 @@ export function registerDBHandlers() {
         return PersonRepository.getActiveAlerts(personId);
     });
 
-    ipcMain.handle('person:getPeopleWithAlerts', async () => {
-        return PersonRepository.getPeopleWithActiveAlerts();
-    });
-
     ipcMain.handle('person:dismissAlert', async (_, alertId: number) => {
         PersonRepository.dismissAlert(alertId);
         return { success: true };
@@ -908,24 +870,6 @@ export function registerDBHandlers() {
         }
     });
 
-
-    // Recovered Faces
-    ipcMain.handle('db:getRecoveredFaces', async () => {
-        try {
-            return { success: true, faces: BucketRepository.getRecoveredFaces() };
-        } catch (e) {
-            return { success: false, error: String(e) };
-        }
-    });
-
-    ipcMain.handle('db:recoverFaces', async (_, faceIds) => {
-        try {
-            BucketRepository.recoverFaces(faceIds);
-            return { success: true };
-        } catch (e) {
-            return { success: false, error: String(e) };
-        }
-    });
 
     // --- ADVANCED FILTERING (Phase: v0.6.5) ---
 

@@ -13,7 +13,6 @@ import { captionsRunInScan } from '../core/services/captionTiming';
 import { backgroundIdleGraceMs } from '../core/services/backgroundPolicy';
 import { AppStateRepository } from '../data/repositories/AppStateRepository';
 import { rebuildFaceIndexFromNamedFaces } from '../core/services/FaissIndexService';
-import { toIndexFaces } from '../core/services/faissSync';
 import { hiddenFromReview, withoutHidden, countWithoutHidden } from '../core/services/reviewHiding';
 import { toUngroupableCentroids } from '../core/services/ungroupableCentroids';
 import { clusterUnassignedFaces } from '../core/services/ReviewClustering';
@@ -319,11 +318,6 @@ export function registerAIHandlers() {
         return await pythonProvider.sendRequest('save_vector_index', {}, 120000);
     });
 
-    ipcMain.handle('ai:addFacesToVectorIndex', async (_event, { vectors, ids }) => {
-        // The AI backend reads { faces: [{ id, descriptor }] }; it ignores any other shape and still reports success.
-        return await pythonProvider.sendRequest('add_faces_to_vector_index', { faces: toIndexFaces(vectors, ids) }, 180000);
-    });
-
     ipcMain.handle('ai:getUnassignedCount', async () => {
         // Use getFacesNeedingBucketingCount or similar, or just a direct query for speed
         // Logic should match getUnassignedDescriptors but just COUNT(*)
@@ -550,10 +544,6 @@ export function registerAIHandlers() {
         }
     });
 
-    ipcMain.handle('ai:searchIndex', async (_event, { descriptor, k, threshold }) => {
-        return await pythonProvider.sendRequest('search_index', { descriptor, k, threshold });
-    });
-
     ipcMain.handle('ai:matchFace', async (_event, { descriptor, options }) => {
         // Wrap searchFn for the modular Matcher
         const searchFn = async (d: number[][], k?: number, t?: number) => pythonProvider.searchFaces(d, k, t);
@@ -669,16 +659,6 @@ export function registerAIHandlers() {
         } catch (e) {
             logger.error(`[Main] ai:debugCluster failed: ${e}`);
             return { error: String(e) };
-        }
-    });
-
-    // [Phase 56] VLM Face Verification
-    ipcMain.handle('ai:verifyFace', async (_event, { imagePath, box }) => {
-        try {
-            return await pythonProvider.verifyFace(imagePath, box);
-        } catch (e) {
-            logger.error(`[IPC] ai:verifyFace failed: ${e}`);
-            return { is_face: null, confidence: 0, error: String(e) };
         }
     });
 

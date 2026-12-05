@@ -176,36 +176,4 @@ export class BucketRepository {
             face_ids: row.face_ids_str ? row.face_ids_str.split(',').map(Number) : []
         }));
     }
-    /**
-     * Get faces that are currently ignored but have been assigned to a bucket (potential background recovery).
-     */
-    static getRecoveredFaces() {
-        const db = getDB();
-        return db.prepare(`
-            SELECT 
-                f.id, ph.file_path, f.box_json as box, f.bucket_id, ph.width, ph.height,
-                b.bucket_type,
-                p.name as suggested_name, 
-                p.id as suggested_person_id
-            FROM faces f
-            JOIN photos ph ON f.photo_id = ph.id
-            JOIN face_buckets b ON f.bucket_id = b.id
-            LEFT JOIN people p ON b.suggested_person_id = p.id
-            WHERE f.is_ignored = 1
-            ORDER BY b.updated_at DESC
-        `).all();
-    }
-
-    /**
-     * Recover faces by un-ignoring them.
-     */
-    static recoverFaces(faceIds: number[]): void {
-        if (faceIds.length === 0) return;
-        const db = getDB();
-        const stmt = db.prepare('UPDATE faces SET is_ignored = 0 WHERE id = ?');
-        const transaction = db.transaction((ids: number[]) => {
-            for (const id of ids) stmt.run(id);
-        });
-        transaction(faceIds);
-    }
 }
