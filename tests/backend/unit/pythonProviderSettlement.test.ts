@@ -225,16 +225,15 @@ describe('PythonAIProvider: every request ends exactly once', () => {
         });
     });
 
-    it('passes "not answered" on from the face check, region detection and age estimate instead of reporting a result', async () => {
+    it('passes "not answered" on from the face check and region detection instead of reporting a result', async () => {
         const { provider } = await setup();
         const check = track(provider.verifyFace('a.jpg', { x1: 0, y1: 0, x2: 1, y2: 1 }));
         const region = track(provider.detectFacesInRegion('a.jpg', { x: 0, y: 0, width: 1, height: 1 }));
-        const age = track(provider.extractAgeFromFace({ faceId: 1, photoId: 1, filePath: 'a.jpg', previewPath: null, box: '{}' }));
 
         void provider.stop();
         await vi.advanceTimersByTimeAsync(10_000);
 
-        expect([check.outcome, region.outcome, age.outcome]).toEqual(['shutdown', 'shutdown', 'shutdown']);
+        expect([check.outcome, region.outcome]).toEqual(['shutdown', 'shutdown']);
     });
 
     it('still reports an error the engine answered with as a result of the check', async () => {

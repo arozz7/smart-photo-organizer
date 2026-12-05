@@ -417,55 +417,6 @@ export class PythonAIProvider implements IAIProvider, IService {
     }
 
     /**
-     * Extract age and pose from a face crop for age/pose backfill.
-     * Used by BackgroundAgeRescanService.
-     */
-    async extractAgeFromFace(faceData: {
-        faceId: number;
-        photoId: number;
-        filePath: string;
-        previewPath: string | null;
-        box: string;
-    }, requestOptions?: RequestOptions): Promise<{
-        age: number | null;
-        gender: string | null;
-        poseYaw: number | null;
-        posePitch: number | null;
-        poseRoll: number | null;
-        descriptorV2: number[] | null;
-        failureReason: string | null
-    }> {
-        try {
-            const result = await this.sendRequest('extract_age', {
-                faceId: faceData.faceId,
-                photoId: faceData.photoId,
-                filePath: faceData.filePath,
-                previewPath: faceData.previewPath,
-                box: faceData.box
-            }, 30000, requestOptions);
-
-            if (result.error) {
-                throw new Error(result.error);
-            }
-
-            return {
-                age: result.age ?? null,
-                gender: result.gender ?? null,
-                poseYaw: result.poseYaw ?? null,
-                posePitch: result.posePitch ?? null,
-                poseRoll: result.poseRoll ?? null,
-                descriptorV2: result.descriptorV2 ?? null,
-                failureReason: result.failureReason ?? null
-            };
-        } catch (e) {
-            if (e instanceof RequestNotAnswered) throw e;
-            const msg = e instanceof Error ? e.message : String(e);
-            logger.error(`[PythonAIProvider] extractAgeFromFace failed:`, e);
-            return { age: null, gender: null, poseYaw: null, posePitch: null, poseRoll: null, descriptorV2: null, failureReason: `exception:${msg.slice(0, 50)}` };
-        }
-    }
-
-    /**
      * Verify if a detected region is actually a human face using VLM.
      * Used by BackgroundVerificationService (Phase 56).
      */
