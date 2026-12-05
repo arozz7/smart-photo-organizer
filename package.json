@@ -8,6 +8,7 @@
     "postinstall": "electron-rebuild -f -w better-sqlite3",
     "dev": "vite",
     "build:python": "node scripts/build-python.js",
+    "icons": "node scripts/branding/make-icons.cjs",
     "build:runtime": "node scripts/build-runtime.js",
     "build": "npm run build:python && tsc && vite build && electron-builder",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives",
