@@ -9,6 +9,7 @@
     "dev": "vite",
     "build:python": "node scripts/build-python.js",
     "icons": "node scripts/branding/make-icons.cjs",
+    "tokens:baseline": "node scripts/dev/palette-scan.cjs --write",
     "build:runtime": "node scripts/build-runtime.js",
     "build": "npm run build:python && tsc && vite build && electron-builder",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives",
