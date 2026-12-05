@@ -7,8 +7,6 @@ interface PhotoMetadataProps {
     tags: string[]
     newTag: string
     setNewTag: (t: string) => void
-    isScanning: boolean
-    setIsScanning: (b: boolean) => void
     onGoToFolder: () => void
     onTagsChanged: () => void
 }

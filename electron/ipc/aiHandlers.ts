@@ -554,12 +554,6 @@ export function registerAIHandlers() {
         }
     });
 
-    ipcMain.handle('ai:matchFace', async (_event, { descriptor, options }) => {
-        // Wrap searchFn for the modular Matcher
-        const searchFn = async (d: number[][], k?: number, t?: number) => pythonProvider.searchFaces(d, k, t);
-        return await FaceService.matchFace(descriptor, { ...options, searchFn });
-    });
-
     ipcMain.handle('ai:matchBatch', async (_event, { descriptors, options }) => {
         const searchFn = async (d: number[][], k?: number, t?: number) => pythonProvider.searchFaces(d, k, t, 300000);
         return await FaceService.matchBatch(descriptors, { ...options, searchFn });

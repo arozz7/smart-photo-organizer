@@ -84,68 +84,6 @@ describe('FaceService', () => {
     };
 
     // ==========================================
-    // matchFace
-    // ==========================================
-    describe('matchFace', () => {
-        it('should return null if descriptor is invalid', async () => {
-            const result = await FaceService.matchFace(null);
-            expect(result).toBeNull();
-        });
-
-        it('should match against centroids first', async () => {
-            // Arrange
-            const descriptor = createNormalized([1.0, 0.0]);
-            const candidates = [
-                { id: 1, name: 'Alice', mean: createNormalized([0.99, 0.01]) } // Very close
-            ];
-            vi.mocked(PersonRepository.getPeopleWithDescriptors).mockReturnValue(candidates);
-
-            // Act
-            const result = await FaceService.matchFace(descriptor);
-
-            // Assert
-            expect(result).not.toBeNull();
-            expect(result!.personId).toBe(1);
-            expect(result!.matchType).toBe('centroid');
-            expect(result!.similarity).toBeGreaterThan(0.9);
-        });
-
-        it('should fallback to FAISS (searchFn) if centroid match fails', async () => {
-            // Arrange
-            const descriptor = createNormalized([1, 0]);
-            vi.mocked(PersonRepository.getPeopleWithDescriptors).mockReturnValue([]);
-
-            const searchFn = vi.fn().mockResolvedValue([
-                [{ id: 100, distance: 0.1 }] // Face ID 100
-            ]);
-
-            vi.mocked(mockPrepare.all).mockReturnValue([{ person_id: 2, name: 'Bob' }]);
-
-            // Act
-            const result = await FaceService.matchFace(descriptor, { searchFn });
-
-            // Assert
-            expect(result).not.toBeNull();
-            expect(result!.personId).toBe(2);
-            expect(result!.matchType).toBe('faiss');
-            expect(searchFn).toHaveBeenCalled();
-            expect(mockDBInstance.prepare).toHaveBeenCalledWith(expect.stringContaining('FROM faces f'));
-        });
-
-        it('should return null if neither centroid nor FAISS matches', async () => {
-            // Arrange
-            vi.mocked(PersonRepository.getPeopleWithDescriptors).mockReturnValue([]);
-            const searchFn = vi.fn().mockResolvedValue([[]]);
-
-            // Act
-            const result = await FaceService.matchFace([1, 0], { searchFn });
-
-            // Assert
-            expect(result).toBeNull();
-        });
-    });
-
-    // ==========================================
     // matchBatch
     // ==========================================
     describe('matchBatch', () => {

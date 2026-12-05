@@ -29,10 +29,6 @@ export interface ScanSaveOptions {
  */
 export class FaceService {
 
-    static matchFace(...args: Parameters<typeof FaceMatcher.matchFace>) {
-        return FaceMatcher.matchFace(...args);
-    }
-
     static matchBatch(...args: Parameters<typeof FaceMatcher.matchBatch>) {
         return FaceMatcher.matchBatch(...args);
     }

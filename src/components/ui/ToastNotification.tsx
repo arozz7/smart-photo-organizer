@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 
 interface ToastProps {
-    id: string;
     type: 'success' | 'error' | 'info' | 'warning' | 'loading';
     title?: string;
     description: string;

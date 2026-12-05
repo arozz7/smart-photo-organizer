@@ -10,7 +10,6 @@ interface GroupNamingModalProps {
     onOpenChange: (open: boolean) => void;
     faces: any[];
     onConfirm: (selectedIds: number[], name: string) => Promise<void>;
-    people?: any[]; // Keep interface compatible
 }
 
 const GroupNamingModal: React.FC<GroupNamingModalProps> = ({ open, onOpenChange, faces, onConfirm }) => {
