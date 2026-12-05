@@ -6,11 +6,6 @@
     "src/components/CreativeOperationsBar.tsx"
   ],
   "files": {
-    "src/App.css": {
-      "palette": 0,
-      "whiteBlack": 0,
-      "raw": 3
-    },
     "src/components/AdjustmentsPanel.tsx": {
       "palette": 24,
       "whiteBlack": 3,
