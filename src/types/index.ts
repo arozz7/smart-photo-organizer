@@ -19,14 +19,6 @@ export interface Face {
     assignment_source?: string | null;
 }
 
-export interface Person {
-    id: number;
-    name: string;
-    face_count?: number;
-    cover_photo?: string;
-    cover_face_id?: number | null;
-}
-
 export interface BlurryFace extends Face {
     photo_id: number;
     blur_score: number;

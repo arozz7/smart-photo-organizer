@@ -403,17 +403,8 @@ export class PythonAIProvider implements IAIProvider, IService {
         return this.sendRequest('generate_thumbnail', { filePath, ...options });
     }
 
-    async rotateImage(_filePath: string, _rotation: number): Promise<any> {
-        return Promise.resolve();
-    }
-
     async checkStatus(options: any = {}): Promise<any> {
         return this.sendRequest('get_system_status', options, 15000);
-    }
-
-    // Custom helper
-    addToIndex(faces: { id: number, descriptor: number[] }[]) {
-        this.sendCommand('add_faces_to_vector_index', { faces });
     }
 
     /**

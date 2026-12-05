@@ -228,7 +228,6 @@ describe('FaceService', () => {
             vi.mocked(FaceRepository.getFacesByPhotoIncludingIgnored).mockReturnValue([]);
 
             const aiProvider = {
-                addToIndex: vi.fn(),
                 searchFaces: vi.fn().mockResolvedValue([[]])
             };
 
@@ -237,8 +236,6 @@ describe('FaceService', () => {
 
             // Assert
             expect(mockDBInstance.prepare).toHaveBeenCalledWith(expect.stringContaining('INSERT INTO faces'));
-            // addToIndex should NOT be called because no person was assigned (matchBatch found nothing)
-            expect(aiProvider.addToIndex).not.toHaveBeenCalled();
         });
 
         it('should update existing faces if IoU is high', async () => {
@@ -268,7 +265,6 @@ describe('FaceService', () => {
             vi.mocked(FaceRepository.getFacesByPhotoIncludingIgnored).mockReturnValue([]);
 
             const aiProvider = {
-                addToIndex: vi.fn(),
                 // Mock search to return a match with distance 0.75 (Review Tier)
                 // (High Threshold is 0.7, so 0.75 is > High and < Review 0.9)
                 searchFaces: vi.fn().mockResolvedValue([
@@ -316,7 +312,6 @@ describe('FaceService', () => {
             vi.mocked(FaceRepository.getFacesByPhotoIncludingIgnored).mockReturnValue([]);
 
             const aiProvider = {
-                addToIndex: vi.fn(),
                 // Mock search to return a match with distance 0.2 (High Tier)
                 searchFaces: vi.fn().mockResolvedValue([
                     [{ id: 99, distance: 0.2 }]

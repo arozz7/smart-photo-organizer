@@ -45,8 +45,6 @@ export class FaceService {
         return FaceMatcher.calculateL2Distance(...args);
     }
 
-    static readonly AUTO_ASSIGN_DEFAULTS = AutoAssigner.AUTO_ASSIGN_DEFAULTS;
-
     /** Auto-assign unassigned faces to named people (see AutoAssigner). Matching goes through this class so it can be replaced in tests. */
     static autoAssignFaces(
         faceIds: number[],

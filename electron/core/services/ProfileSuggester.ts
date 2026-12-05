@@ -70,10 +70,6 @@ interface PersonBest {
 export class ProfileIndex {
     constructor(private readonly examples: readonly ProfileExample[]) {}
 
-    get size(): number {
-        return this.examples.length;
-    }
-
     /**
      * The people (nearest first, at most MAX_NAMES) whose nearest example is within `maxDistance` of the face.
      * Examples from the face's own photo do not count; `isExcluded(personId)` removes a person (already in the photo,
