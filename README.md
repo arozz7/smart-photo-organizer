@@ -572,3 +572,10 @@ See [System Architecture](docs/specs/architecture.md) and [Logic Examples](docs/
 ## License
 
 GPL-3.0-or-later
+
+### AI models
+
+The app's code is GPL-3.0-or-later. The AI models it downloads have their own terms, which you must follow:
+
+- **InsightFace (Buffalo_L):** the weights are for non-commercial research use only. Do not use this app with them for commercial purposes.
+- **SAM 3:** it has its own licence. A copy is included in the AI runtime as `models/SAM3-LICENSE.txt`; read it before reusing those weights.
