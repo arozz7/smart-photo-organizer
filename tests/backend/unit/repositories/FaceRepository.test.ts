@@ -275,42 +275,6 @@ describe('FaceRepository', () => {
     });
 
     // ==========================================
-    // getFaceById
-    // ==========================================
-    describe('getFaceById', () => {
-        it('should return null for non-existent face', () => {
-            // Act
-            const result = FaceRepository.getFaceById(999);
-
-            // Assert
-            expect(result).toBeNull();
-        });
-
-        it('should return face with parsed box, descriptor, and confidence tier', () => {
-            // Arrange
-            const photoId = seedPhoto(db);
-            const box = { x: 10, y: 20, width: 30, height: 40 };
-            const faceId = seedFace(db, photoId, {
-                box_json: JSON.stringify(box),
-                descriptor: createTestDescriptor(1),
-                confidence_tier: 'review',
-                match_distance: 0.55
-            });
-
-            // Act
-            const result = FaceRepository.getFaceById(faceId);
-
-            // Assert
-            expect(result).not.toBeNull();
-            expect(result!.id).toBe(faceId);
-            expect(result!.box).toEqual(box);
-            expect(result!.descriptor).toHaveLength(512);
-            expect(result!.confidence_tier).toBe('review');
-            expect(result!.match_distance).toBe(0.55);
-        });
-    });
-
-    // ==========================================
     // getFacesByPhoto
     // ==========================================
     describe('getFacesByPhoto', () => {
@@ -411,65 +375,6 @@ describe('FaceRepository', () => {
     });
 
     // ==========================================
-    // getUnclusteredFaces
-    // ==========================================
-    describe('getUnclusteredFaces', () => {
-        it('should return faces without person_id', () => {
-            // Arrange
-            const photoId = seedPhoto(db);
-            const personId = seedPerson(db, 'Test');
-            seedFace(db, photoId, { descriptor: createTestDescriptor(1), person_id: null });
-            seedFace(db, photoId, { descriptor: createTestDescriptor(2), person_id: personId });
-
-            // Act
-            const result = FaceRepository.getUnclusteredFaces();
-
-            // Assert
-            expect(result.faces).toHaveLength(1);
-            expect(result.total).toBe(1);
-        });
-
-        it('should exclude ignored faces', () => {
-            // Arrange
-            const photoId = seedPhoto(db);
-            seedFace(db, photoId, { descriptor: createTestDescriptor(1), is_ignored: 0 });
-            seedFace(db, photoId, { descriptor: createTestDescriptor(2), is_ignored: 1 });
-
-            // Act
-            const result = FaceRepository.getUnclusteredFaces();
-
-            // Assert
-            expect(result.faces).toHaveLength(1);
-        });
-
-        it('should exclude faces without descriptors', () => {
-            // Arrange
-            const photoId = seedPhoto(db);
-            seedFace(db, photoId, { descriptor: createTestDescriptor(1) });
-            seedFace(db, photoId, { descriptor: null });
-
-            // Act
-            const result = FaceRepository.getUnclusteredFaces();
-
-            // Assert
-            expect(result.faces).toHaveLength(1);
-        });
-
-        it('should exclude blurry faces (blur_score < 10)', () => {
-            // Arrange
-            const photoId = seedPhoto(db);
-            seedFace(db, photoId, { descriptor: createTestDescriptor(1), blur_score: 50 }); // Good
-            seedFace(db, photoId, { descriptor: createTestDescriptor(2), blur_score: 5 });  // Too blurry
-
-            // Act
-            const result = FaceRepository.getUnclusteredFaces();
-
-            // Assert
-            expect(result.faces).toHaveLength(1);
-        });
-    });
-
-    // ==========================================
     // getBlurryFaces
     // ==========================================
     describe('getBlurryFaces', () => {
@@ -513,26 +418,6 @@ describe('FaceRepository', () => {
 
             // Assert
             expect(result.faces).toHaveLength(1);
-        });
-    });
-
-    // ==========================================
-    // getAllDescriptors
-    // ==========================================
-    describe('getAllDescriptors', () => {
-        it('should return only faces with descriptors', () => {
-            // Arrange
-            const photoId = seedPhoto(db);
-            seedFace(db, photoId, { descriptor: createTestDescriptor(1) });
-            seedFace(db, photoId, { descriptor: createTestDescriptor(2) });
-            seedFace(db, photoId, { descriptor: null });
-
-            // Act
-            const result = FaceRepository.getAllDescriptors();
-
-            // Assert
-            expect(result).toHaveLength(2);
-            expect(result[0].descriptor).toHaveLength(512);
         });
     });
 
@@ -873,64 +758,4 @@ describe('FaceRepository', () => {
         });
     });
 
-    // ==========================================
-    // countOrphanedFaces
-    // ==========================================
-    describe('countOrphanedFaces', () => {
-        it('should return 0 when no orphan faces exist', () => {
-            // Act
-            const result = FaceRepository.countOrphanedFaces();
-
-            // Assert
-            expect(result).toBe(0);
-        });
-
-        it('should count only orphan faces', () => {
-            // Arrange: 2 orphans + 1 assigned face
-            const photoId = seedPhoto(db);
-            const personId = seedPerson(db, 'Known Person');
-            seedFace(db, photoId, {
-                entity_type: 'human', confidence_tier: 'human',
-                needs_bucketing: 0, is_ignored: 0, descriptor: createTestDescriptor(1)
-            });
-            seedFace(db, photoId, {
-                entity_type: 'human', confidence_tier: 'human',
-                needs_bucketing: 0, is_ignored: 0, descriptor: createTestDescriptor(2)
-            });
-            seedFace(db, photoId, {
-                entity_type: 'human', confidence_tier: 'human',
-                needs_bucketing: 0, is_ignored: 0, person_id: personId,
-                descriptor: createTestDescriptor(3)
-            });
-
-            // Act
-            const result = FaceRepository.countOrphanedFaces();
-
-            // Assert
-            expect(result).toBe(2);
-        });
-
-        it('should count faces with confidence_tier=unknown as orphans', () => {
-            // Arrange: 1 'human' tier + 1 'unknown' tier + 1 'suspect' (excluded)
-            const photoId = seedPhoto(db);
-            seedFace(db, photoId, {
-                entity_type: 'human', confidence_tier: 'human',
-                needs_bucketing: 0, is_ignored: 0, descriptor: createTestDescriptor(1)
-            });
-            seedFace(db, photoId, {
-                entity_type: 'human', confidence_tier: 'unknown',
-                needs_bucketing: 0, is_ignored: 0, descriptor: createTestDescriptor(2)
-            });
-            seedFace(db, photoId, {
-                entity_type: 'suspect', confidence_tier: 'unknown',
-                needs_bucketing: 0, is_ignored: 0, descriptor: createTestDescriptor(3)
-            });
-
-            // Act
-            const result = FaceRepository.countOrphanedFaces();
-
-            // Assert
-            expect(result).toBe(2);
-        });
-    });
 });

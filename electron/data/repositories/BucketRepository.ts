@@ -39,44 +39,6 @@ export class BucketRepository {
     }
 
     /**
-     * Get all active buckets with their face counts.
-     */
-    static getBucketsWithCounts(): Array<{
-        id: number;
-        bucket_type: string;
-        suggested_person_id: number | null;
-        status: string;
-        face_count: number;
-        session_folder: string | null;
-        session_date: string | null;
-    }> {
-        const db = getDB();
-        return db.prepare(`
-            SELECT 
-                b.id, 
-                b.bucket_type, 
-                b.suggested_person_id, 
-                b.status,
-                b.session_folder,
-                b.session_date,
-                COUNT(f.id) as face_count
-            FROM face_buckets b
-            LEFT JOIN faces f ON f.bucket_id = b.id AND f.is_ignored = 0
-            WHERE b.status = 'active'
-            GROUP BY b.id
-            ORDER BY face_count DESC
-        `).all() as Array<{
-            id: number;
-            bucket_type: string;
-            suggested_person_id: number | null;
-            status: string;
-            face_count: number;
-            session_folder: string | null;
-            session_date: string | null;
-        }>;
-    }
-
-    /**
      * Get bucket by ID.
      */
     static getBucketById(bucketId: number) {

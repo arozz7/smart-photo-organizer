@@ -60,11 +60,6 @@ function dot(a: Float32Array, b: Float32Array): number {
     return sum;
 }
 
-/** L2 distance between two unit vectors. */
-export function l2Distance(a: Float32Array, b: Float32Array): number {
-    return Math.sqrt(Math.max(0, 2 - 2 * dot(a, b)));
-}
-
 interface PersonBest {
     personId: number;
     /** Best two (dot, face id) pairs, highest dot first. */
