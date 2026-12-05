@@ -1,6 +1,6 @@
 import { COMPARABLE_EMBEDDING, SEARCH_INDEX_FACE_WHERE } from './searchIndexFaces';
 import { getDB } from '../../db';
-import { ALREADY_ANSWERED_SQL, SUSPECT_COUNT_SQL, SUSPECT_LIST_SQL, ORPHAN_LIST_SQL } from './verificationQueries';
+import { ALREADY_ANSWERED_SQL, SUSPECT_COUNT_SQL, ORPHAN_COUNT_SQL, SUSPECT_LIST_SQL, ORPHAN_LIST_SQL } from './verificationQueries';
 
 export class FaceRepository {
     private static parseFace(row: any) {
@@ -792,6 +792,13 @@ export class FaceRepository {
     static countSuspectFaces(): number {
         const db = getDB();
         const result = db.prepare(SUSPECT_COUNT_SQL).get() as { count: number };
+        return result.count;
+    }
+
+    /** Count confirmed-human faces without a person or group that the background check has not looked at yet. */
+    static countOrphanFaces(): number {
+        const db = getDB();
+        const result = db.prepare(ORPHAN_COUNT_SQL).get() as { count: number };
         return result.count;
     }
 

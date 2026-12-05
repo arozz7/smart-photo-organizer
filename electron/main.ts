@@ -11,6 +11,8 @@ import { pythonProvider } from './infrastructure/PythonAIProvider';
 import { registerAIHandlers } from './ipc/aiHandlers';
 import { registerDBHandlers } from './ipc/dbHandlers';
 import { registerGroupingHandlers } from './ipc/groupingHandlers';
+import { registerBackgroundWorkHandlers } from './ipc/backgroundWorkHandlers';
+import { createBackgroundWork } from './core/services/backgroundWork/createBackgroundWork';
 import { registerFaceRepairHandlers } from './ipc/faceRepairHandlers';
 import { createFaceRepairService } from './core/services/FaceRepairDeps';
 import { registerSettingsHandlers } from './ipc/settingsHandlers';
@@ -244,6 +246,8 @@ app.whenReady().then(async () => {
   registerAIHandlers();
   registerDBHandlers();
   registerGroupingHandlers(() => bucketingService);
+  const backgroundWork = createBackgroundWork(() => bucketingService);
+  registerBackgroundWorkHandlers(() => backgroundWork);
   registerFaceRepairHandlers(() => faceRepairService);
   registerSettingsHandlers();
   registerFileHandlers();
