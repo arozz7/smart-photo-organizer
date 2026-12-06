@@ -9,3 +9,5 @@ Plan: `docs/plans/turned-grouped-faces-review-plan.md` (approved 2026-12-06).
 
 Tests: repository (3), service (4), handlers (1), component (3).
 Not changed: the 1,862 profile-match faces and other turned assignments; the model judges whether a clear face is visible, not whose it is.
+
+Docs: README (Doubtful faces, Queues page: Background work card, Pause button, faster close) and `docs/guides/user_manual.md` updated; the rule is now to update both with every visible change.

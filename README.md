@@ -151,6 +151,8 @@ In the background the vision model is asked about uncertain detections and about
 
 Animals, objects, hands and pictures of faces can end up under a named person. **People > Edge Cases > Doubtful faces** lists faces already assigned to a person where the vision model finds no clear face, the most doubtful first, each cropped to the face. A background check (Settings > Database Management > Check Assigned Faces) scores them, the person with the most faces first, and only when the app is otherwise idle. Nothing changes until you choose: **Keep** (a real face), **Back to suggestions** (out of the person, into Review Needed), or **Not a face** (ignore). The last change can be undone.
 
+**Turned faces assigned by grouping:** the **Head turn** choice "Turned, assigned by grouping (review)" lists faces turned 45 degrees or more that the grouping pass assigned before turned faces were left out of suggestions. They are listed whatever the model scored them (the most doubtful first) and the doubt level does not apply. The model judges whether a clear face is visible, not whose it is, so look at each person's faces and use the same three choices.
+
 #### Person Thumbnail Management
 
 - **Pin a Cover:** Manually set any face crop as a person's cover photo.
@@ -444,6 +446,12 @@ All settings are persisted automatically and applied on next launch.
 - System Status shows whether the graphics card or the processor is in use, which AI parts are loaded, the AI runtime, graphics memory and versions.
 - Numbers and bars move only when something changes, and respect the reduced motion setting.
 
+**Background work:**
+- A card on the Queues page lists each background job (grouping, face checks, duplicate check, age estimates, captions and others) with its state: running, waiting for a scan to end, waiting until you are away, cannot run (with the reason), off, or nothing to do. The status bar shows a short summary.
+- The card refreshes every few seconds while the page is open.
+
+**The Pause button (status bar):** it pauses only the scan queue, the photos waiting for AI analysis after an import or rescan. It does not pause or stop background jobs; to change those, use Settings > Database Management (Away only, Whenever idle, or Off). With no photos in the scan queue the button has nothing to pause.
+
 **Photos not yet scanned:**
 - The Queues page shows how many photos in the library were never scanned, for example after an import was cut off.
 - **Scan them all** adds them to the queue 500 at a time until none are left. The switch is remembered; Pause and Resume work as usual, and **Clear** also switches it off.
@@ -451,7 +459,7 @@ All settings are persisted automatically and applied on next launch.
 - Rescanning a folder also queues its never-scanned photos.
 
 **Closing the app and interrupted work:**
-- Close the app at any time. It finishes what it is saving and closes within about 15 seconds.
+- Close the app at any time. It finishes what it is saving and closes within about 15 seconds; when only background work is in line, it closes at once.
 - Work that was cut off (scans, face checks, grouping, duplicate checks, age estimates, captions) is picked up again later. The scan queue starts paused; resume it to continue.
 - Rescanning or rotating a photo keeps its faces and names until the new ones are saved.
 - A face the AI fails to check three times stays unconfirmed; it is neither accepted nor ignored.
