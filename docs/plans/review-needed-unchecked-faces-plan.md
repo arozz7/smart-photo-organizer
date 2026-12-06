@@ -1,6 +1,8 @@
 # Plan: Review Needed groups full of faces that were never checked
 
-**Status:** PROPOSED 2026-12-06, waiting for approval. No code is written before it is approved.
+**Status:** approved 2026-12-06, then put on hold the same day: see the correction below. No code is written yet.
+
+**Correction 2026-12-06 (found while starting phase 1; phases 1, 2 and 5 are on hold, nothing was built):** the face check only queues faces with a detector score **below 0.75** (`VISIBILITY_MAX_DETECTOR_SCORE`). Measured read-only: that queue is 20,227 faces and **20,127 are already scored (99.5%)**. The other 85,700 unassigned faces (43,292 at 0.75 to 0.85, 42,398 at 0.85 to 0.95) are never shown to the model by design. So section 2's "81% unchecked, about 14 hours" and the advice to press Run now are wrong: the check is finished for what it covers, and the junk in the screenshot group has a detector score of 0.75 or more. Of the scored faces 11,270 got a doubt answer of 1 or more (already moved out of Review Needed). Raising the cut-off to 0.85 would add 43,292 faces, about 7 hours of model time at 0.6 s per face (12,679 of them turned). Phase 1 as written would show most groups as mostly unchecked, which is true but not useful; the open question is the cut-off (decision for the owner), then phase 3's measurement should be run on the band 0.75 to 0.85 first.
 
 ## 1. What the owner saw
 In Review Needed a group of 126 faces with a suggested name (Accept button) shows ears, backs of heads, hands and flowers (0.8.53 screenshot). The owner asked whether grouping is wrong or whether the scan must finish first.
