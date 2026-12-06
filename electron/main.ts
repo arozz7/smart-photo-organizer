@@ -37,6 +37,7 @@ import { getPictureCheckService } from './core/services/PictureCheckDeps';
 import { getAssignedVisibilityService } from './core/services/AssignedVisibilityDeps';
 import { registerAssignedCheckHandlers } from './ipc/assignedCheckHandlers';
 import { registerDoubtfulHandlers } from './ipc/doubtfulHandlers';
+import { registerFaceYawHandlers } from './ipc/faceYawHandlers';
 import { getBackgroundAiPolicy } from './core/services/BackgroundAiPolicyDeps';
 import { registerBackgroundAiHandlers } from './ipc/backgroundAiHandlers';
 import { registerUnscannedHandlers } from './ipc/unscannedHandlers';
@@ -281,6 +282,7 @@ app.whenReady().then(async () => {
   registerPictureCheckHandlers();
   registerAssignedCheckHandlers();
   registerDoubtfulHandlers();
+  registerFaceYawHandlers();
   registerAppearanceHandlers();
   registerBackgroundAiHandlers();
   registerUnscannedHandlers();

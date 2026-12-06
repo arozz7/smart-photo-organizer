@@ -343,6 +343,13 @@ export class FaceRepository {
         }));
     }
 
+    /** Head angle (yaw, degrees; null when unknown) of the faces with these ids. One parameter carries the list, so its length has no SQLite limit. */
+    static getYawsByIds(ids: number[]): Map<number, number | null> {
+        if (ids.length === 0) return new Map();
+        const rows = getDB().prepare('SELECT id, pose_yaw FROM faces WHERE id IN (SELECT value FROM json_each(?))').all(JSON.stringify(ids)) as { id: number; pose_yaw: number | null }[];
+        return new Map(rows.map(row => [row.id, row.pose_yaw]));
+    }
+
     /** Head angle (yaw, degrees; null when unknown) of every face that has no person and is not ignored. */
     static getUnassignedYaws(): Map<number, number | null> {
         const rows = getDB().prepare('SELECT id, pose_yaw FROM faces WHERE person_id IS NULL AND (is_ignored = 0 OR is_ignored IS NULL)').all() as { id: number; pose_yaw: number | null }[];

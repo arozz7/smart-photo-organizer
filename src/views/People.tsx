@@ -29,6 +29,7 @@ import FaceThumbnail from '../components/FaceThumbnail'
 import { Face, FaceBucket } from '../types'
 import { FloatingActionBar, FloatingActionButton } from '../components/FloatingActionBar'
 import { usePoseFilter } from '../hooks/usePoseFilter'
+import { useGroupPoseFilter } from '../hooks/useGroupPoseFilter'
 import { PoseFilterToggle } from '../components/PoseFilterToggle'
 
 export default function People() {
@@ -94,6 +95,19 @@ export default function People() {
         // @ts-ignore
         setFocusedClusterIndex
     } = usePeopleCluster()
+
+    // The Pose buttons also narrow the groups. Actions (select, accept, name, ignore, keys) work on the faces shown, never on hidden ones.
+    const { groups: shownGroups } = useGroupPoseFilter(clusters, poseFilterMode)
+    const shownGroupByIndex = useMemo(() => new Map(shownGroups.map(group => [group.originalIndex, group])), [shownGroups])
+    const changePoseMode = (mode: typeof poseFilterMode) => {
+        clearSelection() // a face hidden by the new choice must not stay selected
+        setPoseFilterMode(mode)
+    }
+    const selectShownGroups = (select: boolean) => {
+        if (poseFilterMode === 'all') return selectAllGroups(select)
+        clearSelection()
+        if (select) shownGroups.forEach(group => toggleGroup(group.faces))
+    }
 
     // @ts-ignore
     const [activeTab, setActiveTab] = useState<'identified' | 'unnamed' | 'discoveries'>(pendingEdgeCaseTab() ?? 'identified')
@@ -256,7 +270,7 @@ export default function People() {
         // @ts-ignore
         const handler = (e: KeyboardEvent) => handleKeyDown(e, {
             onAccept: (index) => {
-                const cluster = clusters[index];
+                const cluster = shownGroupByIndex.get(index);
                 if (cluster && (cluster as any).suggestion) {
                     const suggestion = (cluster as any).suggestion;
                     const name = suggestion.personName || suggestion.name || (suggestion.person && suggestion.person.name);
@@ -266,18 +280,18 @@ export default function People() {
                 }
             },
             onName: (index) => {
-                const cluster = clusters[index];
+                const cluster = shownGroupByIndex.get(index);
                 if (cluster) handleOpenNaming(cluster.faces);
             },
             onIgnore: (index) => {
-                const cluster = clusters[index];
+                const cluster = shownGroupByIndex.get(index);
                 if (cluster) handleIgnoreGroup(cluster.faces);
             }
         });
 
         window.addEventListener('keydown', handler);
         return () => window.removeEventListener('keydown', handler);
-    }, [activeTab, activeEdgeFilter, clusters, handleOpenNaming, handleIgnoreGroup, handleConfirmName]);
+    }, [activeTab, activeEdgeFilter, shownGroupByIndex, handleOpenNaming, handleIgnoreGroup, handleConfirmName]);
 
     // --- Bulk Action Handlers (Discoveries) ---
     const handleBulkIgnoreDiscoveries = async () => {
@@ -758,8 +772,8 @@ export default function People() {
                                         <ClusterToolbar
                                             selectedCount={selectedFaceIds.size}
                                             onSizeFilterChange={onSizeFilterChange}
-                                            filteredCount={displayedGroupCount} // Or filtered count from hook if exposed
-                                            onSelectAll={() => selectAllGroups(selectedFaceIds.size === 0)}
+                                            filteredCount={poseFilterMode === 'all' ? displayedGroupCount : shownGroups.length}
+                                            onSelectAll={() => selectShownGroups(selectedFaceIds.size === 0)}
                                             // Hack: Unnamed tab might mostly work differently or we haven't fully refactored usePeopleCluster to expose filters yet
                                             // Just passing defaults for now until usePeopleCluster exposes controller.filteredClusters
                                             onClearSelection={clearSelection}
@@ -786,7 +800,7 @@ export default function People() {
                                                     variant="danger"
                                                 />
                                             )}
-                                            <PoseFilterToggle mode={poseFilterMode} onModeChange={setPoseFilterMode} />
+                                            <PoseFilterToggle mode={poseFilterMode} onModeChange={changePoseMode} />
                                         </ClusterToolbar>
                                     </div>
                                 )}
@@ -798,7 +812,7 @@ export default function People() {
                                 ) : (
                                     <>
                                         <ClusterList
-                                            clusters={clusters}
+                                            clusters={shownGroups}
                                             selectedFaceIds={selectedFaceIds}
                                             toggleFace={toggleFace}
                                             toggleGroup={toggleGroup}

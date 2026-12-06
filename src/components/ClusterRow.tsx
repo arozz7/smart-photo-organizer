@@ -9,6 +9,10 @@ import { useDynamicGrid } from '../hooks/useDynamicGrid'
 
 interface ClusterRowProps {
     faceIds: number[]
+    /** The group's faces in all, when the Pose buttons narrowed `faceIds`; its suggestion is still worked out from all of them. */
+    allFaceIds?: number[]
+    /** The group's number of faces in all, when `faceIds` is narrowed. */
+    totalSize?: number
     initialSuggestion?: { personId: number, personName: string, similarity: number }
     index: number
     selectedFaceIds: Set<number>
@@ -26,6 +30,8 @@ interface ClusterRowProps {
 
 const ClusterRow = memo(({
     faceIds,
+    allFaceIds,
+    totalSize,
     initialSuggestion,
     index,
     selectedFaceIds,
@@ -41,6 +47,8 @@ const ClusterRow = memo(({
     onSuggestionFound
 }: ClusterRowProps) => {
     const [clusterFaces, setClusterFaces] = useState<Face[]>([])
+    /** The faces the suggestion comes from: the shown ones, or the whole group when the Pose buttons narrowed it. */
+    const [basisFaces, setBasisFaces] = useState<Face[] | null>(null)
     const [loaded, setLoaded] = useState(false)
     const [suggestion, setSuggestion] = useState<any>(null)
     const { viewPhoto } = useScan()
@@ -53,19 +61,25 @@ const ClusterRow = memo(({
         // Reset state when faceIds changes
         setLoaded(false)
         setClusterFaces([])
+        setBasisFaces(null)
         setSuggestion(null)
 
         // Cap at 150 faces per group as requested
         const displayIds = faceIds.slice(0, 150);
 
-        fetchFacesByIds(displayIds).then(res => {
+        const narrowed = allFaceIds !== undefined && allFaceIds.length !== faceIds.length
+        Promise.all([
+            fetchFacesByIds(displayIds),
+            narrowed ? fetchFacesByIds(allFaceIds.slice(0, 150)) : Promise.resolve(null),
+        ]).then(([shown, whole]) => {
             if (mounted) {
-                setClusterFaces(res)
+                setClusterFaces(shown)
+                setBasisFaces(whole)
                 setLoaded(true)
             }
         })
         return () => { mounted = false }
-    }, [faceIds, fetchFacesByIds])
+    }, [faceIds, allFaceIds, fetchFacesByIds])
 
     // Get Suggestions
     const { people } = usePeople();
@@ -82,7 +96,8 @@ const ClusterRow = memo(({
 
         // 1. Check for stored suggestions (Scan-Time Tiering): the person most of the group was matched to.
         // Faces turned away from the camera never count (see suggestionBasis).
-        const stored = storedClusterSuggestion(clusterFaces, people);
+        const basis = basisFaces ?? clusterFaces
+        const stored = storedClusterSuggestion(basis, people);
         if (stored) {
             setSuggestion(stored);
             onSuggestionFound?.(index, stored);
@@ -90,7 +105,7 @@ const ClusterRow = memo(({
         }
 
         // 2. Fallback to Real-time Matching (for old scans or unassigned)
-        const sampleDescriptors = suggestionBasis(clusterFaces)
+        const sampleDescriptors = suggestionBasis(basis)
             .slice(0, 5)
             .map(f => f.descriptor)
             .filter(d => d && d.length > 0);
@@ -113,7 +128,7 @@ const ClusterRow = memo(({
                 }
             });
         }
-    }, [loaded, clusterFaces, matchBatch, people]);
+    }, [loaded, clusterFaces, basisFaces, matchBatch, people]);
 
     // Memoize selection calculation to avoid recalc on every render if not needed
     // But since selectedFaceIds changes, this will run. The key is that React.memo on the COMPONENT 
@@ -165,7 +180,7 @@ const ClusterRow = memo(({
 
                     <div className="flex flex-col">
                         <span className="text-xs text-text-tertiary font-medium">
-                            {faceIds.length} faces
+                            {totalSize !== undefined && totalSize !== faceIds.length ? `${faceIds.length} of ${totalSize} faces` : `${faceIds.length} faces`}
                         </span>
                         {/* Suggestion Badge */}
                         {suggestion && (

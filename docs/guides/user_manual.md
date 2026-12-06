@@ -156,6 +156,9 @@ Controls how internally consistent a group must be to survive. This catches "cha
 
 > If you see groups that contain faces of clearly different people, lower the Cluster Purity value and run Regroup again.
 
+#### Pose buttons (Review Needed)
+The **All Poses / Frontal (up to 30°) / Profile (over 45°)** buttons above the groups narrow every group, and the Single Faces list, to faces of that head turn. A group then reads "N of M faces", and a group with no face of that turn is hidden. Select, Accept, Name and Ignore (and the A, N and X keys) act only on the faces you see. Under **Profile** the suggested name still comes from the whole group (its forward-facing faces), so Accept gives that name to the turned faces shown; Undo works as always. Faces between 30° and 45° show only under All Poses.
+
 #### Advanced Options
 
 | Option | Description |

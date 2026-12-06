@@ -5,7 +5,8 @@ import ClusterRow from './ClusterRow'
 import { Face } from '../types'
 
 interface ClusterListProps {
-    clusters: { faces: number[], suggestion?: any }[]
+    /** `originalIndex`, `size` and `allFaces` are set when the Pose buttons narrowed the groups (see `filterGroupsByPose`). */
+    clusters: { faces: number[], suggestion?: any, originalIndex?: number, size?: number, allFaces?: number[] }[]
     selectedFaceIds: Set<number>
     toggleFace: (id: number) => void
     toggleGroup: (ids: number[]) => void
@@ -40,7 +41,9 @@ const ClusterList = memo(({
             <ClusterRow
                 faceIds={cluster.faces}
                 initialSuggestion={cluster.suggestion}
-                index={index}
+                index={cluster.originalIndex ?? index}
+                totalSize={cluster.size}
+                allFaceIds={cluster.allFaces}
                 selectedFaceIds={selectedFaceIds}
                 toggleFace={toggleFace}
                 toggleGroup={toggleGroup}
@@ -49,7 +52,7 @@ const ClusterList = memo(({
                 onIgnoreGroup={handleIgnoreGroup}
                 onUngroup={handleUngroup}
                 onOpenNaming={handleOpenNaming}
-                isFocused={focusedIndex === index}
+                isFocused={focusedIndex === (cluster.originalIndex ?? index)}
                 onFocus={onFocus}
                 onSuggestionFound={onSuggestionFound}
             />
