@@ -15,10 +15,10 @@ export default function IntegrationsSection() {
 
     return (
         <SettingsSection title="Integrations" className="space-y-4 pt-8">
-            <div className="bg-gray-800 p-6 rounded-lg border border-gray-700 space-y-4">
+            <div className="bg-surface-1 p-6 rounded-lg border border-border space-y-4">
                 <div>
-                    <h4 className="font-medium text-white">Photo Repair Shop location</h4>
-                    <p className="text-sm text-gray-400 mt-1 mb-3">
+                    <h4 className="font-medium text-text-primary">Photo Repair Shop location</h4>
+                    <p className="text-sm text-text-secondary mt-1 mb-3">
                         Path to the Photo Repair Shop executable. Required to launch PRS automatically when repairing corrupt files.{' '}
                         Don't have it?{' '}
                         <button
@@ -26,7 +26,7 @@ export default function IntegrationsSection() {
                                 // @ts-ignore
                                 window.ipcRenderer.invoke('os:openExternal', 'https://github.com/arozz7/photo-repair-shop/releases/tag/v1.0.0');
                             }}
-                            className="text-indigo-400 hover:text-indigo-300 underline bg-transparent border-0 p-0 cursor-pointer"
+                            className="text-accent underline bg-transparent border-0 p-0 cursor-pointer"
                         >
                             Download from GitHub
                         </button>
@@ -37,7 +37,7 @@ export default function IntegrationsSection() {
                             readOnly
                             value={prsExecutablePath}
                             placeholder="e.g. C:\Users\you\Downloads\Photo Repair Shop-Windows-1.0.0-Portable.exe"
-                            className="flex-1 bg-gray-900 border border-gray-700 rounded px-3 py-2 text-sm text-gray-300 font-mono cursor-default"
+                            className="flex-1 bg-surface-0 border border-border rounded px-3 py-2 text-sm text-text-secondary font-mono cursor-default"
                         />
                         <button
                             onClick={async () => {
@@ -52,12 +52,12 @@ export default function IntegrationsSection() {
                                     await window.ipcRenderer.invoke('settings:update', { prsExecutablePath: result });
                                 }
                             }}
-                            className="px-4 py-2 rounded-md text-sm font-medium bg-gray-700 hover:bg-gray-600 text-white border border-gray-600 whitespace-nowrap"
+                            className="px-4 py-2 rounded-md text-sm font-medium bg-surface-2 hover:bg-surface-3 text-text-primary border border-border-strong whitespace-nowrap"
                         >
                             Browse...
                         </button>
                     </div>
-                    <p className="text-xs text-gray-500 mt-2">
+                    <p className="text-xs text-text-tertiary mt-2">
                         Point to either the Portable .exe or the installed Photo Repair Shop.exe
                     </p>
                 </div>

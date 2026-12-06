@@ -31,15 +31,15 @@ export function LibraryRing({ scanned, waiting, failed, missing }: LibraryRingPr
     return (
         <div className="flex items-center gap-4">
             <svg role="img" aria-label={`${scanned.toLocaleString('en-US')} of ${total.toLocaleString('en-US')} photos scanned`} viewBox="0 0 36 36" className="w-20 h-20 shrink-0 -rotate-90">
-                <circle cx="18" cy="18" r={RADIUS} fill="none" strokeWidth="4" stroke="currentColor" className="text-gray-600" />
-                {arc(scanned, 0, 'text-blue-500')}
-                {arc(failed, share(scanned), 'text-red-500')}
+                <circle cx="18" cy="18" r={RADIUS} fill="none" strokeWidth="4" stroke="currentColor" className="text-text-tertiary" />
+                {arc(scanned, 0, 'text-info')}
+                {arc(failed, share(scanned), 'text-danger')}
             </svg>
             <ul className="flex-1 space-y-1 text-sm">
-                <Part mark={<span className="w-2 h-2 rounded-full bg-blue-500" />} name="Scanned" count={scanned} />
-                <Part mark={<span className="w-2 h-2 rounded-full bg-gray-600" />} name="Waiting" count={waiting} rolling />
-                <Part mark={<span className="text-red-400 text-xs">✗</span>} name="Failed" count={failed} />
-                {missing > 0 && <Part mark={<span className="text-amber-300 text-xs">!</span>} name="File not found" count={missing} />}
+                <Part mark={<span className="w-2 h-2 rounded-full bg-info" />} name="Scanned" count={scanned} />
+                <Part mark={<span className="w-2 h-2 rounded-full bg-surface-3" />} name="Waiting" count={waiting} rolling />
+                <Part mark={<span className="text-danger text-xs">✗</span>} name="Failed" count={failed} />
+                {missing > 0 && <Part mark={<span className="text-warning text-xs">!</span>} name="File not found" count={missing} />}
             </ul>
         </div>
     )
@@ -49,8 +49,8 @@ function Part({ mark, name, count, rolling }: { mark: ReactNode; name: string; c
     return (
         <li className="flex items-center gap-2">
             <span className="w-3 flex justify-center" aria-hidden="true">{mark}</span>
-            <span className="text-gray-400">{name}</span>
-            <span className="ml-auto text-gray-200 tabular-nums">
+            <span className="text-text-secondary">{name}</span>
+            <span className="ml-auto text-text-primary tabular-nums">
                 {rolling ? <AnimatedNumber value={count} /> : count.toLocaleString('en-US')}
             </span>
         </li>

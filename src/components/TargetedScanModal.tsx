@@ -226,16 +226,16 @@ const TargetedScanModal: React.FC<TargetedScanModalProps> = ({ isOpen, onClose, 
     return (
         <Dialog.Root open={isOpen} onOpenChange={onClose}>
             <Dialog.Portal>
-                <Dialog.Overlay className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100]" />
-                <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md bg-gray-900 border border-gray-800 p-0 rounded-xl shadow-2xl z-[101] overflow-hidden">
+                <Dialog.Overlay className="fixed inset-0 bg-scrim backdrop-blur-sm z-[100]" />
+                <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-md bg-surface-0 border border-border p-0 rounded-xl shadow-2xl z-[101] overflow-hidden">
 
                     {/* Header */}
-                    <div className="px-6 py-4 border-b border-gray-800 flex justify-between items-center bg-gray-900/50">
-                        <Dialog.Title className="text-xl font-bold text-white">
+                    <div className="px-6 py-4 border-b border-border flex justify-between items-center bg-surface-0/50">
+                        <Dialog.Title className="text-xl font-bold text-text-primary">
                             Targeted Scan {personName ? `for ${personName}` : ''}
                         </Dialog.Title>
                         <Dialog.Close asChild>
-                            <button className="text-gray-400 hover:text-white transition-colors">
+                            <button className="text-text-secondary hover:text-text-primary transition-colors">
                                 <Cross2Icon className="w-5 h-5" />
                             </button>
                         </Dialog.Close>
@@ -244,24 +244,24 @@ const TargetedScanModal: React.FC<TargetedScanModalProps> = ({ isOpen, onClose, 
                     <div className="p-6 space-y-6">
                         {/* Scan Mode Selection */}
                         <div className="space-y-3">
-                            <label className="text-xs font-bold text-gray-500 uppercase tracking-wider">Scan Strategy</label>
-                            <div className="flex p-1 bg-gray-800 rounded-lg">
+                            <label className="text-xs font-bold text-text-tertiary uppercase tracking-wider">Scan Strategy</label>
+                            <div className="flex p-1 bg-surface-1 rounded-lg">
                                 <button
                                     onClick={() => setMode('quick')}
-                                    className={`flex-1 py-1.5 text-sm font-medium rounded-md transition-all ${mode === 'quick' ? 'bg-indigo-600 text-white shadow-lg' : 'text-gray-400 hover:text-white'}`}
+                                    className={`flex-1 py-1.5 text-sm font-medium rounded-md transition-all ${mode === 'quick' ? 'bg-accent text-accent-contrast shadow-lg' : 'text-text-secondary hover:text-text-primary'}`}
                                 >
                                     Quick (Vector Match)
                                 </button>
                                 <button
                                     onClick={() => setMode('deep')}
-                                    className={`flex-1 py-1.5 text-sm font-medium rounded-md transition-all ${mode === 'deep' ? 'bg-indigo-600 text-white shadow-lg' : 'text-gray-400 hover:text-white'}`}
+                                    className={`flex-1 py-1.5 text-sm font-medium rounded-md transition-all ${mode === 'deep' ? 'bg-accent text-accent-contrast shadow-lg' : 'text-text-secondary hover:text-text-primary'}`}
                                 >
                                     Deep (Photo Re-detect)
                                 </button>
                             </div>
                         </div>
 
-                        <p className="text-gray-400 text-sm leading-relaxed">
+                        <p className="text-text-secondary text-sm leading-relaxed">
                             {mode === 'quick' ? (
                                 <>
                                     Quickly find matches by comparing existing face vectors. This is <strong>nearly instantaneous</strong> and doesn't require re-scanning your photos.
@@ -275,17 +275,17 @@ const TargetedScanModal: React.FC<TargetedScanModalProps> = ({ isOpen, onClose, 
 
                         {/* Scope Selection */}
                         <div className="space-y-3">
-                            <label className="text-xs font-bold text-gray-500 uppercase tracking-wider">Search Area</label>
-                            <div className="flex p-1 bg-gray-800 rounded-lg">
+                            <label className="text-xs font-bold text-text-tertiary uppercase tracking-wider">Search Area</label>
+                            <div className="flex p-1 bg-surface-1 rounded-lg">
                                 <button
                                     onClick={() => setScope('all')}
-                                    className={`flex-1 py-1.5 text-sm font-medium rounded-md transition-all ${scope === 'all' ? 'bg-indigo-600 text-white shadow-lg' : 'text-gray-400 hover:text-white'}`}
+                                    className={`flex-1 py-1.5 text-sm font-medium rounded-md transition-all ${scope === 'all' ? 'bg-accent text-accent-contrast shadow-lg' : 'text-text-secondary hover:text-text-primary'}`}
                                 >
                                     Entire Library
                                 </button>
                                 <button
                                     onClick={() => setScope('folder')}
-                                    className={`flex-1 py-1.5 text-sm font-medium rounded-md transition-all ${scope === 'folder' ? 'bg-indigo-600 text-white shadow-lg' : 'text-gray-400 hover:text-white'}`}
+                                    className={`flex-1 py-1.5 text-sm font-medium rounded-md transition-all ${scope === 'folder' ? 'bg-accent text-accent-contrast shadow-lg' : 'text-text-secondary hover:text-text-primary'}`}
                                 >
                                     Select Folder
                                 </button>
@@ -295,7 +295,7 @@ const TargetedScanModal: React.FC<TargetedScanModalProps> = ({ isOpen, onClose, 
                                 <select
                                     value={selectedFolder}
                                     onChange={(e) => setSelectedFolder(e.target.value)}
-                                    className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-200 focus:ring-2 focus:ring-indigo-500 outline-none"
+                                    className="w-full bg-surface-1 border border-border rounded-lg px-3 py-2 text-sm text-text-primary focus:ring-2 focus:ring-accent outline-none"
                                 >
                                     {availableFolders.map((f: any, idx: number) => (
                                         <option key={f.folder || idx} value={f.folder}>
@@ -308,45 +308,45 @@ const TargetedScanModal: React.FC<TargetedScanModalProps> = ({ isOpen, onClose, 
 
                         {/* Filter Toggle - Only for Deep Scan */}
                         {mode === 'deep' && (
-                            <div className="flex items-center justify-between p-4 bg-gray-800/30 rounded-lg border border-gray-800">
+                            <div className="flex items-center justify-between p-4 bg-surface-1/30 rounded-lg border border-border">
                                 <div>
-                                    <label className="text-sm font-medium text-gray-200 block">Only with Faces</label>
-                                    <p className="text-[11px] text-gray-500">Only scan photos where at least one face was already found.</p>
+                                    <label className="text-sm font-medium text-text-primary block">Only with Faces</label>
+                                    <p className="text-[11px] text-text-tertiary">Only scan photos where at least one face was already found.</p>
                                 </div>
                                 <input
                                     type="checkbox"
                                     checked={onlyWithFaces}
                                     onChange={(e) => setOnlyWithFaces(e.target.checked)}
-                                    className="w-5 h-5 rounded border-gray-700 bg-gray-900 text-indigo-600 focus:ring-indigo-500"
+                                    className="w-5 h-5 rounded border-border bg-surface-0 text-accent focus:ring-accent"
                                 />
                             </div>
                         )}
 
                         {/* Count Display */}
-                        <div className="bg-indigo-950/20 border border-indigo-500/20 rounded-lg p-4 flex items-center justify-between">
-                            <span className="text-sm text-indigo-300 font-medium">
+                        <div className="bg-accent-subtle border border-accent/20 rounded-lg p-4 flex items-center justify-between">
+                            <span className="text-sm text-accent font-medium">
                                 {mode === 'quick' ? 'Unnamed faces found:' : 'Photos to scan:'}
                             </span>
                             {loadingCount ? (
-                                <div className="h-4 w-12 bg-indigo-500/10 animate-pulse rounded" />
+                                <div className="h-4 w-12 bg-accent-subtle animate-pulse rounded" />
                             ) : (
-                                <span className="text-lg font-bold text-indigo-400">{count ?? 0}</span>
+                                <span className="text-lg font-bold text-accent">{count ?? 0}</span>
                             )}
                         </div>
                     </div>
 
                     {/* Footer */}
-                    <div className="px-6 py-4 border-t border-gray-800 bg-gray-900/50 flex justify-end gap-3">
+                    <div className="px-6 py-4 border-t border-border bg-surface-0/50 flex justify-end gap-3">
                         <button
                             onClick={onClose}
-                            className="px-4 py-2 hover:bg-gray-800 rounded-lg text-sm text-gray-300 transition-colors"
+                            className="px-4 py-2 hover:bg-surface-2 rounded-lg text-sm text-text-secondary transition-colors"
                         >
                             Cancel
                         </button>
                         <button
                             onClick={handleStart}
                             disabled={loadingCount || count === 0}
-                            className="px-6 py-2 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg text-sm font-bold text-white transition-all shadow-lg shadow-indigo-900/40"
+                            className="px-6 py-2 bg-accent hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed rounded-lg text-sm font-bold text-accent-contrast transition-all shadow-lg shadow-accent/40"
                         >
                             {mode === 'quick' ? 'Associate Faces' : 'Start Scan'}
                         </button>

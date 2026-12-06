@@ -20,16 +20,16 @@ export default function Queues() {
     const unscanned = useUnscannedScan()
 
     return (
-        <div className="p-8 h-full overflow-y-auto bg-gray-900 text-gray-100">
-            <h2 className="text-3xl font-bold mb-8 text-white">Queue Management</h2>
+        <div className="p-8 h-full overflow-y-auto bg-surface-0 text-text-primary">
+            <h2 className="text-3xl font-bold mb-8 text-text-primary">Queue Management</h2>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
 
                 {/* AI Queue Control Panel */}
-                <div className="self-start bg-gray-800 rounded-lg border border-gray-700 p-6 space-y-6">
+                <div className="self-start bg-surface-1 rounded-lg border border-border p-6 space-y-6">
                     <div className="flex justify-between items-start">
-                        <h3 className="text-xl font-semibold text-indigo-400">AI Processing Queue</h3>
-                        <div className="px-3 py-1 rounded-full text-xs font-bold bg-gray-900 border border-gray-700">
+                        <h3 className="text-xl font-semibold text-accent">AI Processing Queue</h3>
+                        <div className="px-3 py-1 rounded-full text-xs font-bold bg-surface-0 border border-border">
                             <AnimatedNumber value={processingQueue.length} suffix=" Pending" />
                         </div>
                     </div>

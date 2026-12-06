@@ -40,7 +40,7 @@ export function VisionStatus({ status }: { status: SystemStatus }) {
                     : enhancement?.state === 'unavailable' ? 'Could not load'
                         : 'Not used since the engine started'}
             </StatusRow>
-            {enhancement?.reason && <p className="text-xs text-gray-500 break-words">{enhancement.reason}</p>}
+            {enhancement?.reason && <p className="text-xs text-text-tertiary break-words">{enhancement.reason}</p>}
         </StatusSection>
     )
 }

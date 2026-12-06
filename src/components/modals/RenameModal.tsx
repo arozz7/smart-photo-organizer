@@ -45,16 +45,16 @@ const RenameModal = memo(({
     return (
         <Dialog.Root open={isOpen} onOpenChange={open => !open && onClose()}>
             <Dialog.Portal>
-                <Dialog.Overlay className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] animate-fade-in" />
+                <Dialog.Overlay className="fixed inset-0 bg-scrim backdrop-blur-sm z-[100] animate-fade-in" />
                 <Dialog.Content
-                    className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-gray-900 border border-gray-700 rounded-xl shadow-2xl w-full max-w-md z-[101] animate-scale-in flex flex-col max-h-[80vh]"
+                    className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-surface-0 border border-border rounded-xl shadow-2xl w-full max-w-md z-[101] animate-scale-in flex flex-col max-h-[80vh]"
                 >
                     {/* Header - Fixed */}
                     <div className="flex-none p-6 pb-4">
-                        <Dialog.Title className="text-xl font-bold text-white mb-2">
+                        <Dialog.Title className="text-xl font-bold text-text-primary mb-2">
                             {count > 0 ? `Move ${count} Faces` : 'Rename Person'}
                         </Dialog.Title>
-                        <Dialog.Description className="text-gray-400 text-sm">
+                        <Dialog.Description className="text-text-secondary text-sm">
                             {count > 0
                                 ? 'Enter the name of the person to move these faces to.'
                                 : 'Enter the new name for this person.'}
@@ -80,17 +80,17 @@ const RenameModal = memo(({
                     </div>
 
                     {/* Footer - Fixed */}
-                    <div className="flex-none p-6 pt-4 flex justify-end gap-3 border-t border-gray-800 mt-4">
+                    <div className="flex-none p-6 pt-4 flex justify-end gap-3 border-t border-border mt-4">
                         <button
                             onClick={onClose}
-                            className="px-4 py-2 rounded-lg hover:bg-gray-800 text-gray-300 transition-colors border border-transparent hover:border-gray-700"
+                            className="px-4 py-2 rounded-lg hover:bg-surface-2 text-text-secondary transition-colors border border-transparent hover:border-border"
                         >
                             Cancel
                         </button>
                         <button
                             onClick={() => onConfirm(name)}
                             disabled={!name.trim()}
-                            className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="px-4 py-2 bg-accent hover:bg-accent-hover text-accent-contrast rounded-lg transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             {count > 0 ? 'Move Faces' : 'Rename'}
                         </button>

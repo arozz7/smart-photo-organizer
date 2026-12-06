@@ -11,29 +11,14 @@
       "whiteBlack": 3,
       "raw": 0
     },
-    "src/components/BackgroundAiCard.tsx": {
-      "palette": 4,
-      "whiteBlack": 1,
-      "raw": 0
-    },
     "src/components/BeforeAfterSlider.tsx": {
       "palette": 3,
       "whiteBlack": 10,
       "raw": 0
     },
     "src/components/BlurryFacesModal.tsx": {
-      "palette": 93,
-      "whiteBlack": 31,
-      "raw": 0
-    },
-    "src/components/BlurryPhotosPanel.tsx": {
-      "palette": 35,
+      "palette": 0,
       "whiteBlack": 6,
-      "raw": 0
-    },
-    "src/components/ClusteringSettingsModal.tsx": {
-      "palette": 57,
-      "whiteBlack": 9,
       "raw": 0
     },
     "src/components/ClusterRow.tsx": {
@@ -121,21 +106,6 @@
       "whiteBlack": 3,
       "raw": 0
     },
-    "src/components/FaceCheckCard.tsx": {
-      "palette": 9,
-      "whiteBlack": 3,
-      "raw": 0
-    },
-    "src/components/FaceDataHealthCard.tsx": {
-      "palette": 32,
-      "whiteBlack": 6,
-      "raw": 0
-    },
-    "src/components/FaceDebugModal.tsx": {
-      "palette": 121,
-      "whiteBlack": 10,
-      "raw": 0
-    },
     "src/components/FaceOverlay.tsx": {
       "palette": 53,
       "whiteBlack": 4,
@@ -156,11 +126,6 @@
       "whiteBlack": 2,
       "raw": 0
     },
-    "src/components/LoadingScreen.tsx": {
-      "palette": 6,
-      "whiteBlack": 1,
-      "raw": 0
-    },
     "src/components/MaskEditorOverlay.tsx": {
       "palette": 0,
       "whiteBlack": 0,
@@ -169,16 +134,6 @@
     "src/components/MemoizedFaceItem.tsx": {
       "palette": 0,
       "whiteBlack": 6,
-      "raw": 0
-    },
-    "src/components/modals/RenameModal.tsx": {
-      "palette": 9,
-      "whiteBlack": 3,
-      "raw": 0
-    },
-    "src/components/ModelDownloader.tsx": {
-      "palette": 39,
-      "whiteBlack": 5,
       "raw": 0
     },
     "src/components/NonFaceSuggestions.tsx": {
@@ -221,190 +176,20 @@
       "whiteBlack": 4,
       "raw": 0
     },
-    "src/components/PoseFilterToggle.tsx": {
-      "palette": 7,
-      "whiteBlack": 1,
-      "raw": 0
-    },
     "src/components/ProfileSuggestions.tsx": {
       "palette": 0,
       "whiteBlack": 2,
       "raw": 0
     },
-    "src/components/queues/ActivityCard.tsx": {
-      "palette": 14,
-      "whiteBlack": 3,
-      "raw": 0
-    },
-    "src/components/queues/EngineStatus.tsx": {
-      "palette": 1,
-      "whiteBlack": 0,
-      "raw": 0
-    },
-    "src/components/queues/FaceRepairRow.tsx": {
-      "palette": 8,
-      "whiteBlack": 0,
-      "raw": 0
-    },
-    "src/components/queues/GpuProtectionSettings.tsx": {
-      "palette": 11,
-      "whiteBlack": 3,
-      "raw": 0
-    },
-    "src/components/queues/LibraryRing.tsx": {
-      "palette": 9,
-      "whiteBlack": 0,
-      "raw": 0
-    },
-    "src/components/queues/NextUpList.tsx": {
-      "palette": 8,
-      "whiteBlack": 1,
-      "raw": 0
-    },
-    "src/components/queues/PerformanceCard.tsx": {
-      "palette": 8,
-      "whiteBlack": 2,
-      "raw": 0
-    },
-    "src/components/queues/QueueProgress.tsx": {
-      "palette": 1,
-      "whiteBlack": 0,
-      "raw": 0
-    },
-    "src/components/queues/QueueStatusBar.tsx": {
-      "palette": 21,
-      "whiteBlack": 2,
-      "raw": 0
-    },
-    "src/components/queues/SearchIndexStatus.tsx": {
-      "palette": 3,
-      "whiteBlack": 0,
-      "raw": 0
-    },
-    "src/components/queues/SoftwareStatus.tsx": {
-      "palette": 1,
-      "whiteBlack": 0,
-      "raw": 0
-    },
     "src/components/queues/SpeedLine.tsx": {
-      "palette": 3,
+      "palette": 0,
       "whiteBlack": 1,
-      "raw": 0
-    },
-    "src/components/queues/SystemStatusCard.tsx": {
-      "palette": 15,
-      "whiteBlack": 1,
-      "raw": 0
-    },
-    "src/components/queues/TimeSplitBar.tsx": {
-      "palette": 6,
-      "whiteBlack": 0,
-      "raw": 0
-    },
-    "src/components/queues/UsageTips.tsx": {
-      "palette": 3,
-      "whiteBlack": 0,
-      "raw": 0
-    },
-    "src/components/RematchCard.tsx": {
-      "palette": 16,
-      "whiteBlack": 5,
-      "raw": 0
-    },
-    "src/components/RunModeControls.tsx": {
-      "palette": 5,
-      "whiteBlack": 2,
-      "raw": 0
-    },
-    "src/components/ScanErrorsModal.tsx": {
-      "palette": 23,
-      "whiteBlack": 6,
-      "raw": 0
-    },
-    "src/components/ScanWarningsModal.tsx": {
-      "palette": 44,
-      "whiteBlack": 3,
-      "raw": 0
-    },
-    "src/components/SendToSettingsCard.tsx": {
-      "palette": 17,
-      "whiteBlack": 3,
-      "raw": 0
-    },
-    "src/components/settings/AiPerformanceSection.tsx": {
-      "palette": 26,
-      "whiteBlack": 10,
-      "raw": 0
-    },
-    "src/components/settings/DatabaseManagementSection.tsx": {
-      "palette": 34,
-      "whiteBlack": 8,
-      "raw": 0
-    },
-    "src/components/settings/EraGenerationSection.tsx": {
-      "palette": 8,
-      "whiteBlack": 2,
-      "raw": 0
-    },
-    "src/components/settings/FactoryResetModal.tsx": {
-      "palette": 14,
-      "whiteBlack": 5,
-      "raw": 0
-    },
-    "src/components/settings/HealthLogsSection.tsx": {
-      "palette": 6,
-      "whiteBlack": 2,
-      "raw": 0
-    },
-    "src/components/settings/IntegrationsSection.tsx": {
-      "palette": 12,
-      "whiteBlack": 2,
-      "raw": 0
-    },
-    "src/components/settings/LibraryStorageSection.tsx": {
-      "palette": 11,
-      "whiteBlack": 5,
-      "raw": 0
-    },
-    "src/components/settings/PersonIdentificationSection.tsx": {
-      "palette": 12,
-      "whiteBlack": 2,
-      "raw": 0
-    },
-    "src/components/settings/PreviewManager.tsx": {
-      "palette": 13,
-      "whiteBlack": 3,
-      "raw": 0
-    },
-    "src/components/settings/SettingsSection.tsx": {
-      "palette": 2,
-      "whiteBlack": 0,
-      "raw": 0
-    },
-    "src/components/settings/SettingsToggle.tsx": {
-      "palette": 4,
-      "whiteBlack": 2,
-      "raw": 0
-    },
-    "src/components/SettingsModal.tsx": {
-      "palette": 111,
-      "whiteBlack": 14,
-      "raw": 0
-    },
-    "src/components/TargetedScanModal.tsx": {
-      "palette": 42,
-      "whiteBlack": 12,
       "raw": 0
     },
     "src/components/TransformBox.tsx": {
       "palette": 0,
       "whiteBlack": 0,
       "raw": 17
-    },
-    "src/components/UnscannedPhotosCard.tsx": {
-      "palette": 11,
-      "whiteBlack": 2,
-      "raw": 0
     },
     "src/hooks/useCreativeCanvas.ts": {
       "palette": 0,
@@ -451,19 +236,9 @@
       "whiteBlack": 14,
       "raw": 0
     },
-    "src/views/Queues.tsx": {
-      "palette": 7,
-      "whiteBlack": 1,
-      "raw": 0
-    },
     "src/views/Search.tsx": {
       "palette": 16,
       "whiteBlack": 4,
-      "raw": 0
-    },
-    "src/views/Settings.tsx": {
-      "palette": 2,
-      "whiteBlack": 1,
       "raw": 0
     },
     "src/views/Tools.tsx": {

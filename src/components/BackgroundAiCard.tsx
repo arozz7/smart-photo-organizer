@@ -28,13 +28,13 @@ export function BackgroundAiCard({ job }: { job: BackgroundJob }) {
     const { settings, message, setMode, setAwayMinutes } = useBackgroundAi(job)
 
     return (
-        <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700">
+        <div className="bg-surface-1/50 rounded-lg p-4 border border-border">
             <div className="max-w-xl mb-3">
-                <h3 className="font-medium text-white">{CARDS[job].title}</h3>
-                <p className="text-sm text-gray-400">{CARDS[job].description}</p>
+                <h3 className="font-medium text-text-primary">{CARDS[job].title}</h3>
+                <p className="text-sm text-text-secondary">{CARDS[job].description}</p>
             </div>
             <RunModeControls settings={settings} onMode={setMode} onAwayMinutes={setAwayMinutes} />
-            {message && <p className="text-sm text-amber-300">{message}</p>}
+            {message && <p className="text-sm text-warning">{message}</p>}
         </div>
     )
 }

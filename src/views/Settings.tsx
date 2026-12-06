@@ -13,8 +13,8 @@ export default function Settings() {
     const ai = useAiSettings();
 
     return (
-        <div className="p-8 h-full overflow-y-auto bg-gray-900 text-gray-100 relative">
-            <h2 className="text-3xl font-bold mb-8 text-white flex items-center justify-between">
+        <div className="p-8 h-full overflow-y-auto bg-surface-0 text-text-primary relative">
+            <h2 className="text-3xl font-bold mb-8 text-text-primary flex items-center justify-between">
                 <span>Settings</span>
             </h2>
 

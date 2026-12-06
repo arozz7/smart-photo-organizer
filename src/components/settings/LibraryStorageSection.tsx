@@ -19,13 +19,13 @@ export default function LibraryStorageSection() {
     return (
         <>
             <SettingsSection title="Library Storage">
-                <div className="bg-gray-800 p-6 rounded-lg border border-gray-700 space-y-4">
+                <div className="bg-surface-1 p-6 rounded-lg border border-border space-y-4">
                     <div>
-                        <h4 className="font-medium text-white">Current Location</h4>
-                        <p className="text-sm text-gray-400 mt-1 mb-2 break-all bg-black/30 p-2 rounded font-mono">
+                        <h4 className="font-medium text-text-primary">Current Location</h4>
+                        <p className="text-sm text-text-secondary mt-1 mb-2 break-all bg-surface-0 p-2 rounded font-mono">
                             {libraryPath || 'Loading...'}
                         </p>
-                        <p className="text-xs text-gray-500 mb-4">
+                        <p className="text-xs text-text-tertiary mb-4">
                             This folder contains your database, generated previews, and AI indices.
                         </p>
                     </div>
@@ -72,7 +72,7 @@ export default function LibraryStorageSection() {
                                     });
                                 }
                             }}
-                            className="px-4 py-2 rounded-md text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white transition-colors"
+                            className="px-4 py-2 rounded-md text-sm font-medium bg-accent hover:bg-accent-hover text-accent-contrast transition-colors"
                         >
                             Move Library
                         </button>
@@ -82,15 +82,15 @@ export default function LibraryStorageSection() {
 
             {/* Move Library Blocking Modal */}
             {movingLibrary && (
-                <div className="fixed inset-0 bg-black/90 flex items-center justify-center z-[100]">
-                    <div className="bg-gray-800 p-8 rounded-lg border border-indigo-500/50 max-w-md w-full shadow-2xl text-center space-y-6">
-                        <div className="w-16 h-16 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
+                <div className="fixed inset-0 bg-scrim flex items-center justify-center z-[100]">
+                    <div className="bg-surface-1 p-8 rounded-lg border border-accent/50 max-w-md w-full shadow-2xl text-center space-y-6">
+                        <div className="w-16 h-16 border-4 border-accent border-t-transparent rounded-full animate-spin mx-auto"></div>
                         <div>
-                            <h3 className="text-xl font-bold text-white mb-2">Moving Library...</h3>
-                            <p className="text-gray-300 text-sm">
+                            <h3 className="text-xl font-bold text-text-primary mb-2">Moving Library...</h3>
+                            <p className="text-text-secondary text-sm">
                                 Please wait while we move your files and database.
                                 <br />
-                                <span className="text-xs text-gray-500 mt-2 block">Do not close the application.</span>
+                                <span className="text-xs text-text-tertiary mt-2 block">Do not close the application.</span>
                             </p>
                         </div>
                     </div>

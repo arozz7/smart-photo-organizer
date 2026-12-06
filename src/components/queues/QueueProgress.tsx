@@ -29,7 +29,7 @@ export function QueueProgress({ adding, waiting, perPhoto }: QueueProgressProps)
     return (
         <div className="space-y-1">
             <ProgressBar label="Queue progress" done={done} total={total} />
-            <div className="flex justify-between gap-4 text-xs text-gray-400 tabular-nums">
+            <div className="flex justify-between gap-4 text-xs text-text-secondary tabular-nums">
                 <span>{done.toLocaleString('en-US')} processed, {left.toLocaleString('en-US')} left</span>
                 <span>{time}</span>
             </div>
