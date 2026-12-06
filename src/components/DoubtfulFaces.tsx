@@ -34,7 +34,7 @@ function DoubtfulFaceTile({ tile, selected, onToggle, onViewPhoto }: TileProps) 
                     className="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity"
                 />
                 <div className="absolute top-1 right-1 bg-black/60 backdrop-blur rounded px-1.5 py-0.5 text-[11px] text-white font-mono">{tile.score.toFixed(1)}</div>
-                {selected && <div className="absolute inset-0 bg-accent-subtle flex items-center justify-center">✓</div>}
+                {selected && <div className="absolute inset-0 bg-accent/30 flex items-center justify-center">✓</div>}
                 <button
                     className="absolute bottom-1 right-1 p-1 bg-black/50 text-white rounded-full opacity-0 group-hover:opacity-100 transition hover:bg-accent-hover z-20 shadow-lg"
                     title="View Original Photo"

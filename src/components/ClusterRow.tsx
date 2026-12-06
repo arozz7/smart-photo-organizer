@@ -262,7 +262,7 @@ const ClusterRow = memo(({
                             />
 
                             {selectedFaceIds.has(face.id) && (
-                                <div className="absolute inset-0 bg-accent-subtle flex items-center justify-center">
+                                <div className="absolute inset-0 bg-accent/30 flex items-center justify-center">
                                     <div className="bg-accent rounded-full p-0.5">
                                         <CheckIcon className="w-3 h-3 text-text-primary" />
                                     </div>

@@ -854,7 +854,7 @@ export default function People() {
                                                             />
 
                                                             {selectedFaceIds.has(face.id) && (
-                                                                <div className="absolute inset-0 bg-accent-subtle flex items-center justify-center">
+                                                                <div className="absolute inset-0 bg-accent/30 flex items-center justify-center">
                                                                     <div className="bg-accent rounded-full p-1">
                                                                         <CheckIcon className="w-3 h-3 text-text-primary" />
                                                                     </div>
@@ -1142,7 +1142,7 @@ export default function People() {
                                                 useServerCrop={true}
                                                 className={`w-full h-full object-cover ${selectedUngroupableIds.has(face.id) ? 'opacity-80' : ''}`}
                                             />
-                                            {selectedUngroupableIds.has(face.id) && <div className="absolute inset-0 bg-accent-subtle flex items-center justify-center">✓</div>}
+                                            {selectedUngroupableIds.has(face.id) && <div className="absolute inset-0 bg-accent/30 flex items-center justify-center">✓</div>}
                                             <button
                                                 className="absolute bottom-1 right-1 p-1 bg-black/50 text-white rounded-full opacity-0 group-hover:opacity-100 transition hover:bg-accent-hover z-20 shadow-lg"
                                                 title="View Original Photo"

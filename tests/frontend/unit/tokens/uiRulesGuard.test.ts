@@ -41,6 +41,10 @@ describe('interface rules', () => {
         expect(filesMatching(clash)).toEqual([]);
     });
 
+    it('draws a selection or hover layer over a photo translucent, never as an opaque fill that hides it', () => {
+        expect(filesMatching(/absolute inset-0 bg-(?:accent-subtle|accent|surface-[0-3])(?![\w/-])/)).toEqual([]);
+    });
+
     it('uses lucide for icons, not the old Radix icon set', () => {
         expect(filesMatching(/@radix-ui\/react-icons/)).toEqual([]);
         expect(index).toMatch(/svg\.lucide:not\(\[class\*="w-"\]\)/);
