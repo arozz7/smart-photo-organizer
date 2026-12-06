@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useToast } from '../context/ToastContext'
 import { filterGroupsByPose, type PoseFilterMode, type ShownGroup } from '../utils/poseFilter'
 
 /** Faces asked about per request (the main process allows 20,000). */
 const CHUNK = 20000
+
+const sameList = (a: number[], b: number[]) => a.length === b.length && a.every((id, i) => id === b[i])
 
 interface YawResponse {
     success: boolean
@@ -52,9 +54,23 @@ export function useGroupPoseFilter<T extends { faces: number[] }>(groups: T[], m
     }, [missing, addToast])
 
     const ready = mode === 'all' || failed || missing.length === 0
-    const shown = useMemo(
-        () => (ready ? filterGroupsByPose(groups, id => yaws.get(id), failed ? 'all' : mode) : []),
-        [ready, groups, yaws, mode, failed],
-    )
+    const previous = useRef<ShownGroup<T>[]>([])
+    const shown = useMemo(() => {
+        if (!ready) return []
+        const fresh = filterGroupsByPose(groups, id => yaws.get(id), failed ? 'all' : mode)
+        // A row reloads its faces when its list is a new array, and a row that reports its suggestion makes new groups: keep the old
+        // list whenever its contents are the same, or the rows would reload for ever.
+        const earlier = new Map(previous.current.map(group => [group.originalIndex, group]))
+        return fresh.map(group => {
+            const old = earlier.get(group.originalIndex)
+            if (!old) return group
+            return {
+                ...group,
+                faces: sameList(old.faces, group.faces) ? old.faces : group.faces,
+                allFaces: sameList(old.allFaces, group.allFaces) ? old.allFaces : group.allFaces,
+            }
+        })
+    }, [ready, groups, yaws, mode, failed])
+    previous.current = shown
     return { groups: shown, ready }
 }

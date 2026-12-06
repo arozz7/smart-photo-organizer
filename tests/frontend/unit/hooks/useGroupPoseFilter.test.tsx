@@ -48,6 +48,22 @@ describe('useGroupPoseFilter', () => {
         expect(invoke).toHaveBeenCalledTimes(1);
     });
 
+    it('keeps the same face lists when the groups are only updated (a row that reloads on a new list would flash)', async () => {
+        const { result, rerender } = renderHook(({ list }: { list: { faces: number[]; suggestion?: string }[] }) => useGroupPoseFilter(list, 'profile'), {
+            initialProps: { list: [{ faces: [1, 2] }, { faces: [3, 4] }] },
+        });
+        await waitFor(() => expect(result.current.ready).toBe(true));
+        const before = result.current.groups;
+
+        // A row reported its suggestion: the groups come back as new objects, the faces unchanged.
+        rerender({ list: [{ faces: [1, 2], suggestion: 'Ann' }, { faces: [3, 4] }] });
+
+        expect(result.current.groups[0].suggestion).toBe('Ann');
+        expect(result.current.groups[0].faces).toBe(before[0].faces);
+        expect(result.current.groups[0].allFaces).toBe(before[0].allFaces);
+        expect(result.current.groups[1].faces).toBe(before[1].faces);
+    });
+
     it('does not ask forever about a face the main process does not know', async () => {
         const { result } = renderHook(() => useGroupPoseFilter([{ faces: [1, 99] }], 'frontal'));
 
