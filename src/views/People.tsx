@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useRef, useLayoutEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { PersonIcon, MagnifyingGlassIcon } from '@radix-ui/react-icons'
+import { BanIcon, CheckIcon, EyeIcon, RefreshCwIcon, SearchIcon, UserIcon } from 'lucide-react'
 import { EmptyState } from '../components/ui/EmptyState'
 import { usePeopleGridSize } from '../hooks/usePeopleGridSize'
 import { usePeople } from '../context/PeopleContext'
@@ -551,9 +551,7 @@ export default function People() {
                                     </span>
                                 </>
                             ) : (
-                                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                                </svg>
+                                <RefreshCwIcon className="h-4 w-4" />
                             )}
                         </button>
 
@@ -575,7 +573,7 @@ export default function People() {
                                 </div>
                             ) : people.length === 0 ? (
                                 <EmptyState
-                                    icon={<PersonIcon className="w-12 h-12" />}
+                                    icon={<UserIcon className="w-12 h-12" />}
                                     title="No people found yet"
                                     description="Scan your photo library to detect faces. Once scanned, group and name the people in your photos."
                                     action={{ label: 'Go to Library', onClick: () => navigate('/library') }}
@@ -622,9 +620,7 @@ export default function People() {
                                         disabled={discoveriesController.selectedFaceIds.size === 0}
                                         variant="primary"
                                         icon={
-                                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                                            </svg>
+                                            <UserIcon className="w-4 h-4" />
                                         }
                                     />
                                 </ClusterToolbar>
@@ -649,7 +645,7 @@ export default function People() {
                             </div>
                         ) : totalDiscoveryCount === 0 ? (
                             <EmptyState
-                                icon={<MagnifyingGlassIcon className="w-12 h-12" />}
+                                icon={<SearchIcon className="w-12 h-12" />}
                                 title="All caught up"
                                 description="No new face groups to review. New discoveries will appear here as more photos are scanned."
                             />
@@ -714,9 +710,7 @@ export default function People() {
                                     <FloatingActionButton
                                         label="Name"
                                         icon={
-                                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                                            </svg>
+                                            <UserIcon className="w-4 h-4" />
                                         }
                                         onClick={handleBulkNameDiscoveries}
                                     />
@@ -724,9 +718,7 @@ export default function People() {
                                     <FloatingActionButton
                                         label="Ignore"
                                         icon={
-                                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
-                                            </svg>
+                                            <BanIcon className="w-4 h-4" />
                                         }
                                         onClick={handleBulkIgnoreDiscoveries}
                                         variant="danger"
@@ -864,9 +856,7 @@ export default function People() {
                                                             {selectedFaceIds.has(face.id) && (
                                                                 <div className="absolute inset-0 bg-accent-subtle flex items-center justify-center">
                                                                     <div className="bg-accent rounded-full p-1">
-                                                                        <svg className="w-3 h-3 text-text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                                                                        </svg>
+                                                                        <CheckIcon className="w-3 h-3 text-text-primary" />
                                                                     </div>
                                                                 </div>
                                                             )}
@@ -878,10 +868,7 @@ export default function People() {
                                                                     viewPhoto(face.photo_id);
                                                                 }}
                                                             >
-                                                                <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                                                </svg>
+                                                                <EyeIcon className="w-3 h-3" />
                                                             </button>
                                                         </div>
                                                     ))}
@@ -934,9 +921,7 @@ export default function People() {
                                     <FloatingActionButton
                                         label="Name"
                                         icon={
-                                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                                            </svg>
+                                            <UserIcon className="w-4 h-4" />
                                         }
                                         onClick={() => handleOpenNaming(Array.from(selectedFaceIds))}
                                     />
@@ -944,9 +929,7 @@ export default function People() {
                                     <FloatingActionButton
                                         label="Ignore"
                                         icon={
-                                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
-                                            </svg>
+                                            <BanIcon className="w-4 h-4" />
                                         }
                                         onClick={() => handleIgnoreGroup(Array.from(selectedFaceIds))}
                                         variant="danger"
@@ -1042,10 +1025,7 @@ export default function People() {
                                                                 viewPhoto(face.photo_id);
                                                             }}
                                                         >
-                                                            <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                                            </svg>
+                                                            <EyeIcon className="w-3 h-3" />
                                                         </button>
                                                     </div>
                                                 ))}
@@ -1092,10 +1072,7 @@ export default function People() {
                                                     viewPhoto(c.photo_id);
                                                 }}
                                             >
-                                                <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                                </svg>
+                                                <EyeIcon className="w-3 h-3" />
                                             </button>
                                         </div>
                                     ))}
@@ -1116,9 +1093,7 @@ export default function People() {
                                             <FloatingActionButton
                                                 label="Name"
                                                 icon={
-                                                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                                                    </svg>
+                                                    <UserIcon className="w-4 h-4" />
                                                 }
                                                 onClick={handleOpenBackgroundNaming}
                                             />
@@ -1126,9 +1101,7 @@ export default function People() {
                                             <FloatingActionButton
                                                 label="Ignore"
                                                 icon={
-                                                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
-                                                    </svg>
+                                                    <BanIcon className="w-4 h-4" />
                                                 }
                                                 onClick={() => bgCtrl.handleIgnoreSelected()}
                                                 variant="danger"
@@ -1178,10 +1151,7 @@ export default function People() {
                                                     viewPhoto(face.photo_id);
                                                 }}
                                             >
-                                                <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                                </svg>
+                                                <EyeIcon className="w-3 h-3" />
                                             </button>
                                         </div>
                                     ))}
@@ -1206,9 +1176,7 @@ export default function People() {
                                             <FloatingActionButton
                                                 label="Name"
                                                 icon={
-                                                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                                                    </svg>
+                                                    <UserIcon className="w-4 h-4" />
                                                 }
                                                 onClick={handleOpenUngroupableNaming}
                                             />
@@ -1216,9 +1184,7 @@ export default function People() {
                                             <FloatingActionButton
                                                 label="Ignore"
                                                 icon={
-                                                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
-                                                    </svg>
+                                                    <BanIcon className="w-4 h-4" />
                                                 }
                                                 onClick={handleIgnoreUngroupable}
                                                 variant="danger"

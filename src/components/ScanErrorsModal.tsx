@@ -1,3 +1,4 @@
+import { RefreshCwIcon, TriangleAlertIcon, XIcon } from 'lucide-react'
 import { useScan } from '../context/ScanContext'
 import { exportErrorsToCsv, type ExportableError } from '../utils/exportUtils'
 
@@ -26,15 +27,11 @@ export default function ScanErrorsModal({ onClose }: ScanErrorsModalProps) {
             <div className="bg-surface-1 rounded-lg shadow-xl w-full max-w-2xl max-h-[80vh] flex flex-col border border-border">
                 <div className="p-4 border-b border-border flex justify-between items-center">
                     <h3 className="text-lg font-semibold text-danger flex items-center gap-2">
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                        </svg>
+                        <TriangleAlertIcon className="h-6 w-6" />
                         Scan Errors ({scanErrors.length})
                     </h3>
                     <button onClick={onClose} className="text-text-secondary hover:text-text-primary">
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                        </svg>
+                        <XIcon className="h-6 w-6" />
                     </button>
                 </div>
 
@@ -83,9 +80,7 @@ export default function ScanErrorsModal({ onClose }: ScanErrorsModalProps) {
                         }}
                         className="px-4 py-2 bg-danger hover:bg-danger/90 text-surface-0 rounded text-sm transition-colors font-medium flex items-center gap-2"
                     >
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                        </svg>
+                        <RefreshCwIcon className="h-4 w-4" />
                         Retry All
                     </button>
                 </div>

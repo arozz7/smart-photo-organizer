@@ -5,6 +5,7 @@
  * distance-from-centroid analysis (Phase 1: Misassigned Face Detection).
  */
 
+import { BanIcon, CheckIcon, UserIcon } from 'lucide-react'
 import React, { useState, useEffect, useMemo } from 'react';
 import { VirtuosoGrid } from 'react-virtuoso';
 import * as Dialog from '@radix-ui/react-dialog';
@@ -311,9 +312,7 @@ export default function OutlierReviewModal({
                                                     </div>
                                                     {isSelected && (
                                                         <div className="absolute inset-0 bg-danger/20 flex items-center justify-center">
-                                                            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-danger" viewBox="0 0 20 20" fill="currentColor">
-                                                                <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                                                            </svg>
+                                                            <CheckIcon className="h-6 w-6 text-danger" />
                                                         </div>
                                                     )}
                                                     <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 to-transparent px-1 py-0.5">
@@ -349,9 +348,7 @@ export default function OutlierReviewModal({
                                         className="text-sm font-medium text-success transition-colors flex items-center gap-2 disabled:opacity-50"
                                         title="Mark as correctly assigned"
                                     >
-                                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                                        </svg>
+                                        <CheckIcon className="w-4 h-4" />
                                         Confirm
                                     </button>
                                 )}
@@ -360,9 +357,7 @@ export default function OutlierReviewModal({
                                     disabled={isProcessing}
                                     className="text-sm font-medium text-accent transition-colors flex items-center gap-2 disabled:opacity-50"
                                 >
-                                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                                    </svg>
+                                    <UserIcon className="w-4 h-4" />
                                     Move / Rename
                                 </button>
 
@@ -385,9 +380,7 @@ export default function OutlierReviewModal({
                                         className="text-sm font-medium text-danger transition-colors flex items-center gap-2 disabled:opacity-50"
                                         title="Ignore these faces (remove and hide)"
                                     >
-                                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
-                                        </svg>
+                                        <BanIcon className="w-4 h-4" />
                                         Ignore
                                     </button>
                                 )}

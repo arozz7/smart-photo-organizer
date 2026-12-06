@@ -1,3 +1,4 @@
+import { ClockIcon } from 'lucide-react'
 import { useAI } from '../../context/AIContext'
 import { useAlert } from '../../context/AlertContext'
 import { stopScanningUnscanned } from '../../hooks/unscannedPhotos'
@@ -14,9 +15,7 @@ export function QueueStatusBar() {
                 <div className="text-lg font-medium flex items-center gap-2">
                     {isCoolingDown ? (
                         <span className="text-warning flex items-center gap-2">
-                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 motion-safe:animate-spin" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
+                            <ClockIcon className="h-5 w-5 motion-safe:animate-spin" />
                             Cooling Down ({cooldownTimeLeft}s)
                         </span>
                     ) : isPaused ? (

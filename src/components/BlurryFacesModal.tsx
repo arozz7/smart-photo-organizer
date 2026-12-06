@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import * as Dialog from '@radix-ui/react-dialog';
 import { useDynamicGrid } from '../hooks/useDynamicGrid';
 import * as Slider from '@radix-ui/react-slider';
-import { Cross2Icon, TrashIcon, MagnifyingGlassIcon, CheckIcon } from '@radix-ui/react-icons';
+import { CheckIcon, SearchIcon, Trash2Icon, UserIcon, XIcon } from 'lucide-react';
 import { useAlert } from '../context/AlertContext';
 import { BlurryFace, PotentialMatch } from '../types/index';
 import { useAI } from '../context/AIContext';
@@ -360,7 +360,7 @@ const BlurryFacesModal: React.FC<BlurryFacesModalProps> = ({ open, onOpenChange,
                                     disabled={scanningMatches || faces.length === 0}
                                     className="ml-auto text-xs bg-success hover:bg-success/90 disabled:opacity-50 text-surface-0 px-3 py-1.5 rounded flex items-center gap-2"
                                 >
-                                    {scanningMatches ? <div className="animate-spin h-3 w-3 border-2 border-accent-contrast rounded-full border-t-transparent" /> : <MagnifyingGlassIcon />}
+                                    {scanningMatches ? <div className="animate-spin h-3 w-3 border-2 border-accent-contrast rounded-full border-t-transparent" /> : <SearchIcon />}
                                     Identify Matches
                                 </button>
                             </div>
@@ -443,9 +443,7 @@ const BlurryFacesModal: React.FC<BlurryFacesModalProps> = ({ open, onOpenChange,
                                         disabled={!assignName.trim()}
                                         className="text-sm font-medium text-accent transition-colors flex items-center gap-1 disabled:opacity-50"
                                     >
-                                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                                        </svg>
+                                        <UserIcon className="w-4 h-4" />
                                         Assign
                                     </button>
                                 </div>
@@ -453,9 +451,7 @@ const BlurryFacesModal: React.FC<BlurryFacesModalProps> = ({ open, onOpenChange,
                                     onClick={handleDelete}
                                     className="text-sm font-medium text-danger transition-colors flex items-center gap-2"
                                 >
-                                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                    </svg>
+                                    <Trash2Icon className="w-4 h-4" />
                                     Discard
                                 </button>
                                 <div className="border-l border-border pl-4">
@@ -470,7 +466,7 @@ const BlurryFacesModal: React.FC<BlurryFacesModalProps> = ({ open, onOpenChange,
                         )}
 
                         <Dialog.Close asChild>
-                            <button className="absolute top-4 right-4 text-text-secondary hover:text-text-primary"><Cross2Icon /></button>
+                            <button className="absolute top-4 right-4 text-text-secondary hover:text-text-primary"><XIcon /></button>
                         </Dialog.Close>
                     </Dialog.Content>
                 </Dialog.Portal>
@@ -524,7 +520,7 @@ const BlurryFacesModal: React.FC<BlurryFacesModalProps> = ({ open, onOpenChange,
                                                         }}
                                                         className="text-xs bg-danger/50 hover:bg-danger text-danger px-3 py-1.5 rounded flex items-center gap-2 transition-colors"
                                                     >
-                                                        <TrashIcon /> Ignore All
+                                                        <Trash2Icon /> Ignore All
                                                     </button>
                                                 </div>
                                             </div>
@@ -637,7 +633,7 @@ const PreviewDialog = ({ face, onClose }: { face: BlurryFace | null, onClose: ()
                             onClick={onClose}
                             className="absolute top-4 right-4 p-2 text-white/50 hover:text-white transition-colors z-50 bg-black/20 rounded-full hover:bg-black/40"
                         >
-                            <Cross2Icon className="w-8 h-8" />
+                            <XIcon className="w-8 h-8" />
                         </button>
 
                         <div className="relative max-w-full max-h-full">

@@ -1,3 +1,4 @@
+import { BanIcon, TriangleAlertIcon, UserIcon } from 'lucide-react'
 
 
 export type EdgeCaseFilterType = 'unnamed' | 'ignored' | 'ungroupable' | 'background' | 'nonface' | 'profile' | 'pictures' | 'doubtful'
@@ -64,9 +65,7 @@ export default function EdgeCaseFilters({ activeFilter, onFilterChange, counts, 
             label: 'Ignored',
             color: 'red',
             icon: (
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
-                </svg>
+                <BanIcon className="w-4 h-4" />
             )
         },
         {
@@ -96,9 +95,7 @@ export default function EdgeCaseFilters({ activeFilter, onFilterChange, counts, 
             title: 'Faces seen from the side, with the person whose turned faces they resemble (suggestions only; you decide)',
             color: 'sky',
             icon: (
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                </svg>
+                <UserIcon className="w-4 h-4" />
             )
         },
         {
@@ -118,9 +115,7 @@ export default function EdgeCaseFilters({ activeFilter, onFilterChange, counts, 
             title: 'Faces already assigned to a person where the vision model finds no clear face: an animal, an object, a hand or a picture (suggestions only; you decide)',
             color: 'violet',
             icon: (
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                </svg>
+                <TriangleAlertIcon className="w-4 h-4" />
             )
         }
     ]

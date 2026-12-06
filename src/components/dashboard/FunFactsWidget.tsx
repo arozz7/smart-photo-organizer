@@ -1,4 +1,4 @@
-import { ReloadIcon } from '@radix-ui/react-icons'
+import { RotateCwIcon } from 'lucide-react'
 
 interface FunFact {
     text: string;
@@ -20,7 +20,7 @@ export default function FunFactsWidget({ fact, onRefresh }: FunFactsWidgetProps)
                     className="p-1.5 rounded-md text-text-secondary hover:text-text-primary hover:bg-surface-3 transition-colors"
                     title="Show another fact"
                 >
-                    <ReloadIcon className="w-4 h-4" />
+                    <RotateCwIcon className="w-4 h-4" />
                 </button>
             </div>
 

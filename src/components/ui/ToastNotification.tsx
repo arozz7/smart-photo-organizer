@@ -1,3 +1,4 @@
+import { CheckIcon, TriangleAlertIcon, XIcon } from 'lucide-react'
 import React, { useEffect, useState } from 'react';
 
 interface ToastProps {
@@ -22,14 +23,10 @@ export const Toast: React.FC<ToastProps> = ({ type, title, description, onDismis
 
     const icons = {
         success: (
-            <svg className="w-5 h-5 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-            </svg>
+            <CheckIcon className="w-5 h-5 text-success" />
         ),
         error: (
-            <svg className="w-5 h-5 text-danger" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
+            <XIcon className="w-5 h-5 text-danger" />
         ),
         info: (
             <svg className="w-5 h-5 text-info" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -37,9 +34,7 @@ export const Toast: React.FC<ToastProps> = ({ type, title, description, onDismis
             </svg>
         ),
         warning: (
-            <svg className="w-5 h-5 text-warning" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-            </svg>
+            <TriangleAlertIcon className="w-5 h-5 text-warning" />
         ),
         loading: (
             <svg className="w-5 h-5 text-info animate-spin" fill="none" viewBox="0 0 24 24">
@@ -90,9 +85,7 @@ export const Toast: React.FC<ToastProps> = ({ type, title, description, onDismis
                         aria-label="Dismiss"
                         className="flex-shrink-0 ml-4 text-text-secondary hover:text-text-primary"
                     >
-                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                        </svg>
+                        <XIcon className="w-4 h-4" />
                     </button>
                 )}
             </div>

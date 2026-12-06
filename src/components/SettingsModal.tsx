@@ -5,7 +5,7 @@ import * as Slider from '@radix-ui/react-slider';
 import * as Switch from '@radix-ui/react-switch';
 import * as Tooltip from '@radix-ui/react-tooltip';
 import * as Tabs from '@radix-ui/react-tabs';
-import { InfoCircledIcon, DownloadIcon, Cross2Icon } from '@radix-ui/react-icons';
+import { DownloadIcon, InfoIcon, XIcon } from 'lucide-react';
 import { useAlert } from '../context/AlertContext';
 import ModelDownloader from './ModelDownloader';
 import { usePendingVerifications } from '../hooks/usePendingVerifications';
@@ -183,7 +183,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ open, onOpenChange }) => 
                         <Dialog.Title className="text-xl font-bold text-text-primary">Settings</Dialog.Title>
                         <Dialog.Close asChild>
                             <button className="text-text-secondary hover:text-text-primary" aria-label="Close">
-                                <Cross2Icon />
+                                <XIcon />
                             </button>
                         </Dialog.Close>
                     </div>
@@ -590,7 +590,7 @@ const InfoTooltip: React.FC<{ text: string }> = ({ text }) => (
         <Tooltip.Root>
             <Tooltip.Trigger asChild>
                 <button className="text-text-tertiary hover:text-info cursor-help">
-                    <InfoCircledIcon />
+                    <InfoIcon />
                 </button>
             </Tooltip.Trigger>
             <Tooltip.Portal>

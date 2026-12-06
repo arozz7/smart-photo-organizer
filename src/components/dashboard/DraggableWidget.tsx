@@ -1,6 +1,6 @@
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { DragHandleDots2Icon } from '@radix-ui/react-icons';
+import { GripVerticalIcon } from 'lucide-react';
 import { ReactNode, useState, useRef, useCallback } from 'react';
 
 interface DraggableWidgetProps {
@@ -111,7 +111,7 @@ export default function DraggableWidget({ id, children, colSpan, onResize, resiz
                 aria-label={`Drag to reorder ${id} widget`}
                 title="Drag to reorder"
             >
-                <DragHandleDots2Icon className="w-4 h-4" />
+                <GripVerticalIcon className="w-4 h-4" />
             </button>
 
             {children}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { GearIcon } from '@radix-ui/react-icons'
+import { SettingsIcon } from 'lucide-react'
 import { useDashboard } from '../context/DashboardContext'
 import WidgetGrid from '../components/dashboard/WidgetGrid'
 import WidgetCustomizationModal from '../components/dashboard/WidgetCustomizationModal'
@@ -42,7 +42,7 @@ export default function Home() {
                         className="p-2 rounded-md text-text-secondary hover:text-text-primary hover:bg-surface-3 transition-colors"
                         title="Customize dashboard"
                     >
-                        <GearIcon className="w-4 h-4" />
+                        <SettingsIcon className="w-4 h-4" />
                     </button>
                     <button
                         onClick={refresh}

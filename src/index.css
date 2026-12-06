@@ -80,3 +80,9 @@
 @utility bg-danger-pressed {
   background-color: color-mix(in srgb, var(--surface-1), var(--danger) 10%);
 }
+
+/* Icons without a size class of their own are 16 px (lucide's own default is 24 px; the previous icon set drew 15 px). */
+svg.lucide:not([class*="w-"]):not([class*="size-"]) {
+  width: 1rem;
+  height: 1rem;
+}

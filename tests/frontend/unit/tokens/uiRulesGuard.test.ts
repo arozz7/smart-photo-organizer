@@ -35,4 +35,8 @@ describe('interface rules', () => {
         expect(rule).toMatch(/outline:\s*2px solid var\(--accent\)\s*!important/);
         expect(index).not.toMatch(/@layer base\s*[{]\s*\*:focus-visible/);
     });
+    it('uses lucide for icons, not the old Radix icon set', () => {
+        expect(filesMatching(/@radix-ui\/react-icons/)).toEqual([]);
+        expect(index).toMatch(/svg\.lucide:not\(\[class\*="w-"\]\)/);
+    });
 });

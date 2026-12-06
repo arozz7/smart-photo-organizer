@@ -1,3 +1,4 @@
+import { ClockIcon, PauseIcon, SearchIcon, ZapIcon } from 'lucide-react'
 import { Link } from 'react-router-dom';
 import { useAI } from '../context/AIContext';
 import { useScan } from '../context/ScanContext';
@@ -42,9 +43,7 @@ export default function StatusBar() {
             <div className="flex items-center gap-6">
                 {scanning && (
                     <span className="flex items-center gap-2 text-success font-medium animate-pulse">
-                        <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                        </svg>
+                        <SearchIcon className="w-3 h-3" />
                         Scanning Files{scanProgress ? ` (${scanPercent(scanProgress)}%) · ${describeScanProgress(scanProgress, elapsedMs)}` : ''}
                     </span>
                 )}
@@ -65,14 +64,12 @@ export default function StatusBar() {
                     <>
                         {isPaused ? (
                             <span className="flex items-center gap-2 text-warning font-medium animate-pulse">
-                                <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" /></svg>
+                                <PauseIcon className="w-3 h-3" />
                                 Paused ({processingQueue.length} pending)
                             </span>
                         ) : !isProcessing ? (
                             <span className="flex items-center gap-2 text-info font-medium">
-                                <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
+                                <ClockIcon className="w-3 h-3" />
                                 Pending: {processingQueue.length}
                             </span>
                         ) : (
@@ -120,16 +117,14 @@ export default function StatusBar() {
                         </>
                     ) : (
                         <>
-                            <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" /></svg>
+                            <PauseIcon className="w-3 h-3" />
                             Pause AI
                         </>
                     )}
                 </button>
                 {isThrottled && (
                     <span className="flex items-center gap-1.5 text-warning font-medium" title="Background processing slowed down to keep UI responsive">
-                        <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                        </svg>
+                        <ZapIcon className="w-3 h-3" />
                         Performance Mode
                     </span>
                 )}

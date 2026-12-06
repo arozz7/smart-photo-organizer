@@ -1,9 +1,5 @@
 import { Outlet } from 'react-router-dom'
-import {
-    HomeIcon, ImageIcon, PersonIcon, GlobeIcon,
-    ListBulletIcon, GearIcon, PlusCircledIcon, MagnifyingGlassIcon,
-    CopyIcon, MixerHorizontalIcon, ShadowIcon,
-} from '@radix-ui/react-icons'
+import { BlendIcon, CirclePlusIcon, CopyIcon, GlobeIcon, HouseIcon, ImageIcon, ListIcon, SearchIcon, SettingsIcon, SlidersHorizontalIcon, UserIcon } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import StatusBar from './StatusBar'
 import { SidebarLink } from './SidebarLink'
@@ -53,7 +49,7 @@ export default function Layout() {
                     <SidebarLink
                         to="/"
                         end
-                        icon={<HomeIcon className="w-4 h-4" />}
+                        icon={<HouseIcon className="w-4 h-4" />}
                         badge={hasNewMemories ? (
                             <span className="w-2 h-2 rounded-full bg-accent flex-shrink-0 ml-auto" title="New memories available" role="img" aria-label="New memories available" />
                         ) : null}
@@ -61,16 +57,16 @@ export default function Layout() {
                         Home
                     </SidebarLink>
                     <SidebarLink to="/library" icon={<ImageIcon className="w-4 h-4" />}>Library</SidebarLink>
-                    <SidebarLink to="/search" icon={<MagnifyingGlassIcon className="w-4 h-4" />}>Search</SidebarLink>
-                    <SidebarLink to="/people" icon={<PersonIcon className="w-4 h-4" />}>People</SidebarLink>
+                    <SidebarLink to="/search" icon={<SearchIcon className="w-4 h-4" />}>Search</SidebarLink>
+                    <SidebarLink to="/people" icon={<UserIcon className="w-4 h-4" />}>People</SidebarLink>
                     <SidebarLink to="/locations" icon={<GlobeIcon className="w-4 h-4" />}>Locations</SidebarLink>
 
                     {/* Tools */}
                     <div className="pt-3 mt-3 border-t border-border space-y-1">
-                        <SidebarLink to="/create" icon={<PlusCircledIcon className="w-4 h-4" />}>Create</SidebarLink>
-                        <SidebarLink to="/compose" icon={<ShadowIcon className="w-4 h-4" />}>Compose</SidebarLink>
-                        <SidebarLink to="/queues" icon={<ListBulletIcon className="w-4 h-4" />}>Queues</SidebarLink>
-                        <SidebarLink to="/tools" icon={<MixerHorizontalIcon className="w-4 h-4" />}>Tools</SidebarLink>
+                        <SidebarLink to="/create" icon={<CirclePlusIcon className="w-4 h-4" />}>Create</SidebarLink>
+                        <SidebarLink to="/compose" icon={<BlendIcon className="w-4 h-4" />}>Compose</SidebarLink>
+                        <SidebarLink to="/queues" icon={<ListIcon className="w-4 h-4" />}>Queues</SidebarLink>
+                        <SidebarLink to="/tools" icon={<SlidersHorizontalIcon className="w-4 h-4" />}>Tools</SidebarLink>
                         <SidebarLink
                             to="/duplicates"
                             icon={<CopyIcon className="w-4 h-4" />}
@@ -89,7 +85,7 @@ export default function Layout() {
 
                     {/* System */}
                     <div className="pt-3 mt-3 border-t border-border space-y-1">
-                        <SidebarLink to="/settings" icon={<GearIcon className="w-4 h-4" />}>Settings</SidebarLink>
+                        <SidebarLink to="/settings" icon={<SettingsIcon className="w-4 h-4" />}>Settings</SidebarLink>
                     </div>
                 </nav>
 

@@ -1,3 +1,4 @@
+import { BanIcon, CheckIcon, ClockIcon, RefreshCwIcon, SearchIcon, Trash2Icon, TriangleAlertIcon, UserIcon, XIcon } from 'lucide-react'
 import { useEffect, useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { requestProfileViews } from '../utils/edgeCaseIntent';
@@ -186,9 +187,7 @@ const PersonDetail = () => {
                                     className="ml-2 p-1 text-danger/60 hover:text-danger hover:bg-danger/30 rounded transition-colors shrink-0"
                                     title="Dismiss"
                                 >
-                                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                                    </svg>
+                                    <XIcon className="w-4 h-4" />
                                 </button>
                             </div>
                         ))}
@@ -239,9 +238,7 @@ const PersonDetail = () => {
                                 className="p-2 text-text-secondary hover:text-text-primary hover:bg-surface-2 rounded-lg transition-colors"
                                 title="Shuffle Cover Photo"
                             >
-                                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                                </svg>
+                                <RefreshCwIcon className="h-5 w-5" />
                             </button>
                         )}
                     </div>
@@ -261,9 +258,7 @@ const PersonDetail = () => {
                         onClick={() => setIsBlurryModalOpen(true)}
                         className="bg-surface-1 hover:bg-surface-3 text-text-secondary border border-border-strong px-4 py-2 rounded-lg transition-colors flex items-center gap-2 shrink-0"
                     >
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                        </svg>
+                        <Trash2Icon className="h-4 w-4" />
                         Cleanup Blurry
                     </button>
 
@@ -286,9 +281,7 @@ const PersonDetail = () => {
                             {
                                 label: isAnalyzingOutliers ? 'Analyzing...' : 'Find Misassigned',
                                 icon: (
-                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                                    </svg>
+                                    <TriangleAlertIcon className="h-4 w-4" />
                                 ),
                                 onClick: async () => {
                                     setAuditMode(false);
@@ -321,27 +314,21 @@ const PersonDetail = () => {
                             {
                                 label: 'Recalculate Model',
                                 icon: (
-                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                                    </svg>
+                                    <RefreshCwIcon className="h-4 w-4" />
                                 ),
                                 onClick: actions.recalculateModel,
                             },
                             {
                                 label: 'Generate Eras',
                                 icon: (
-                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                    </svg>
+                                    <ClockIcon className="h-4 w-4" />
                                 ),
                                 onClick: actions.generateEras,
                             },
                             {
                                 label: isScanning ? 'Preparing...' : `Scan Library for ${person.name}`,
                                 icon: (
-                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                    </svg>
+                                    <SearchIcon className="h-4 w-4" />
                                 ),
                                 onClick: () => setIsScanModalOpen(true),
                                 disabled: isScanning,
@@ -474,9 +461,7 @@ const PersonDetail = () => {
             {eras && eras.length > 0 && (
                 <div className="mb-6 bg-surface-1/50 p-4 rounded-xl border border-border">
                     <h3 className="text-sm uppercase tracking-wider text-text-secondary font-bold mb-3 flex items-center gap-2">
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
+                        <ClockIcon className="h-4 w-4" />
                         Generated Eras
                     </h3>
                     <div className="flex flex-wrap gap-3">
@@ -524,9 +509,7 @@ const PersonDetail = () => {
                         className="text-sm font-medium text-success transition-colors flex items-center gap-2"
                         title="Mark as correctly assigned"
                     >
-                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                        </svg>
+                        <CheckIcon className="w-4 h-4" />
                         Confirm
                     </button>
                     <button
@@ -536,18 +519,14 @@ const PersonDetail = () => {
                         }}
                         className="text-sm font-medium text-accent transition-colors flex items-center gap-2"
                     >
-                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                        </svg>
+                        <UserIcon className="w-4 h-4" />
                         Move / Rename
                     </button>
                     <button
                         onClick={actions.ignoreFaces}
                         className="text-sm font-medium text-danger transition-colors flex items-center gap-2"
                     >
-                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
-                        </svg>
+                        <BanIcon className="w-4 h-4" />
                         Ignore
                     </button>
                     <div className="border-l border-border pl-4">

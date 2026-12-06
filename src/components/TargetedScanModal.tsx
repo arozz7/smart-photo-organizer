@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
-import { Cross2Icon } from '@radix-ui/react-icons';
+import { XIcon } from 'lucide-react';
 import { useScan } from '../context/ScanContext';
 import { useAlert } from '../context/AlertContext';
 
@@ -236,7 +236,7 @@ const TargetedScanModal: React.FC<TargetedScanModalProps> = ({ isOpen, onClose, 
                         </Dialog.Title>
                         <Dialog.Close asChild>
                             <button className="text-text-secondary hover:text-text-primary transition-colors">
-                                <Cross2Icon className="w-5 h-5" />
+                                <XIcon className="w-5 h-5" />
                             </button>
                         </Dialog.Close>
                     </div>

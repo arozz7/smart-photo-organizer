@@ -1,10 +1,7 @@
 import { useState, useRef } from 'react'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import {
-    EyeOpenIcon, EyeNoneIcon, TrashIcon, ArrowUpIcon,
-    ArrowDownIcon, DragHandleDots2Icon,
-} from '@radix-ui/react-icons'
+import { ArrowDownIcon, ArrowUpIcon, EyeIcon, EyeOffIcon, GripVerticalIcon, Trash2Icon } from 'lucide-react'
 import { LayerSpec } from '../types/compositor'
 
 interface Props {
@@ -76,7 +73,7 @@ export default function LayerRow({
                 title="Drag to reorder"
                 aria-label="Drag layer to reorder"
             >
-                <DragHandleDots2Icon className="w-4 h-4" />
+                <GripVerticalIcon className="w-4 h-4" />
             </button>
 
             {/* Visibility Toggle */}
@@ -89,9 +86,9 @@ export default function LayerRow({
                 aria-label={layer.visible ? 'Hide layer' : 'Show layer'}
             >
                 {layer.visible ? (
-                    <EyeOpenIcon className="w-4 h-4" />
+                    <EyeIcon className="w-4 h-4" />
                 ) : (
-                    <EyeNoneIcon className="w-4 h-4" />
+                    <EyeOffIcon className="w-4 h-4" />
                 )}
             </button>
 
@@ -171,7 +168,7 @@ export default function LayerRow({
                 title={isBackground ? 'Background layer cannot be deleted' : 'Remove layer'}
                 aria-label={isBackground ? 'Background layer cannot be deleted' : 'Remove layer'}
             >
-                <TrashIcon className="w-4 h-4" />
+                <Trash2Icon className="w-4 h-4" />
             </button>
         </div>
     )

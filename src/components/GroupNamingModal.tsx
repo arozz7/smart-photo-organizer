@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
-import { Cross2Icon } from '@radix-ui/react-icons';
+import { CheckIcon, XIcon } from 'lucide-react';
 import FaceThumbnail from './FaceThumbnail';
 import { PersonNameInput } from './PersonNameInput';
 import { useDynamicGrid } from '../hooks/useDynamicGrid';
@@ -87,9 +87,7 @@ const GroupNamingModal: React.FC<GroupNamingModalProps> = ({ open, onOpenChange,
                                     />
                                     {selectedIds.has(face.id) && (
                                         <div className="absolute top-1 right-1 w-5 h-5 bg-accent rounded-full flex items-center justify-center shadow-sm">
-                                            <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3 text-text-primary" viewBox="0 0 20 20" fill="currentColor">
-                                                <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                                            </svg>
+                                            <CheckIcon className="h-3 w-3 text-text-primary" />
                                         </div>
                                     )}
                                 </div>
@@ -134,7 +132,7 @@ const GroupNamingModal: React.FC<GroupNamingModalProps> = ({ open, onOpenChange,
 
                     <Dialog.Close asChild>
                         <button className="absolute top-4 right-4 text-text-secondary hover:text-text-primary transition-colors">
-                            <Cross2Icon />
+                            <XIcon />
                         </button>
                     </Dialog.Close>
                 </Dialog.Content>

@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import * as Slider from '@radix-ui/react-slider';
-import { Cross2Icon, UpdateIcon } from '@radix-ui/react-icons';
+import { RefreshCwIcon, XIcon } from 'lucide-react';
 
 interface ClusteringSettingsModalProps {
     open: boolean;
@@ -208,14 +208,14 @@ const ClusteringSettingsModal: React.FC<ClusteringSettingsModalProps> = ({ open,
                             disabled={loading}
                             className="px-4 py-2 bg-accent hover:bg-accent-hover text-accent-contrast rounded text-sm font-medium transition-colors flex items-center gap-2 shadow-lg shadow-accent/20"
                         >
-                            {loading ? <div className="animate-spin h-3 w-3 border-2 border-accent-contrast/30 border-t-accent-contrast rounded-full" /> : <UpdateIcon />}
+                            {loading ? <div className="animate-spin h-3 w-3 border-2 border-accent-contrast/30 border-t-accent-contrast rounded-full" /> : <RefreshCwIcon />}
                             Run Re-Cluster
                         </button>
                     </div>
 
                     <Dialog.Close asChild>
                         <button className="absolute top-4 right-4 text-text-secondary hover:text-text-primary transition-colors">
-                            <Cross2Icon />
+                            <XIcon />
                         </button>
                     </Dialog.Close>
                 </Dialog.Content>

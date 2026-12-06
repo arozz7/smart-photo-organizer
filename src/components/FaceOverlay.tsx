@@ -1,3 +1,4 @@
+import { BanIcon, CheckIcon, XIcon } from 'lucide-react'
 import { useState } from 'react'
 import { usePeople } from '../context/PeopleContext'
 import { useAlert } from '../context/AlertContext'
@@ -161,14 +162,10 @@ export function FaceOverlay({
                                                 showSuggestions={false}
                                             />
                                             <button onClick={handleReassign} className="text-green-400 hover:text-green-300 p-1" title="Save">
-                                                <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                                                </svg>
+                                                <CheckIcon className="h-3 w-3" />
                                             </button>
                                             <button onClick={() => setReassigningGroup(null)} className="text-red-400 hover:text-red-300 p-1" title="Cancel">
-                                                <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M6 18L18 6M6 6l12 12" />
-                                                </svg>
+                                                <XIcon className="h-3 w-3" />
                                             </button>
                                         </div>
                                     ) : (
@@ -188,9 +185,7 @@ export function FaceOverlay({
                                                         </svg>
                                                     </button>
                                                     <button onClick={() => handleUnassign(group.faceIds)} className="p-1 text-gray-400 hover:text-yellow-400 transition-colors" title="Unassign (Make Unnamed)">
-                                                        <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
-                                                        </svg>
+                                                        <BanIcon className="h-3.5 w-3.5" />
                                                     </button>
                                                     <button onClick={() => handleIgnore(group.faceIds)} className="p-1 text-gray-400 hover:text-red-400 transition-colors" title="Ignore Face">
                                                         <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

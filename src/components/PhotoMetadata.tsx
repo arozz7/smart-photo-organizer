@@ -1,3 +1,4 @@
+import { RefreshCwIcon, ZapIcon } from 'lucide-react'
 import { useScan } from '../context/ScanContext'
 import { useAI } from '../context/AIContext'
 
@@ -176,9 +177,7 @@ export function PhotoMetadata({ photo, metadata, tags, newTag, setNewTag, onGoTo
                         }}
                         className="text-xs text-warning flex items-center justify-end gap-1 w-full"
                     >
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                        </svg>
+                        <RefreshCwIcon className="h-4 w-4" />
                         Force Rescan Faces (Debug)
                     </button>
                 </div>
@@ -210,9 +209,7 @@ export function PhotoMetadata({ photo, metadata, tags, newTag, setNewTag, onGoTo
                 {photo.description && (
                     <div className="space-y-1 mt-4 border-t border-border pt-3">
                         <h4 className="text-text-tertiary text-xs font-bold uppercase tracking-wider flex items-center gap-2">
-                            <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                            </svg>
+                            <ZapIcon className="h-3 w-3" />
                             AI Description
                         </h4>
                         <p className="text-text-secondary text-xs leading-relaxed italic bg-surface-1/50 p-2 rounded">

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
-import { Cross2Icon } from '@radix-ui/react-icons'
+import { XIcon } from 'lucide-react'
 
 interface WidgetConfig {
     id: string;
@@ -176,7 +176,7 @@ export default function WidgetCustomizationModal({ open, onOpenChange, onSave }:
 
                     <Dialog.Close asChild>
                         <button className="absolute top-4 right-4 text-text-secondary hover:text-text-primary transition-colors" aria-label="Close">
-                            <Cross2Icon className="w-4 h-4" />
+                            <XIcon className="w-4 h-4" />
                         </button>
                     </Dialog.Close>
                 </Dialog.Content>

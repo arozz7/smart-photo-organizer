@@ -1,3 +1,4 @@
+import { CheckIcon } from 'lucide-react'
 import { memo } from 'react'
 import FaceThumbnail from './FaceThumbnail'
 import { useScan } from '../context/ScanContext'
@@ -40,9 +41,7 @@ const PersonFaceItem = memo(({ face, isSelected, toggleSelection, isCover, onSet
                 {/* Confirmed Badge (Green Checkmark) */}
                 {face.is_confirmed && !isSelected && (
                     <div className="absolute top-2 left-2 bg-success/90 rounded-full p-1 z-10" title="Confirmed as correct">
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3 text-text-primary" viewBox="0 0 20 20" fill="currentColor">
-                            <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                        </svg>
+                        <CheckIcon className="h-3 w-3 text-text-primary" />
                     </div>
                 )}
 
@@ -56,9 +55,7 @@ const PersonFaceItem = memo(({ face, isSelected, toggleSelection, isCover, onSet
 
                 {isSelected && (
                     <div className="absolute top-2 right-2 bg-info rounded-full p-1 z-10">
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-text-primary" viewBox="0 0 20 20" fill="currentColor">
-                            <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                        </svg>
+                        <CheckIcon className="h-4 w-4 text-text-primary" />
                     </div>
                 )}
 

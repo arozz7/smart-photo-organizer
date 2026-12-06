@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
-import { Cross2Icon, DownloadIcon, Pencil1Icon } from '@radix-ui/react-icons';
+import { DownloadIcon, PencilIcon, XIcon } from 'lucide-react';
 import { useAlert } from '../context/AlertContext';
 
 interface ModelInfo {
@@ -126,7 +126,7 @@ export default function ModelDownloader({ open, onOpenChange }: { open: boolean,
                         </Dialog.Title>
                         <Dialog.Close asChild>
                             <button className="text-text-secondary hover:text-text-primary transition-colors" aria-label="Close">
-                                <Cross2Icon className="w-5 h-5" />
+                                <XIcon className="w-5 h-5" />
                             </button>
                         </Dialog.Close>
                     </div>
@@ -158,7 +158,7 @@ export default function ModelDownloader({ open, onOpenChange }: { open: boolean,
                                                         onClick={handleEditRuntimeUrl}
                                                         className="ml-2 text-[11px] text-accent underline flex items-center gap-1"
                                                     >
-                                                        <Pencil1Icon className="w-3 h-3" />
+                                                        <PencilIcon className="w-3 h-3" />
                                                         Edit Link
                                                     </button>
                                                 )}
@@ -226,7 +226,7 @@ export default function ModelDownloader({ open, onOpenChange }: { open: boolean,
 
                     {error && (
                         <div className="m-4 p-3 bg-danger/10 border border-danger/30 rounded text-danger text-xs flex items-center gap-2">
-                            <Cross2Icon className="w-4 h-4" />
+                            <XIcon className="w-4 h-4" />
                             {error}
                         </div>
                     )}

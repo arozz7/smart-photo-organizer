@@ -1,6 +1,6 @@
 import React from 'react';
 import { useAI } from '../context/AIContext';
-import { LightningBoltIcon, DesktopIcon, ExclamationTriangleIcon, UpdateIcon } from '@radix-ui/react-icons';
+import { MonitorIcon, RefreshCwIcon, TriangleAlertIcon, ZapIcon } from 'lucide-react';
 import * as Tooltip from '@radix-ui/react-tooltip';
 
 export const AIStatusIndicator: React.FC = () => {
@@ -10,7 +10,7 @@ export const AIStatusIndicator: React.FC = () => {
     if (aiMode === 'UNKNOWN') {
         return (
             <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-[11px] font-medium select-none text-text-secondary bg-surface-2 border-border">
-                <UpdateIcon className="w-3.5 h-3.5 animate-spin" />
+                <RefreshCwIcon className="w-3.5 h-3.5 animate-spin" />
                 <span>Starting AI...</span>
             </div>
         );
@@ -23,19 +23,19 @@ export const AIStatusIndicator: React.FC = () => {
 
     switch (aiMode) {
         case 'GPU':
-            icon = <LightningBoltIcon className="w-3.5 h-3.5" />;
+            icon = <ZapIcon className="w-3.5 h-3.5" />;
             label = "Enhanced (GPU)";
             colorClass = "text-success bg-success/10 border-success/30";
             tooltip = "AI requires NVIDIA GPU. Maximum speed and features enabled.";
             break;
         case 'CPU':
-            icon = <DesktopIcon className="w-3.5 h-3.5" />;
+            icon = <MonitorIcon className="w-3.5 h-3.5" />;
             label = "Enhanced (CPU)";
             colorClass = "text-info bg-info/10 border-info/30";
             tooltip = "Running on CPU. Slower performance but full feature set.";
             break;
         case 'SAFE_MODE':
-            icon = <ExclamationTriangleIcon className="w-3.5 h-3.5" />;
+            icon = <TriangleAlertIcon className="w-3.5 h-3.5" />;
             label = "Safe Mode";
             colorClass = "text-warning bg-warning/10 border-warning/30";
             tooltip = "Restricted Mode. Advanced features disabled due to compatibility issues.";

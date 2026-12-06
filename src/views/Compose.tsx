@@ -14,7 +14,7 @@ import {
     sortableKeyboardCoordinates,
     verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
-import { PlusIcon } from '@radix-ui/react-icons'
+import { PlusIcon } from 'lucide-react'
 import { useCompositor } from '../hooks/useCompositor'
 import { LayerSpec, LayerTransform } from '../types/compositor'
 import LayerRow from '../components/LayerRow'

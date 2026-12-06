@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react'
-import { TrashIcon, CheckIcon, Cross2Icon } from '@radix-ui/react-icons'
+import { CheckIcon, Trash2Icon, XIcon } from 'lucide-react'
 
 interface Photo {
     id: number
@@ -165,7 +165,7 @@ export default function DuplicateGroupCard({ group, onResolved }: Props) {
                                 }`}>
                                     {isKept
                                         ? <CheckIcon className="w-3.5 h-3.5 text-text-primary" />
-                                        : <TrashIcon className="w-3 h-3 text-text-secondary" />
+                                        : <Trash2Icon className="w-3 h-3 text-text-secondary" />
                                     }
                                 </div>
                                 {isSuggested && (
@@ -200,7 +200,7 @@ export default function DuplicateGroupCard({ group, onResolved }: Props) {
                     className="flex items-center gap-1.5 text-xs text-text-tertiary hover:text-text-secondary transition-colors disabled:opacity-40"
                     title="Mark as not duplicates"
                 >
-                    <Cross2Icon className="w-3.5 h-3.5" />
+                    <XIcon className="w-3.5 h-3.5" />
                     Not duplicates
                 </button>
 
@@ -212,7 +212,7 @@ export default function DuplicateGroupCard({ group, onResolved }: Props) {
                     {resolving ? (
                         <span className="animate-spin w-3.5 h-3.5 border-2 border-accent-contrast border-t-transparent rounded-full" />
                     ) : (
-                        trashLosers ? <TrashIcon className="w-3.5 h-3.5" /> : <CheckIcon className="w-3.5 h-3.5" />
+                        trashLosers ? <Trash2Icon className="w-3.5 h-3.5" /> : <CheckIcon className="w-3.5 h-3.5" />
                     )}
                     Keep {keepIds.size === 1 ? 'selected' : `${keepIds.size} selected`}{trashLosers ? ' & trash others' : ''}
                 </button>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { DownloadIcon } from '@radix-ui/react-icons'
+import { DownloadIcon } from 'lucide-react'
 
 interface ErrorByStage {
     stage: string;

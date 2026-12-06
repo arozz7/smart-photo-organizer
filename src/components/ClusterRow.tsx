@@ -1,3 +1,4 @@
+import { BanIcon, CheckIcon, EyeIcon, XIcon } from 'lucide-react'
 import { useState, useEffect, memo } from 'react'
 import { storedClusterSuggestion, suggestionBasis } from '../utils/clusterSuggestion'
 import { Face } from '../types'
@@ -199,9 +200,7 @@ const ClusterRow = memo(({
                                     onClick={() => onNameGroup(faceIds, suggestion.personName || suggestion.person.name, true)}
                                     className="p-1.5 text-success hover:bg-success/10 rounded-lg transition-colors"
                                 >
-                                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                                    </svg>
+                                    <CheckIcon className="w-5 h-5" />
                                 </button>
                             </ActionTooltip>
 
@@ -210,9 +209,7 @@ const ClusterRow = memo(({
                                     onClick={() => onUngroup(index)}
                                     className="p-1.5 text-text-secondary hover:text-warning hover:bg-warning/10 rounded-lg transition-colors"
                                 >
-                                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                                    </svg>
+                                    <XIcon className="w-5 h-5" />
                                 </button>
                             </ActionTooltip>
                         </>
@@ -234,9 +231,7 @@ const ClusterRow = memo(({
                             onClick={() => onIgnoreGroup(faceIds)}
                             className="p-1.5 text-text-tertiary hover:text-danger hover:bg-danger/10 rounded-lg transition-colors"
                         >
-                            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
-                            </svg>
+                            <BanIcon className="w-5 h-5" />
                         </button>
                     </ActionTooltip>
                 </div>
@@ -269,9 +264,7 @@ const ClusterRow = memo(({
                             {selectedFaceIds.has(face.id) && (
                                 <div className="absolute inset-0 bg-accent-subtle flex items-center justify-center">
                                     <div className="bg-accent rounded-full p-0.5">
-                                        <svg className="w-3 h-3 text-text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                                        </svg>
+                                        <CheckIcon className="w-3 h-3 text-text-primary" />
                                     </div>
                                 </div>
                             )}
@@ -285,10 +278,7 @@ const ClusterRow = memo(({
                                     viewPhoto(face.photo_id);
                                 }}
                             >
-                                <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                </svg>
+                                <EyeIcon className="w-3 h-3" />
                             </button>
                         </div>
                     ))

@@ -8,7 +8,7 @@ import { useFlexZoom } from '../hooks/useFlexZoom'
 import ScanErrorsModal from '../components/ScanErrorsModal'
 import SettingsModal from '../components/SettingsModal'
 import SendToButton from '../components/SendToButton'
-import { GearIcon, ChevronDownIcon, Cross2Icon, ImageIcon, MagnifyingGlassIcon, MixerHorizontalIcon } from '@radix-ui/react-icons'
+import { CheckIcon, ChevronDownIcon, ImageIcon, SearchIcon, SettingsIcon, SlidersHorizontalIcon, XIcon } from 'lucide-react'
 import { EmptyState } from '../components/ui/EmptyState'
 
 function FilterPill({ value, onRemove }: { value: string; onRemove: () => void }) {
@@ -20,7 +20,7 @@ function FilterPill({ value, onRemove }: { value: string; onRemove: () => void }
                 className="ml-0.5 text-accent hover:text-text-primary transition-colors"
                 aria-label={`Remove ${value} filter`}
             >
-                <Cross2Icon className="w-3 h-3" />
+                <XIcon className="w-3 h-3" />
             </button>
         </span>
     )
@@ -451,7 +451,7 @@ export default function Library() {
                         className="bg-surface-2 hover:bg-surface-3 text-text-secondary p-1.5 rounded transition-colors"
                         title="AI Settings"
                     >
-                        <GearIcon className="w-5 h-5" />
+                        <SettingsIcon className="w-5 h-5" />
                     </button>
                 </div>
             </header >
@@ -491,7 +491,7 @@ export default function Library() {
                             </div>
                         ) : ('search' in filter && filter.search) ? (
                             <EmptyState
-                                icon={<MagnifyingGlassIcon className="w-12 h-12" />}
+                                icon={<SearchIcon className="w-12 h-12" />}
                                 title={`No results for "${filter.search}"`}
                                 description="Try different search terms. Smart Tags searches across AI-generated descriptions."
                             />
@@ -504,7 +504,7 @@ export default function Library() {
                             />
                         ) : (
                             <EmptyState
-                                icon={<MixerHorizontalIcon className="w-12 h-12" />}
+                                icon={<SlidersHorizontalIcon className="w-12 h-12" />}
                                 title="No photos match this filter"
                                 description="Try adjusting your filter criteria or clearing filters to see all photos."
                                 action={{ label: 'Clear Filters', onClick: () => setFilter({}) }}
@@ -552,9 +552,7 @@ export default function Library() {
                                         <div className="absolute top-2 right-2">
                                             <div className={`w-5 h-5 rounded-full border border-white flex items-center justify-center ${isSelected ? 'bg-accent border-accent' : 'bg-black/30'}`}>
                                                 {isSelected && (
-                                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3 text-text-primary" viewBox="0 0 20 20" fill="currentColor">
-                                                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                                                    </svg>
+                                                    <CheckIcon className="h-3 w-3 text-text-primary" />
                                                 )}
                                             </div>
                                         </div>

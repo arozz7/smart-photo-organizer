@@ -3,7 +3,7 @@ import { useScan } from '../context/ScanContext'
 import { useAlert } from '../context/AlertContext'
 import SendToButton from '../components/SendToButton'
 import { VirtuosoGrid } from 'react-virtuoso'
-import { Cross2Icon, PlusIcon, FilePlusIcon, MagnifyingGlassIcon } from '@radix-ui/react-icons'
+import { FilePlusIcon, PlusIcon, SearchIcon, XIcon } from 'lucide-react'
 
 export default function Create() {
     const { photos, loadMorePhotos, hasMore, setFilter, availableTags, availablePeople, loadTags, loadPeople, loadingPhotos, filter } = useScan()
@@ -133,7 +133,7 @@ export default function Create() {
                                 return (
                                     <div key={id} className="bg-accent-subtle text-xs px-2 py-1 rounded flex items-center gap-1">
                                         {p ? p.name : id}
-                                        <button onClick={() => setLocalPeople(localPeople.filter(pid => pid !== id))}><Cross2Icon /></button>
+                                        <button onClick={() => setLocalPeople(localPeople.filter(pid => pid !== id))}><XIcon /></button>
                                     </div>
                                 )
                             })}
@@ -186,7 +186,7 @@ export default function Create() {
                             {localTags.map(tag => (
                                 <div key={tag} className="bg-success text-xs px-2 py-1 rounded flex items-center gap-1">
                                     {tag}
-                                    <button onClick={() => setLocalTags(localTags.filter(t => t !== tag))}><Cross2Icon /></button>
+                                    <button onClick={() => setLocalTags(localTags.filter(t => t !== tag))}><XIcon /></button>
                                 </div>
                             ))}
                         </div>
@@ -212,7 +212,7 @@ export default function Create() {
                         onClick={handleSearch}
                         className="w-full bg-accent hover:bg-accent-hover text-accent-contrast py-2 rounded font-medium transition-colors flex items-center justify-center gap-2"
                     >
-                        <MagnifyingGlassIcon /> Search
+                        <SearchIcon /> Search
                     </button>
                 </div>
             </div>
@@ -313,7 +313,7 @@ export default function Create() {
                                     onClick={() => removeFromSet(photo.id)}
                                     className="text-text-tertiary hover:text-danger opacity-0 group-hover:opacity-100 transition-opacity"
                                 >
-                                    <Cross2Icon />
+                                    <XIcon />
                                 </button>
                             </div>
                         ))

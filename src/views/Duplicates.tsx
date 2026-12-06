@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { UpdateIcon, MixerHorizontalIcon } from '@radix-ui/react-icons'
+import { RefreshCwIcon, SlidersHorizontalIcon } from 'lucide-react'
 import DuplicateGroupCard from '../components/DuplicateGroupCard'
 
 type TabStatus = 'pending' | 'resolved' | 'dismissed'
@@ -137,7 +137,7 @@ export default function Duplicates() {
                         className="flex items-center gap-2 px-3 py-1.5 rounded-md text-sm bg-surface-2 hover:bg-surface-3 text-text-primary transition-colors disabled:opacity-50"
                         title="Re-run duplicate detection now"
                     >
-                        <UpdateIcon className={`w-4 h-4 ${triggering ? 'animate-spin' : ''}`} />
+                        <RefreshCwIcon className={`w-4 h-4 ${triggering ? 'animate-spin' : ''}`} />
                         {triggering ? 'Queued…' : 'Check now'}
                     </button>
                 </div>
@@ -183,7 +183,7 @@ export default function Duplicates() {
             <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
                 {loading && groups.length === 0 ? (
                     <div className="flex items-center justify-center h-40 text-text-tertiary">
-                        <UpdateIcon className="w-5 h-5 animate-spin mr-2" />
+                        <RefreshCwIcon className="w-5 h-5 animate-spin mr-2" />
                         Loading…
                     </div>
                 ) : groups.length === 0 ? (
@@ -240,7 +240,7 @@ function HashingBanner({ needsSha256, needsPhash }: { needsSha256: number; needs
 
     return (
         <div className="mx-6 mt-3 flex items-center gap-3 px-4 py-3 rounded-lg bg-accent-subtle border border-accent text-sm">
-            <UpdateIcon className="w-4 h-4 text-accent animate-spin flex-shrink-0" />
+            <RefreshCwIcon className="w-4 h-4 text-accent animate-spin flex-shrink-0" />
             <div className="flex-1 min-w-0">
                 <span className="text-accent font-medium">Hashing library in background — </span>
                 <span className="text-accent">{lines.join(' · ')}</span>
@@ -254,7 +254,7 @@ function EmptyState({ tab, onTrigger }: { tab: TabStatus; onTrigger: () => void 
     if (tab === 'pending') {
         return (
             <div className="flex flex-col items-center justify-center h-60 text-center gap-4">
-                <MixerHorizontalIcon className="w-12 h-12 text-text-tertiary" />
+                <SlidersHorizontalIcon className="w-12 h-12 text-text-tertiary" />
                 <div>
                     <p className="text-text-secondary font-medium">No duplicates found yet</p>
                     <p className="text-text-tertiary text-sm mt-1">

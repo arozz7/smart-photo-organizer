@@ -1,3 +1,4 @@
+import { BanIcon, CheckIcon, UserIcon, XIcon } from 'lucide-react'
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 
 import { VirtuosoGrid } from 'react-virtuoso';
@@ -209,9 +210,7 @@ export default function AllFacesModal({ isOpen, onClose, personId, personName, o
                         )}
                         <div className="h-6 w-px bg-surface-2" />
                         <button onClick={onClose} className="p-2 hover:bg-surface-2 rounded-lg text-text-secondary hover:text-text-primary transition-colors">
-                            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                            </svg>
+                            <XIcon className="h-6 w-6" />
                         </button>
                     </div>
                 </div>
@@ -265,9 +264,7 @@ export default function AllFacesModal({ isOpen, onClose, personId, personName, o
                             className="text-sm font-medium text-success transition-colors flex items-center gap-2"
                             title="Mark as correctly assigned"
                         >
-                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                            </svg>
+                            <CheckIcon className="w-4 h-4" />
                             Confirm
                         </button>
                         <button
@@ -277,18 +274,14 @@ export default function AllFacesModal({ isOpen, onClose, personId, personName, o
                             }}
                             className="text-sm font-medium text-accent transition-colors flex items-center gap-2"
                         >
-                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                            </svg>
+                            <UserIcon className="w-4 h-4" />
                             Move
                         </button>
                         <button
                             onClick={handleIgnore}
                             className="text-sm font-medium text-danger transition-colors flex items-center gap-2"
                         >
-                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
-                            </svg>
+                            <BanIcon className="w-4 h-4" />
                             Ignore
                         </button>
                         <div className="border-l border-border pl-4">

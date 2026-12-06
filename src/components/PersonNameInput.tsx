@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { usePeople } from '../context/PeopleContext';
 import { Spinner } from './ui/Spinner';
-import { MagicWandIcon, PersonIcon } from '@radix-ui/react-icons';
+import { UserIcon, WandSparklesIcon } from 'lucide-react';
 
 interface PersonNameInputProps {
     value: string;
@@ -242,7 +242,7 @@ export const PersonNameInput: React.FC<PersonNameInputProps> = ({
                         {isThinking ? (
                             <Spinner size="sm" className="border-accent border-t-transparent" />
                         ) : (
-                            <MagicWandIcon className="w-3.5 h-3.5" />
+                            <WandSparklesIcon className="w-3.5 h-3.5" />
                         )}
                         <span>Suggested:</span>
                     </div>
@@ -276,7 +276,7 @@ export const PersonNameInput: React.FC<PersonNameInputProps> = ({
             {/* Input Field */}
             <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <PersonIcon className="h-4 w-4 text-text-secondary" />
+                    <UserIcon className="h-4 w-4 text-text-secondary" />
                 </div>
                 <input
                     ref={inputRef}

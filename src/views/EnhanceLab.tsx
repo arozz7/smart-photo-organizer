@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
-import { ArrowLeftIcon, MagicWandIcon, DownloadIcon, ReloadIcon } from '@radix-ui/react-icons'
+import { ArrowLeftIcon, DownloadIcon, RotateCwIcon, WandSparklesIcon } from 'lucide-react'
 import BeforeAfterSlider from '../components/BeforeAfterSlider'
 import { useAlert } from '../context/AlertContext'
 
@@ -113,7 +113,7 @@ export default function EnhanceLab() {
                         <ArrowLeftIcon /> Back
                     </button>
                     <h1 className="text-xl font-bold text-text-primary flex items-center gap-2">
-                        <MagicWandIcon className="text-accent" /> Enhance Lab
+                        <WandSparklesIcon className="text-accent" /> Enhance Lab
                     </h1>
                 </div>
 
@@ -178,7 +178,7 @@ export default function EnhanceLab() {
                         disabled={loading || modelLoading}
                         className="w-full py-3 bg-gradient-to-r from-accent to-accent hover:from-accent hover:to-accent text-text-primary rounded font-bold shadow-lg disabled:opacity-50 flex items-center justify-center gap-2"
                     >
-                        {loading ? <ReloadIcon className="animate-spin" /> : <MagicWandIcon />}
+                        {loading ? <RotateCwIcon className="animate-spin" /> : <WandSparklesIcon />}
                         {loading ? 'Enhancing...' : 'Run Enhancement'}
                     </button>
 
@@ -191,7 +191,7 @@ export default function EnhanceLab() {
                                     disabled={modelLoading}
                                     className="mt-2 w-full bg-danger hover:bg-danger/90 py-1 rounded text-surface-0 flex items-center justify-center gap-2"
                                 >
-                                    {modelLoading ? <ReloadIcon className="animate-spin" /> : <DownloadIcon />}
+                                    {modelLoading ? <RotateCwIcon className="animate-spin" /> : <DownloadIcon />}
                                     Download Model Weights
                                 </button>
                             )}
