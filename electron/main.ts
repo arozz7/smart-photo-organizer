@@ -109,7 +109,11 @@ process.env.VITE_PUBLIC = VITE_DEV_SERVER_URL ? path.join(process.env.APP_ROOT, 
 
 app.on('before-quit', createQuitHandler({
   requestShutdown: () => AppStateRepository.requestShutdown(),
-  stopServices: () => ServiceManager.getInstance().stopAll(),
+  stopServices: async () => {
+    // A command the engine is running for background work would hold up every service waiting for its answer
+    await pythonProvider.stopIfOnlyBackgroundWork();
+    return ServiceManager.getInstance().stopAll();
+  },
   recordCleanShutdown: () => {
     AppStateRepository.recordCleanShutdown();
     imageJobs.markCleanShutdown();

@@ -301,11 +301,6 @@
       "whiteBlack": 3,
       "raw": 0
     },
-    "src/components/queues/BackgroundWorkCard.tsx": {
-      "palette": 3,
-      "whiteBlack": 1,
-      "raw": 0
-    },
     "src/components/queues/EngineStatus.tsx": {
       "palette": 1,
       "whiteBlack": 0,
@@ -336,11 +331,6 @@
       "whiteBlack": 2,
       "raw": 0
     },
-    "src/components/queues/ProgressBar.tsx": {
-      "palette": 2,
-      "whiteBlack": 0,
-      "raw": 0
-    },
     "src/components/queues/QueueProgress.tsx": {
       "palette": 1,
       "whiteBlack": 0,
@@ -364,11 +354,6 @@
     "src/components/queues/SpeedLine.tsx": {
       "palette": 3,
       "whiteBlack": 1,
-      "raw": 0
-    },
-    "src/components/queues/StatusRow.tsx": {
-      "palette": 7,
-      "whiteBlack": 0,
       "raw": 0
     },
     "src/components/queues/SystemStatusCard.tsx": {

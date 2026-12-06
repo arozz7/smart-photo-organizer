@@ -210,6 +210,39 @@ describe('PythonAIProvider: every request ends exactly once', () => {
             expect(stopped).toBe(true);
         });
 
+        describe('when only background work is in line', () => {
+            it('ends the engine at once instead of waiting for a command that is redone later', async () => {
+                const { provider, engine } = await setup();
+                const checking = track(provider.sendRequest('verify_face', {}, 60_000, { lane: 'background' }));
+                const queued = track(provider.sendRequest('generate_tags', {}, 60_000, { lane: 'background' }));
+
+                void provider.stopIfOnlyBackgroundWork();
+                await vi.advanceTimersByTimeAsync(10);
+
+                expect(engine.kill).toHaveBeenCalled();
+                expect([checking.outcome, queued.outcome]).toEqual(['shutdown', 'shutdown']);
+            });
+
+            it('gives the engine its time to finish when a request the user waits for is in line', async () => {
+                const { provider, engine } = await setup();
+                provider.sendRequest('verify_face', {}, 60_000, { lane: 'background' }).catch(() => undefined);
+                provider.sendRequest('analyze_image', {}, 60_000).catch(() => undefined);
+
+                void provider.stopIfOnlyBackgroundWork();
+                await vi.advanceTimersByTimeAsync(10);
+
+                expect(engine.kill).not.toHaveBeenCalled();
+            });
+
+            it('leaves an idle engine to the normal stop', async () => {
+                const { provider, engine } = await setup();
+
+                await provider.stopIfOnlyBackgroundWork();
+
+                expect(engine.stdin.end).not.toHaveBeenCalled();
+            });
+        });
+
         it('works again after a restart, and the old engine closing late does not disturb the new one', async () => {
             const { provider, engine: old, written, reply } = await setup();
             void provider.stop();

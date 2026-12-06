@@ -1,7 +1,13 @@
+import { Link } from 'react-router-dom';
 import { useAI } from '../context/AIContext';
 import { useScan } from '../context/ScanContext';
 import { useScanProgress } from '../hooks/useScanProgress';
+import { useBackgroundWork } from '../hooks/useBackgroundWork';
+import { isWorking } from '../utils/jobWords';
 import { describeScanProgress, scanPercent } from '../utils/scanProgress';
+
+/** How often the bar asks which background jobs are working (the counts behind it are cached on the main process). */
+const BACKGROUND_POLL_MS = 10_000;
 
 export default function StatusBar() {
     const {
@@ -15,14 +21,14 @@ export default function StatusBar() {
         isProcessing,
         isPaused,
         setIsPaused,
-        recheckStatus,
-        bucketingStatus
+        recheckStatus
     } = useAI();
     const { scanning } = useScan();
     const { progress: scanProgress, elapsedMs } = useScanProgress(scanning);
+    const workingJobs = useBackgroundWork(BACKGROUND_POLL_MS).filter(isWorking);
 
     // Show if ANY activity is happening
-    const isActive = calculatingBlur || isModelLoading || isCoolingDown || processingQueue.length > 0 || scanning || recheckStatus.active || bucketingStatus.active;
+    const isActive = calculatingBlur || isModelLoading || isCoolingDown || processingQueue.length > 0 || scanning || recheckStatus.active || workingJobs.length > 0;
 
     if (!isActive) return null;
 
@@ -84,11 +90,11 @@ export default function StatusBar() {
                     </span>
                 )}
 
-                {bucketingStatus.active && (
-                    <span className="flex items-center gap-2 text-success font-medium">
-                        <span className="animate-spin h-3 w-3 border-b-2 border-success rounded-full" />
-                        Grouping Faces: {bucketingStatus.offset.toLocaleString('en-US')} / {bucketingStatus.total.toLocaleString('en-US')}
-                    </span>
+                {workingJobs.length > 0 && (
+                    <Link to="/queues" className="flex items-center gap-2 text-success font-medium hover:underline" title="Open the Queues page">
+                        <span className="animate-spin h-3 w-3 border-b-2 border-success rounded-full" aria-hidden="true" />
+                        Background: {workingJobs.map(job => job.label).join(', ')}
+                    </Link>
                 )}
 
                 {isCoolingDown && (

@@ -21,6 +21,8 @@ interface PendingRequest {
     payload: any;
     /** Whether the request has been written to the engine (a background request waits in line first). */
     written: boolean;
+    /** Background work is redone later, so it may be cut off when the app quits. */
+    lane: 'foreground' | 'background';
     finish?: () => void;
 }
 
@@ -211,7 +213,7 @@ export class PythonAIProvider implements IAIProvider, IService {
      * Stops the engine without cutting off what it is doing: requests still in line are refused, its input is closed, and
      * it gets a few seconds to finish its current command (the answer is still delivered) before it is ended.
      */
-    async stop(): Promise<void> {
+    async stop(graceMs: number = EXIT_GRACE_MS): Promise<void> {
         this.isShuttingDown = true;
         const child = this.process;
         this.process = null; // new requests are refused from here on
@@ -219,20 +221,32 @@ export class PythonAIProvider implements IAIProvider, IService {
         if (child) {
             logger.info('[PythonAIProvider] Stopping Python Backend...');
             this.stoppingProcess = child;
-            await this.closeEngine(child);
+            await this.closeEngine(child, graceMs);
             this.stoppingProcess = null;
         }
         this.endPending('shutdown');
     }
 
-    private closeEngine(child: ChildProcess): Promise<void> {
+    /**
+     * For the start of quitting: when the engine is busy with background work only (face checks, descriptions), which is
+     * redone later and which the services would otherwise wait for, ends it at once. With a request the user waits for in
+     * line, or with nothing in line, does nothing: the normal stop gives the engine its time.
+     */
+    async stopIfOnlyBackgroundWork(): Promise<void> {
+        const requests = [...this.pending.values()];
+        if (requests.length === 0 || requests.some(request => request.lane === 'foreground')) return;
+        logger.info('[PythonAIProvider] Only background work is in line: ending the engine without waiting for it.');
+        await this.stop(0);
+    }
+
+    private closeEngine(child: ChildProcess, graceMs: number): Promise<void> {
         return new Promise(resolve => {
             const startedAt = Date.now();
             const timer = setTimeout(() => {
                 logger.warn(`[PythonAIProvider] The engine did not exit in ${Date.now() - startedAt} ms after its input was closed; ending it.`);
                 child.kill();
                 resolve();
-            }, EXIT_GRACE_MS);
+            }, graceMs);
             child.once('close', (code, signal) => {
                 clearTimeout(timer);
                 logger.info(`[PythonAIProvider] The engine exited ${Date.now() - startedAt} ms after its input was closed (code ${code}, signal ${signal}).`);
@@ -268,7 +282,7 @@ export class PythonAIProvider implements IAIProvider, IService {
         }
         return new Promise((resolve, reject) => {
             const requestId = ++this.lastRequestId;
-            const request: PendingRequest = { resolve, reject, payload, written: false };
+            const request: PendingRequest = { resolve, reject, payload, written: false, lane: options?.lane ?? 'foreground' };
             this.pending.set(requestId, request);
             const turn = this.scheduler.schedule({
                 lane: options?.lane ?? 'foreground',

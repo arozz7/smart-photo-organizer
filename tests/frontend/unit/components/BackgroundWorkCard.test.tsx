@@ -8,6 +8,8 @@ import { BackgroundWorkCard } from '../../../../src/components/queues/Background
 const ai: Record<string, unknown> = {};
 vi.mock('../../../../src/context/AIContext', () => ({ useAI: () => ai }));
 vi.mock('../../../../src/components/queues/FaceRepairRow', () => ({ FaceRepairRow: () => null }));
+const work: { jobs: unknown[] } = { jobs: [] };
+vi.mock('../../../../src/hooks/useBackgroundWork', () => ({ useBackgroundWork: () => work.jobs }));
 
 const running = {
     state: 'running', active: true, offset: 4700, total: 23030, remaining: 18330,
@@ -19,7 +21,7 @@ const show = (changes: object = {}) => {
 };
 
 describe('Background work card', () => {
-    beforeEach(() => { delete ai.bucketingStatus; });
+    beforeEach(() => { delete ai.bucketingStatus; work.jobs = []; });
 
     it('shows how far face grouping has got and about how long it still takes', () => {
         show();
@@ -68,5 +70,38 @@ describe('Background work card', () => {
 
         expect(screen.getByText('Nothing to group')).toBeInTheDocument();
         expect(screen.queryByRole('progressbar')).toBeNull();
+    });
+
+    describe('the other jobs', () => {
+        const jobs = [
+            { id: 'face-check', label: 'Face check', state: 'running', detail: null, remaining: 42000, lastProblem: null, setAside: null, controls: ['mode'] },
+            { id: 'grouping', label: 'Face grouping', state: 'running', detail: null, remaining: 18330, lastProblem: null, setAside: null, controls: [] },
+            { id: 'captions', label: 'Photo descriptions and tags', state: 'waiting-until-away', detail: null, remaining: 13000, lastProblem: null, setAside: null, controls: ['mode'] },
+        ];
+
+        it('lists each job with its state and count', () => {
+            work.jobs = jobs;
+            show();
+
+            expect(screen.getByText('Face check')).toBeInTheDocument();
+            expect(screen.getByText('42,000 left')).toBeInTheDocument();
+            expect(screen.getByText('Photo descriptions and tags')).toBeInTheDocument();
+            expect(screen.getByText('Waiting until you are away')).toBeInTheDocument();
+        });
+
+        it('shows face grouping once, in its own row with the progress bar', () => {
+            work.jobs = jobs;
+            show();
+
+            expect(screen.getAllByText('Face grouping')).toHaveLength(1);
+            expect(screen.getByRole('progressbar', { name: 'Face grouping progress' })).toBeInTheDocument();
+        });
+
+        it('says so when no job has anything to do, instead of showing an empty card', () => {
+            work.jobs = jobs.map(job => ({ ...job, state: 'nothing-to-do', remaining: 0 }));
+            show({ state: 'idle', active: false, offset: 0, total: 0, remaining: 0, secondsLeft: null });
+
+            expect(screen.getAllByText(/Nothing to/).length).toBeGreaterThan(0);
+        });
     });
 });
