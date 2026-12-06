@@ -1,11 +1,12 @@
 import './setup-env'; // Must be first
-import { app, BrowserWindow, crashReporter } from 'electron'
+import { app, BrowserWindow, crashReporter, ipcMain } from 'electron'
 import { registerImageProtocol } from './services/imageProtocol';
 import sharp from 'sharp';
 import { readdirSync } from 'node:fs';
 import { startCrashDumps } from './lib/crashDumps';
 import { windowStateLabel } from './utils/windowStateLabel';
 import { EventLoopLagMonitor } from './utils/EventLoopLagMonitor';
+import { timeHandlers } from './utils/slowHandlerLog';
 import { imageJobs, SHARP_THREADS_PER_JOB } from './services/image/ImageJobTracker';
 import { pythonProvider } from './infrastructure/PythonAIProvider';
 import { registerAIHandlers } from './ipc/aiHandlers';
@@ -247,6 +248,7 @@ app.whenReady().then(async () => {
   serviceManager.register('FaceRepairService', faceRepairService);
   serviceManager.register('ScanQueue', scanQueue);
 
+  timeHandlers(ipcMain, { now: Date.now, report: text => logger.warn(text) });
   registerAIHandlers();
   registerDBHandlers();
   registerGroupingHandlers(() => bucketingService);
