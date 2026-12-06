@@ -7,6 +7,7 @@
 
 import { useAI } from '../../context/AIContext'
 import { useBackgroundWork } from '../../hooks/useBackgroundWork'
+import type { JobStatus } from '../../../electron/core/services/backgroundWork/jobStatus'
 import type { GroupingStatus } from '../../../electron/core/services/groupingStatus'
 import { formatDuration } from '../../utils/queueEstimate'
 import { FaceRepairRow } from './FaceRepairRow'
@@ -18,6 +19,9 @@ import { StatusRow, type Tone } from './StatusRow'
 const POLL_MS = 5_000
 /** Face grouping has its own row, with a progress bar fed every second while it runs. */
 const GROUPING_JOB = 'grouping'
+
+/** A job with nothing to show: finished or turned off, and no problem to report. These are folded away. */
+const isQuiet = (job: JobStatus) => (job.state === 'nothing-to-do' || job.state === 'off') && !job.lastProblem
 
 const format = (n: number) => n.toLocaleString('en-US')
 const clockTime = (at: number) => new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
@@ -59,13 +63,25 @@ function GroupingRow({ status }: { status: GroupingStatus }) {
 export function BackgroundWorkCard() {
     const { bucketingStatus } = useAI()
     const otherJobs = useBackgroundWork(POLL_MS).filter(job => job.id !== GROUPING_JOB)
+    const quiet = otherJobs.filter(isQuiet)
+    const active = otherJobs.filter(job => !isQuiet(job))
 
     return (
         <div className="bg-surface-2 p-6 rounded-lg border border-border space-y-3">
             <h3 className="text-lg font-medium text-text-primary">Background Work</h3>
-            {otherJobs.map(job => <JobRow key={job.id} job={job} />)}
+            {active.map(job => <JobRow key={job.id} job={job} />)}
             <GroupingRow status={bucketingStatus} />
             <FaceRepairRow />
+            {quiet.length > 0 && (
+                <details className="text-sm space-y-2">
+                    <summary className="cursor-pointer text-text-secondary">
+                        {quiet.length} more {quiet.length === 1 ? 'job has' : 'jobs have'} nothing to do or {quiet.length === 1 ? 'is' : 'are'} off
+                    </summary>
+                    <div className="space-y-3 pt-2">
+                        {quiet.map(job => <JobRow key={job.id} job={job} />)}
+                    </div>
+                </details>
+            )}
         </div>
     )
 }

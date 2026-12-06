@@ -87,3 +87,6 @@ Today the page shows only the photo scan queue.
 1. A1: "not a face" answers are saved as suggestions to review.
 2. A1: captions and face verification have separate settings.
 3. B: one switch works through all unscanned photos.
+
+## Status of part C (2026-12-05)
+Phases 1 to 3 done: status contract and collector (`electron/core/services/backgroundWork/`), job rows and status-bar line, all jobs listed (see `aiChangeLog/feat-background-work-phase-1.md` to `-3.md`). Open: the owner's look at the panel in a build; no new controls (as planned).

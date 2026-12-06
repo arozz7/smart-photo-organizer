@@ -250,7 +250,16 @@ app.whenReady().then(async () => {
   registerAIHandlers();
   registerDBHandlers();
   registerGroupingHandlers(() => bucketingService);
-  const backgroundWork = createBackgroundWork(() => bucketingService);
+  const backgroundWork = createBackgroundWork({
+    grouping: () => bucketingService,
+    propagation: propagationService,
+    duplicates: duplicateCheckerService,
+    searchIndex: faissSyncService,
+    faceVisibility: faceVisibilityService,
+    pictureCheck: pictureCheckService,
+    assignedVisibility: assignedVisibilityService,
+    rematch: rematchService,
+  });
   registerBackgroundWorkHandlers(() => backgroundWork);
   registerFaceRepairHandlers(() => faceRepairService);
   registerSettingsHandlers();

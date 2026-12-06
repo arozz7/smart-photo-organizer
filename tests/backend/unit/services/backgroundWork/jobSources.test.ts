@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { groupingSource, policyJobSource } from '../../../../../electron/core/services/backgroundWork/jobSources';
+import { groupingSource, policyJobSource, visibilitySource, rematchSource, backlogSource, periodicSource } from '../../../../../electron/core/services/backgroundWork/jobSources';
+import type { VisibilityStatus } from '../../../../../electron/core/services/FaceVisibilityService';
+import type { RematchStatus } from '../../../../../electron/core/services/RematchService';
 import { NOTHING_TO_GROUP, type GroupingStatus } from '../../../../../electron/core/services/groupingStatus';
 
 describe('groupingSource', () => {
@@ -59,5 +61,89 @@ describe('policyJobSource', () => {
 
     it('does not count what it cannot count cheaply', () => {
         expect(policyJobSource(deps({ remaining: () => null })).read().remaining).toBeNull();
+    });
+});
+
+describe('visibilitySource', () => {
+    const status = (over: Partial<VisibilityStatus> = {}): VisibilityStatus => ({
+        mode: 'away', awayMinutes: 5, state: 'scoring', candidates: 100, scored: 40, failed: 10, remaining: 50, lastError: null, ...over,
+    });
+    const read = (over: Partial<VisibilityStatus> = {}) => visibilitySource('picture-check', 'Picture check', () => status(over)).read();
+
+    it('reports the faces left to score, with the controls the check already has', () => {
+        expect(read()).toMatchObject({ id: 'picture-check', enabled: true, remaining: 50, blocker: null, controls: ['mode', 'run-now'] });
+    });
+
+    it('is off when the mode is off', () => {
+        expect(read({ state: 'off' }).enabled).toBe(false);
+    });
+
+    it('has nothing left when it is done', () => {
+        expect(read({ state: 'done', remaining: 0 }).remaining).toBe(0);
+    });
+
+    it('waits for a scan, or for the user to be away', () => {
+        expect(read({ state: 'waiting-busy' }).blocker).toBe('scan');
+        expect(read({ state: 'waiting-away' }).blocker).toBe('away');
+    });
+
+    it('cannot run while it backs off after an error, and says what the error was', () => {
+        expect(read({ state: 'error', lastError: 'The vision model did not answer' }).unableReason).toBe('The vision model did not answer');
+        expect(read({ state: 'error', lastError: null }).unableReason).toMatch(/trying again/i);
+    });
+
+    it('keeps the last error as the last problem even when it works again', () => {
+        expect(read({ lastError: 'Two faces could not be scored' }).lastProblem).toBe('Two faces could not be scored');
+    });
+});
+
+describe('rematchSource', () => {
+    const read = (over: Partial<RematchStatus> = {}) => rematchSource(() => ({ running: false, autoEnabled: true, checked: 0, total: 0, ...over })).read();
+
+    it('counts the faces left while it runs', () => {
+        expect(read({ running: true, checked: 30, total: 100 })).toMatchObject({ remaining: 70, enabled: true });
+    });
+
+    it('has nothing to do when no run is in progress', () => {
+        expect(read().remaining).toBe(0);
+    });
+
+    it('never reports less than nothing left', () => {
+        expect(read({ running: true, checked: 120, total: 100 }).remaining).toBe(0);
+    });
+});
+
+describe('backlogSource', () => {
+    const deps = (over: Partial<Parameters<typeof backlogSource>[0]> = {}) => ({ id: 'file-identity', label: 'File details', remaining: () => 800, isBusyWithScan: () => false, ...over });
+
+    it('reports what is left and always has the job on', () => {
+        expect(backlogSource(deps()).read()).toMatchObject({ enabled: true, remaining: 800, blocker: null, controls: [] });
+    });
+
+    it('waits for a scan while work is left, and not when nothing is', () => {
+        expect(backlogSource(deps({ isBusyWithScan: () => true })).read().blocker).toBe('scan');
+        expect(backlogSource(deps({ isBusyWithScan: () => true, remaining: () => 0 })).read().blocker).toBeNull();
+    });
+});
+
+describe('periodicSource', () => {
+    const deps = (over: Partial<Parameters<typeof periodicSource>[0]> = {}) => ({
+        id: 'duplicates', label: 'Duplicate check', isWorking: () => true, problem: () => null, isBusyWithScan: () => false, ...over,
+    });
+
+    it('is running, with no count, while a pass is in progress', () => {
+        expect(periodicSource(deps()).read()).toMatchObject({ enabled: true, remaining: null, blocker: null });
+    });
+
+    it('has nothing to do between passes', () => {
+        expect(periodicSource(deps({ isWorking: () => false })).read().remaining).toBe(0);
+    });
+
+    it('waits for a scan while it has work', () => {
+        expect(periodicSource(deps({ isBusyWithScan: () => true })).read().blocker).toBe('scan');
+    });
+
+    it('shows the problem a failed pass left', () => {
+        expect(periodicSource(deps({ problem: () => 'The check did not finish; trying again later' })).read().lastProblem).toBe('The check did not finish; trying again later');
     });
 });

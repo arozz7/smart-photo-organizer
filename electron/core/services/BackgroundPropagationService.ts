@@ -27,6 +27,7 @@ export class BackgroundPropagationService implements IService {
     private readonly rerunIntervalMs = 3_600_000; // re-run once per hour
 
     private lastRunAt = 0;
+    private passRunning = false;
 
     private yield(): Promise<void> {
         return new Promise(resolve => setImmediate(resolve));
@@ -34,6 +35,11 @@ export class BackgroundPropagationService implements IService {
 
     private sleep(ms: number): Promise<void> {
         return this.sleeper.sleep(ms);
+    }
+
+    /** For the Queues page: whether a pass is in progress (one runs about once an hour). */
+    isPassRunning(): boolean {
+        return this.passRunning;
     }
 
     start(): void {
@@ -74,7 +80,13 @@ export class BackgroundPropagationService implements IService {
                 logger.info('[BackgroundPropagationService] Running contextual propagation pass...');
                 await this.yield();
 
-                const result = ContextualMatchingService.batchPropagateForLibrary();
+                this.passRunning = true;
+                let result: ReturnType<typeof ContextualMatchingService.batchPropagateForLibrary>;
+                try {
+                    result = ContextualMatchingService.batchPropagateForLibrary();
+                } finally {
+                    this.passRunning = false;
+                }
                 this.lastRunAt = Date.now();
 
                 if (result.disabled) {

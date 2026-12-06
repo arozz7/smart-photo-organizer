@@ -97,11 +97,32 @@ describe('Background work card', () => {
             expect(screen.getByRole('progressbar', { name: 'Face grouping progress' })).toBeInTheDocument();
         });
 
+        it('folds the jobs with nothing to do, or turned off, into one line the user can open', () => {
+            work.jobs = [
+                ...jobs,
+                { id: 'duplicates', label: 'Duplicate check', state: 'nothing-to-do', detail: null, remaining: 0, lastProblem: null, setAside: null, controls: [] },
+                { id: 'picture-check', label: 'Picture check', state: 'off', detail: null, remaining: 5, lastProblem: null, setAside: null, controls: ['mode'] },
+            ];
+            show();
+
+            const summary = screen.getByText('2 more jobs have nothing to do or are off');
+            expect(summary.closest('details')).not.toHaveAttribute('open');
+            expect(screen.getByText('Duplicate check').closest('details')).toBe(summary.closest('details'));
+            expect(screen.getByText('Face check').closest('details')).toBeNull();
+        });
+
+        it('keeps a job with a problem in view even when it has nothing left to do', () => {
+            work.jobs = [{ id: 'search-index', label: 'Face search index', state: 'nothing-to-do', detail: null, remaining: 0, lastProblem: 'The last rebuild failed; trying again later', setAside: null, controls: [] }];
+            show();
+
+            expect(screen.getByText('Face search index').closest('details')).toBeNull();
+        });
+
         it('says so when no job has anything to do, instead of showing an empty card', () => {
             work.jobs = jobs.map(job => ({ ...job, state: 'nothing-to-do', remaining: 0 }));
             show({ state: 'idle', active: false, offset: 0, total: 0, remaining: 0, secondsLeft: null });
 
-            expect(screen.getAllByText(/Nothing to/).length).toBeGreaterThan(0);
+            expect(screen.getByText('2 more jobs have nothing to do or are off')).toBeInTheDocument();
         });
     });
 });
