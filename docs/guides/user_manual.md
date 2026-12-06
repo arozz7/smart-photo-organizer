@@ -88,7 +88,8 @@ The AI automatically detects faces during the scan. Your job is to give them nam
     - **Ungroup:** If a suggested group contains mixed faces, click the **"Ungroup"** button on the row to break it apart and return the faces to the "Unmatched" pool for individual sorting.
     - **Group by AI Suggestion:** Switch to this mode to have the AI automatically group faces by who it thinks they are.
         - **Smart Grouping:** The AI preserves coherent clusters (e.g., 50 faces from the same event) and tags the entire group with a suggestion (e.g., "Suggested: Mom").
-        - **Bulk Action:** Clicking "Accept" on a group assigns **all** faces in that cluster at once.
+        - **Bulk Action:** Clicking "Accept" on a group assigns **all** faces in that cluster at once. A group holds at most 30 faces, so every face can be looked at first.
+        - **When a group gets a name:** only when at least half of the faces checked (and at least three) point to the same person. The row shows how many ("12 of 20 faces checked match"). One lucky face no longer names a group; a group without agreement has no Accept button, so name its faces yourself or use Ungroup.
 ## ⚡ 4.1 High-Density Review UX (Power Users)
 When managing libraries with 10,000+ unnamed faces, use these tools to speed up your workflow:
 

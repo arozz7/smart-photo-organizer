@@ -80,7 +80,7 @@ The core of Smart Photo Organizer is its local, privacy-focused face recognition
 
 #### Unnamed Faces Workflow
 
-- **AI Suggestion Groups:** The AI clusters visually similar faces and annotates each group with its best identity suggestion. Accepting a group assigns all faces at once.
+- **AI Suggestion Groups:** The AI clusters visually similar faces and annotates each group with its best identity suggestion. A group is named only when at least half of the faces checked (and at least three) agree on the same person; the row says how many ("12 of 20 faces checked match"). Groups hold at most 30 faces, so you can look at every face before accepting. Accepting a group assigns all faces at once.
 - **Ungroup:** Break apart a suggested group if it contains mixed faces — the faces return to the unmatched pool for individual sorting.
 - **Keyboard Navigation (Power Users):**
   | Key | Action |

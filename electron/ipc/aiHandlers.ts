@@ -15,7 +15,7 @@ import { AppStateRepository } from '../data/repositories/AppStateRepository';
 import { rebuildFaceIndexFromNamedFaces } from '../core/services/FaissIndexService';
 import { hiddenFromReview, withoutHidden, countWithoutHidden } from '../core/services/reviewHiding';
 import { toUngroupableCentroids } from '../core/services/ungroupableCentroids';
-import { clusterUnassignedFaces } from '../core/services/ReviewClustering';
+import { clusterUnassignedFaces, REVIEW_GROUP_MAX_SIZE } from '../core/services/ReviewClustering';
 import { ClusterCache } from '../core/services/clusterCache';
 import { ClusterCacheFileStore } from '../infrastructure/ClusterCacheFileStore';
 import { requestClusteringFromPython } from '../infrastructure/ClusterRequest';
@@ -24,6 +24,7 @@ import { AnalysisNotSaved } from '../core/services/AnalysisResultSaver';
 import { isEngineUnable } from '../core/services/engineUnable';
 import { aiRuntimeAddress } from '../core/services/aiRuntimeAddress';
 import { clusterMaySuggest, suggestibleOnly } from '../core/services/suggestionEligibility';
+import { spreadSample } from '../core/services/suggestionAgreement';
 
 const REVIEW_NEEDED_MIN_COHESION = 0.40;
 
@@ -365,7 +366,7 @@ export function registerAIHandlers() {
             // The engine takes minutes for a whole library, so the last answer is remembered (on disk too) and reused while it still fits.
             const clusteringResult: any = await clusterUnassignedFaces(
                 faces,
-                { eps, minSamples: options?.min_samples || 2, maxSize: 200, minCohesion: 0.6, maxSpread },
+                { eps, minSamples: options?.min_samples || 2, maxSize: REVIEW_GROUP_MAX_SIZE, minCohesion: 0.6, maxSpread },
                 { cache: clusterCache, requestClustering: (toCluster, params) => requestClusteringFromPython(pythonProvider, toCluster, params) },
             );
 
@@ -408,7 +409,7 @@ export function registerAIHandlers() {
                             return;
                         }
                         // Take sample of faces (up to 20 for better stability)
-                        const sampleIds = suggestibleOnly(clusterIds, yawOf).slice(0, 20);
+                        const sampleIds = spreadSample(suggestibleOnly(clusterIds, yawOf), 20);
                         const descriptors = sampleIds.map(id => faceMap.get(id)).filter((d): d is number[] => !!d);
 
                         if (descriptors.length > 0) {

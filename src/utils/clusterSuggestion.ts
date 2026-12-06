@@ -1,4 +1,5 @@
 import { clusterMaySuggest, isSuggestible } from '../../electron/core/services/suggestionEligibility';
+import { agreedPerson } from '../../electron/core/services/suggestionAgreement';
 
 interface SuggestibleFace {
     id: number;
@@ -11,6 +12,9 @@ export interface ClusterSuggestion {
     personId: number;
     personName: string;
     similarity: number;
+    /** How many of the faces looked at agree on this person, and how many were looked at (absent when the main process worked it out). */
+    agreeing?: number;
+    sampled?: number;
 }
 
 /**
@@ -23,27 +27,34 @@ export function suggestionBasis<F extends SuggestibleFace>(faces: F[]): F[] {
     return faces.filter(face => isSuggestible(face.pose_yaw));
 }
 
-/** The person most of the group's stored matches point to, with the similarity of the closest one. */
+/** Matches the engine answers with at or below this similarity are chance, and do not count as a vote. */
+const MIN_LIVE_SIMILARITY = 0.6;
+
+/** The person most of the group's stored matches point to, when enough of its forward-facing faces agree (see `agreedPerson`). */
 export function storedClusterSuggestion(faces: SuggestibleFace[], people: { id: number; name: string }[]): ClusterSuggestion | null {
-    const counts = new Map<number, number>();
-    let bestId: number | null = null;
-    let bestCount = 0;
+    const basis = suggestionBasis(faces);
+    const agreed = agreedPerson(basis.map(face => face.suggested_person_id));
+    const person = agreed && people.find(p => p.id === agreed.personId);
+    if (!agreed || !person) return null;
 
-    for (const face of suggestionBasis(faces)) {
-        if (!face.suggested_person_id) continue;
-        const count = (counts.get(face.suggested_person_id) ?? 0) + 1;
-        counts.set(face.suggested_person_id, count);
-        if (count > bestCount) {
-            bestCount = count;
-            bestId = face.suggested_person_id;
-        }
-    }
-
-    const person = people.find(p => p.id === bestId);
-    if (!person) return null;
-
-    const bestDistance = Math.min(...suggestionBasis(faces)
+    const bestDistance = Math.min(...basis
         .filter(face => face.suggested_person_id === person.id && face.match_distance !== undefined && face.match_distance !== null)
         .map(face => face.match_distance || 1));
-    return { personId: person.id, personName: person.name, similarity: 1 / (1 + bestDistance) };
+    return { personId: person.id, personName: person.name, similarity: 1 / (1 + bestDistance), agreeing: agreed.agreeing, sampled: agreed.sampled };
+}
+
+export interface LiveMatch {
+    personId?: number | null;
+    similarity: number;
+}
+
+/** The person a spread sample of the group was matched to by the engine, when enough of the sample agree. One result per sampled face (null: no match). */
+export function liveClusterSuggestion(results: ReadonlyArray<LiveMatch | null | undefined>, people: { id: number; name: string }[]): ClusterSuggestion | null {
+    const votes = results.map(result => (result && result.similarity > MIN_LIVE_SIMILARITY ? result.personId : null));
+    const agreed = agreedPerson(votes);
+    const person = agreed && people.find(p => p.id === agreed.personId);
+    if (!agreed || !person) return null;
+
+    const similarity = Math.max(...results.filter(result => result && result.personId === person.id).map(result => result!.similarity));
+    return { personId: person.id, personName: person.name, similarity, agreeing: agreed.agreeing, sampled: agreed.sampled };
 }

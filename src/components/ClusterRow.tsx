@@ -1,11 +1,15 @@
 import { BanIcon, CheckIcon, EyeIcon, XIcon } from 'lucide-react'
 import { useState, useEffect, memo } from 'react'
-import { storedClusterSuggestion, suggestionBasis } from '../utils/clusterSuggestion'
+import { liveClusterSuggestion, storedClusterSuggestion, suggestionBasis } from '../utils/clusterSuggestion'
+import { spreadSample } from '../../electron/core/services/suggestionAgreement'
 import { Face } from '../types'
 import FaceThumbnail from './FaceThumbnail'
 import { useScan } from '../context/ScanContext'
 import { usePeople } from '../context/PeopleContext'
 import { useDynamicGrid } from '../hooks/useDynamicGrid'
+
+/** How many faces of a group are matched against the people when no stored match decides it. */
+const LIVE_SAMPLE_SIZE = 20
 
 interface ClusterRowProps {
     faceIds: number[]
@@ -104,29 +108,20 @@ const ClusterRow = memo(({
             return; // Skip expensive matchBatch if we have a stored suggestion
         }
 
-        // 2. Fallback to Real-time Matching (for old scans or unassigned)
-        const sampleDescriptors = suggestionBasis(basis)
-            .slice(0, 5)
+        // 2. Fallback to Real-time Matching (for old scans or unassigned): a sample spread over the group, so one lucky face cannot name it.
+        const sampleDescriptors = spreadSample(suggestionBasis(basis), LIVE_SAMPLE_SIZE)
             .map(f => f.descriptor)
             .filter(d => d && d.length > 0);
 
         if (sampleDescriptors.length > 0) {
+            let current = true;
             matchBatch(sampleDescriptors).then(results => {
-                const counts: any = {};
-                results.forEach(r => {
-                    if (r && r.personId) {
-                        if (!counts[r.personId]) counts[r.personId] = { person: r, count: 0, maxSim: 0 };
-                        counts[r.personId].count++;
-                        counts[r.personId].maxSim = Math.max(counts[r.personId].maxSim, r.similarity);
-                    }
-                });
-                const winners = Object.values(counts).sort((a: any, b: any) => b.count - a.count || b.maxSim - a.maxSim);
-                const winner = winners[0] as any;
-                if (winner && winner.maxSim > 0.6) {
-                    setSuggestion(winner.person);
-                    onSuggestionFound?.(index, winner.person);
-                }
+                const live = liveClusterSuggestion(results, people);
+                if (!current || !live) return;
+                setSuggestion(live);
+                onSuggestionFound?.(index, live);
             });
+            return () => { current = false; };
         }
     }, [loaded, clusterFaces, basisFaces, matchBatch, people]);
 
@@ -189,6 +184,11 @@ const ClusterRow = memo(({
                                 <span className="text-sm font-medium text-text-primary">
                                     {suggestion.personName || suggestion.name || (suggestion.person && suggestion.person.name)}
                                 </span>
+                                {suggestion.agreeing !== undefined && (
+                                    <span className="text-xs text-text-tertiary">
+                                        ({suggestion.agreeing} of {suggestion.sampled} faces checked match)
+                                    </span>
+                                )}
                                 <button
                                     onClick={(e) => {
                                         e.stopPropagation();
