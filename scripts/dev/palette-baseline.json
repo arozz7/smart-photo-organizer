@@ -22,13 +22,13 @@
       "raw": 0
     },
     "src/components/CreativeOperationsBar.tsx": {
-      "palette": 67,
-      "whiteBlack": 11,
+      "palette": 0,
+      "whiteBlack": 0,
       "raw": 2
     },
     "src/components/CreativeToolsPanel.tsx": {
-      "palette": 108,
-      "whiteBlack": 22,
+      "palette": 0,
+      "whiteBlack": 1,
       "raw": 2
     },
     "src/components/dashboard/CollageWidget.tsx": {
@@ -69,11 +69,6 @@
     "src/components/FilterPanel.tsx": {
       "palette": 1,
       "whiteBlack": 0,
-      "raw": 0
-    },
-    "src/components/LayerRow.tsx": {
-      "palette": 24,
-      "whiteBlack": 3,
       "raw": 0
     },
     "src/components/LibraryPhotoPickerModal.tsx": {
@@ -152,14 +147,9 @@
       "raw": 11
     },
     "src/views/Compose.tsx": {
-      "palette": 31,
-      "whiteBlack": 8,
+      "palette": 0,
+      "whiteBlack": 0,
       "raw": 2
-    },
-    "src/views/Create.tsx": {
-      "palette": 54,
-      "whiteBlack": 6,
-      "raw": 0
     },
     "src/views/Library.tsx": {
       "palette": 0,
