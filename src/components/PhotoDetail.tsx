@@ -151,7 +151,7 @@ export default function PhotoDetail({ photo, onClose, onNext, onPrev }: PhotoDet
                 onFaceClick={(faceId) => { setNamingFaceId(faceId); setNameFilter('') }}
             />
 
-            <div className="w-80 bg-gray-900 border-l border-gray-800 p-6 flex flex-col gap-6 overflow-y-auto shrink-0">
+            <div className="w-80 bg-surface-0 border-l border-border p-6 flex flex-col gap-6 overflow-y-auto shrink-0">
                 <PhotoActions
                     photo={photo}
                     visualRotation={visualRotation}

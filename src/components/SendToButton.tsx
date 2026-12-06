@@ -13,8 +13,8 @@ interface SendToButtonProps {
 export default function SendToButton({ source, disabled = false, compact = false, className }: SendToButtonProps) {
     const { targets, sending, send } = useSendTo();
     const style = className ?? (compact
-        ? 'text-xs text-indigo-300 hover:text-indigo-200 ml-2 shrink-0 disabled:opacity-50'
-        : 'bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1 rounded text-sm transition-colors disabled:opacity-50');
+        ? 'text-xs text-accent ml-2 shrink-0 disabled:opacity-50'
+        : 'bg-accent hover:bg-accent-hover text-accent-contrast px-3 py-1 rounded text-sm transition-colors disabled:opacity-50');
 
     return (
         <>

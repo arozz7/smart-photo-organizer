@@ -13,11 +13,11 @@ import { EmptyState } from '../components/ui/EmptyState'
 
 function FilterPill({ value, onRemove }: { value: string; onRemove: () => void }) {
     return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-indigo-600/20 text-indigo-300 rounded-full text-xs font-medium border border-indigo-500/30">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-accent-subtle text-accent rounded-full text-xs font-medium border border-accent/30">
             {value}
             <button
                 onClick={onRemove}
-                className="ml-0.5 text-indigo-400 hover:text-white transition-colors"
+                className="ml-0.5 text-accent hover:text-text-primary transition-colors"
                 aria-label={`Remove ${value} filter`}
             >
                 <Cross2Icon className="w-3 h-3" />
@@ -210,15 +210,15 @@ export default function Library() {
     }, [filter, availablePeople])
 
     return (
-        <div className="flex flex-col h-full bg-gray-900">
+        <div className="flex flex-col h-full bg-surface-0">
             {/* Top Bar */}
-            <header className="h-14 border-b border-gray-700 flex items-center px-4 bg-gray-800/50 backdrop-blur shrink-0 gap-4">
-                <h2 className="text-lg font-semibold text-white">Library</h2>
+            <header className="h-14 border-b border-border flex items-center px-4 bg-surface-1/50 backdrop-blur shrink-0 gap-4">
+                <h2 className="text-lg font-semibold text-text-primary">Library</h2>
 
                 {/* Filter Dropdown */}
-                <div className="flex bg-gray-700 rounded overflow-hidden">
+                <div className="flex bg-surface-2 rounded overflow-hidden">
                     <select
-                        className="bg-transparent text-white text-sm px-2 py-1 border-none outline-none focus:ring-0 cursor-pointer"
+                        className="bg-transparent text-text-primary text-sm px-2 py-1 border-none outline-none focus:ring-0 cursor-pointer"
                         value={
                             filter.initial ? 'initial' :
                                 ('untagged' in filter ? 'untagged' :
@@ -240,25 +240,25 @@ export default function Library() {
                             else if (mode === 'people') setFilter({ people: [] })
                         }}
                     >
-                        {filter.initial && <option className="bg-gray-800 text-white" value="initial" disabled>Select Filter...</option>}
-                        <option className="bg-gray-800 text-white" value="all">All Photos</option>
-                        <option className="bg-gray-800 text-white" value="untagged">Untagged (Review)</option>
-                        <option className="bg-gray-800 text-white" value="tag">By Tag</option>
-                        <option className="bg-gray-800 text-white" value="people">By Person</option>
-                        <option className="bg-gray-800 text-white" value="search">Search (AI)</option>
-                        <option className="bg-gray-800 text-white" value="folder">By Folder</option>
+                        {filter.initial && <option className="bg-surface-1 text-text-primary" value="initial" disabled>Select Filter...</option>}
+                        <option className="bg-surface-1 text-text-primary" value="all">All Photos</option>
+                        <option className="bg-surface-1 text-text-primary" value="untagged">Untagged (Review)</option>
+                        <option className="bg-surface-1 text-text-primary" value="tag">By Tag</option>
+                        <option className="bg-surface-1 text-text-primary" value="people">By Person</option>
+                        <option className="bg-surface-1 text-text-primary" value="search">Search (AI)</option>
+                        <option className="bg-surface-1 text-text-primary" value="folder">By Folder</option>
                     </select>
 
                     {/* Tag Selector */}
                     {'tag' in filter && (
                         <select
-                            className="bg-gray-600 text-white text-sm px-2 py-1 border-l border-gray-500 outline-none focus:ring-0 cursor-pointer"
+                            className="bg-surface-3 text-text-primary text-sm px-2 py-1 border-l border-border-strong outline-none focus:ring-0 cursor-pointer"
                             value={filter.tag || ''}
                             onChange={(e) => setFilter({ ...filter, tag: e.target.value })}
                         >
-                            <option className="bg-gray-800 text-white" value="">Select Tag...</option>
+                            <option className="bg-surface-1 text-text-primary" value="">Select Tag...</option>
                             {availableTags.map((t: any) => (
-                                <option className="bg-gray-800 text-white" key={t.name} value={t.name}>{t.name} ({t.count})</option>
+                                <option className="bg-surface-1 text-text-primary" key={t.name} value={t.name}>{t.name} ({t.count})</option>
                             ))}
                         </select>
                     )}
@@ -266,16 +266,16 @@ export default function Library() {
                     {/* Person Selector */}
                     {'people' in filter && (
                         <select
-                            className="bg-gray-600 text-white text-sm px-2 py-1 border-l border-gray-500 outline-none focus:ring-0 cursor-pointer max-w-[200px]"
+                            className="bg-surface-3 text-text-primary text-sm px-2 py-1 border-l border-border-strong outline-none focus:ring-0 cursor-pointer max-w-[200px]"
                             value={(filter.people && filter.people.length > 0) ? filter.people[0] : ''}
                             onChange={(e) => {
                                 const val = e.target.value
                                 setFilter({ ...filter, people: val ? [parseInt(val)] : [] })
                             }}
                         >
-                            <option className="bg-gray-800 text-white" value="">Select Person...</option>
+                            <option className="bg-surface-1 text-text-primary" value="">Select Person...</option>
                             {availablePeople.map((p: any) => (
-                                <option className="bg-gray-800 text-white" key={p.id} value={p.id}>{p.name} ({p.face_count})</option>
+                                <option className="bg-surface-1 text-text-primary" key={p.id} value={p.id}>{p.name} ({p.face_count})</option>
                             ))}
                         </select>
                     )}
@@ -284,7 +284,7 @@ export default function Library() {
                     {'search' in filter && (
                         <input
                             type="text"
-                            className="bg-gray-600 text-white text-sm px-2 py-1 border-l border-gray-500 outline-none focus:ring-0 w-32 placeholder-gray-400"
+                            className="bg-surface-3 text-text-primary text-sm px-2 py-1 border-l border-border-strong outline-none focus:ring-0 w-32 placeholder-text-secondary"
                             placeholder="e.g. 'dog'"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
@@ -294,14 +294,14 @@ export default function Library() {
                     {/* Folder Selector */}
                     {'folder' in filter && (
                         <select
-                            className="bg-gray-600 text-white text-sm px-2 py-1 border-l border-gray-500 outline-none focus:ring-0 cursor-pointer max-w-[200px]"
+                            className="bg-surface-3 text-text-primary text-sm px-2 py-1 border-l border-border-strong outline-none focus:ring-0 cursor-pointer max-w-[200px]"
                             value={filter.folder || ''}
                             onChange={(e) => setFilter({ ...filter, folder: e.target.value })}
                         >
-                            <option className="bg-gray-800 text-white" value="">Select Folder...</option>
+                            <option className="bg-surface-1 text-text-primary" value="">Select Folder...</option>
                             {availableFolders.map((t: any) => (
                                 t && t.folder ? (
-                                    <option className="bg-gray-800 text-white" key={t.folder} value={t.folder} title={t.folder}>
+                                    <option className="bg-surface-1 text-text-primary" key={t.folder} value={t.folder} title={t.folder}>
                                         {(() => {
                                             const parts = t.folder.split(/[\\/]/).filter(Boolean)
                                             return parts.length > 2
@@ -316,13 +316,13 @@ export default function Library() {
                 </div>
 
                 {/* Bulk Actions */}
-                <div className="flex items-center gap-2 border-l border-gray-700 pl-4">
+                <div className="flex items-center gap-2 border-l border-border pl-4">
                     <button
                         onClick={() => {
                             setIsSelectionMode(!isSelectionMode)
                             setSelectedIds(new Set())
                         }}
-                        className={`text-sm px-3 py-1 rounded transition-colors ${isSelectionMode ? 'bg-indigo-600 text-white' : 'bg-gray-700 text-gray-300 hover:bg-gray-600'}`}
+                        className={`text-sm px-3 py-1 rounded transition-colors ${isSelectionMode ? 'bg-accent text-accent-contrast' : 'bg-surface-2 text-text-secondary hover:bg-surface-3'}`}
                     >
                         {isSelectionMode ? 'Done' : 'Select'}
                     </button>
@@ -336,7 +336,7 @@ export default function Library() {
                                     setSelectedIds(new Set(photos.map(p => p.id)))
                                 }
                             }}
-                            className="text-sm px-3 py-1 rounded bg-gray-700 text-gray-300 hover:bg-gray-600 transition-colors"
+                            className="text-sm px-3 py-1 rounded bg-surface-2 text-text-secondary hover:bg-surface-3 transition-colors"
                         >
                             {selectedIds.size === photos.length && photos.length > 0 ? 'Deselect All' : 'Select All'}
                         </button>
@@ -345,7 +345,7 @@ export default function Library() {
                     {isSelectionMode && selectedIds.size > 0 && (
                         <button
                             onClick={handleRescanSelected}
-                            className="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1 rounded text-sm transition-colors"
+                            className="bg-accent hover:bg-accent-hover text-accent-contrast px-3 py-1 rounded text-sm transition-colors"
                         >
                             Rescan ({selectedIds.size})
                         </button>
@@ -359,7 +359,7 @@ export default function Library() {
                             <button
                                 onClick={() => handleRescanFiltered(false)}
                                 title="Rescan matching photos"
-                                className="bg-gray-700 hover:bg-gray-600 text-gray-300 px-3 py-1 rounded-l text-sm font-medium transition-colors border-r border-gray-600 flex items-center gap-2"
+                                className="bg-surface-2 hover:bg-surface-3 text-text-secondary px-3 py-1 rounded-l text-sm font-medium transition-colors border-r border-border-strong flex items-center gap-2"
                             >
                                 <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                                     <path fillRule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v3.25a1 1 0 11-2 0V13.011a7.002 7.002 0 01-11.266-1.688 1 1 0 01.273-1.266z" clipRule="evenodd" />
@@ -368,16 +368,16 @@ export default function Library() {
                             </button>
                             <button
                                 onClick={() => setShowFilterScanMenu(!showFilterScanMenu)}
-                                className="bg-gray-700 hover:bg-gray-600 text-gray-300 px-1.5 py-1 rounded-r text-sm transition-colors"
+                                className="bg-surface-2 hover:bg-surface-3 text-text-secondary px-1.5 py-1 rounded-r text-sm transition-colors"
                             >
                                 <ChevronDownIcon />
                             </button>
 
                             {showFilterScanMenu && (
-                                <div className="absolute top-full left-0 mt-1 w-64 bg-gray-800 border border-gray-700 rounded shadow-xl z-50 overflow-hidden ring-1 ring-black ring-opacity-5">
+                                <div className="absolute top-full left-0 mt-1 w-64 bg-surface-1 border border-border rounded shadow-xl z-50 overflow-hidden ring-1 ring-black ring-opacity-5">
                                     <button
                                         onClick={() => handleRescanFiltered(true)}
-                                        className="w-full text-left px-4 py-2.5 text-sm text-gray-200 hover:bg-gray-700 hover:text-white transition-colors whitespace-nowrap"
+                                        className="w-full text-left px-4 py-2.5 text-sm text-text-primary hover:bg-surface-3 hover:text-text-primary transition-colors whitespace-nowrap"
                                     >
                                         Force Rescan
                                     </button>
@@ -392,7 +392,7 @@ export default function Library() {
                         scanErrors.length > 0 && (
                             <button
                                 onClick={() => setShowErrors(true)}
-                                className="flex items-center gap-1.5 px-2 py-1 bg-red-900/50 hover:bg-red-900/80 border border-red-700/50 rounded transition-colors text-red-200"
+                                className="flex items-center gap-1.5 px-2 py-1 bg-danger/50 hover:bg-danger/80 border border-danger/50 rounded transition-colors text-danger"
                                 title={`${scanErrors.length} scanning errors`}
                             >
                                 <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
@@ -410,12 +410,12 @@ export default function Library() {
                         type="text"
                         value={localPath}
                         onChange={e => setLocalPath(e.target.value)}
-                        className="bg-gray-950 border border-gray-700 rounded px-3 py-1 text-sm w-48 text-gray-200 focus:outline-none focus:border-indigo-500 transition-colors"
+                        className="bg-surface-0 border border-border rounded px-3 py-1 text-sm w-48 text-text-primary focus:outline-none focus:border-accent transition-colors"
                         placeholder="Folder Path..."
                     />
                     <button
                         onClick={handleBrowse}
-                        className="bg-gray-700 hover:bg-gray-600 text-white px-3 py-1.5 rounded text-sm font-medium transition-colors"
+                        className="bg-surface-2 hover:bg-surface-3 text-text-primary px-3 py-1.5 rounded text-sm font-medium transition-colors"
                     >
                         Browse
                     </button>
@@ -423,23 +423,23 @@ export default function Library() {
                         <button
                             onClick={() => handleScan(false)}
                             disabled={scanning}
-                            className="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-l text-sm font-medium transition-colors disabled:opacity-50 border-r border-indigo-700"
+                            className="bg-accent hover:bg-accent-hover text-accent-contrast px-3 py-1.5 rounded-l text-sm font-medium transition-colors disabled:opacity-50 border-r border-accent"
                         >
                             {scanning ? `Scanning...` : 'Scan'}
                         </button>
                         <button
                             disabled={scanning}
                             onClick={() => setShowScanMenu(!showScanMenu)}
-                            className="bg-indigo-600 hover:bg-indigo-500 text-white px-1.5 py-1.5 rounded-r text-sm transition-colors disabled:opacity-50"
+                            className="bg-accent hover:bg-accent-hover text-accent-contrast px-1.5 py-1.5 rounded-r text-sm transition-colors disabled:opacity-50"
                         >
                             <ChevronDownIcon />
                         </button>
 
                         {showScanMenu && (
-                            <div className="absolute top-full right-0 mt-1 w-64 bg-gray-800 border border-gray-700 rounded shadow-xl z-50 overflow-hidden ring-1 ring-black ring-opacity-5">
+                            <div className="absolute top-full right-0 mt-1 w-64 bg-surface-1 border border-border rounded shadow-xl z-50 overflow-hidden ring-1 ring-black ring-opacity-5">
                                 <button
                                     onClick={() => handleScan(true)}
-                                    className="w-full text-left px-4 py-2.5 text-sm text-gray-200 hover:bg-gray-700 hover:text-white transition-colors whitespace-nowrap"
+                                    className="w-full text-left px-4 py-2.5 text-sm text-text-primary hover:bg-surface-3 hover:text-text-primary transition-colors whitespace-nowrap"
                                 >
                                     Force Rescan (Check All)
                                 </button>
@@ -448,7 +448,7 @@ export default function Library() {
                     </div>
                     <button
                         onClick={() => setShowSettings(true)}
-                        className="bg-gray-700 hover:bg-gray-600 text-gray-300 p-1.5 rounded transition-colors"
+                        className="bg-surface-2 hover:bg-surface-3 text-text-secondary p-1.5 rounded transition-colors"
                         title="AI Settings"
                     >
                         <GearIcon className="w-5 h-5" />
@@ -457,8 +457,8 @@ export default function Library() {
             </header >
 
             {activeFilterPill && (
-                <div className="px-4 py-2 border-b border-gray-700/50 flex items-center gap-2 bg-gray-800/30 shrink-0">
-                    <span className="text-xs text-gray-400">Active filter:</span>
+                <div className="px-4 py-2 border-b border-border/50 flex items-center gap-2 bg-surface-1/30 shrink-0">
+                    <span className="text-xs text-text-secondary">Active filter:</span>
                     <FilterPill value={activeFilterPill.label} onRemove={activeFilterPill.clear} />
                 </div>
             )}
@@ -474,19 +474,19 @@ export default function Library() {
                     <>
                         {/* Awaiting sub-filter selection — simple inline prompts */}
                         {('tag' in filter && !filter.tag) ? (
-                            <div className="h-full flex items-center justify-center text-gray-500">
+                            <div className="h-full flex items-center justify-center text-text-tertiary">
                                 <p className="text-lg">Select a tag from the dropdown above to view photos.</p>
                             </div>
                         ) : ('folder' in filter && !filter.folder) ? (
-                            <div className="h-full flex items-center justify-center text-gray-500">
+                            <div className="h-full flex items-center justify-center text-text-tertiary">
                                 <p className="text-lg">Select a folder from the dropdown above to view photos.</p>
                             </div>
                         ) : ('people' in filter && (!filter.people || filter.people.length === 0)) ? (
-                            <div className="h-full flex items-center justify-center text-gray-500">
+                            <div className="h-full flex items-center justify-center text-text-tertiary">
                                 <p className="text-lg">Select a person from the dropdown above to view photos.</p>
                             </div>
                         ) : ('search' in filter && !filter.search) ? (
-                            <div className="h-full flex items-center justify-center text-gray-500">
+                            <div className="h-full flex items-center justify-center text-text-tertiary">
                                 <p className="text-lg">Start typing to search for photos via AI.</p>
                             </div>
                         ) : ('search' in filter && filter.search) ? (
@@ -520,7 +520,7 @@ export default function Library() {
                         components={{
                             List: GridList,
                             Item: GridItem,
-                            Footer: () => hasMore ? <div className="py-4 text-center text-gray-500">Loading more...</div> : null
+                            Footer: () => hasMore ? <div className="py-4 text-center text-text-tertiary">Loading more...</div> : null
                         }}
                         itemContent={(index) => {
                             const photo = photos[index]
@@ -530,7 +530,7 @@ export default function Library() {
 
                             return (
                                 <div
-                                    className={`w-full h-full bg-gray-800 rounded overflow-hidden relative group cursor-pointer ${isSelected ? 'ring-2 ring-indigo-500' : ''}`}
+                                    className={`w-full h-full bg-surface-1 rounded overflow-hidden relative group cursor-pointer ${isSelected ? 'ring-2 ring-accent' : ''}`}
                                     onClick={() => {
                                         if (isSelectionMode) {
                                             toggleSelection(photo.id)
@@ -550,9 +550,9 @@ export default function Library() {
                                     {/* Selection Overlay */}
                                     {isSelectionMode && (
                                         <div className="absolute top-2 right-2">
-                                            <div className={`w-5 h-5 rounded-full border border-white flex items-center justify-center ${isSelected ? 'bg-indigo-500 border-indigo-500' : 'bg-black/30'}`}>
+                                            <div className={`w-5 h-5 rounded-full border border-white flex items-center justify-center ${isSelected ? 'bg-accent border-accent' : 'bg-black/30'}`}>
                                                 {isSelected && (
-                                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3 text-white" viewBox="0 0 20 20" fill="currentColor">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3 text-text-primary" viewBox="0 0 20 20" fill="currentColor">
                                                         <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                                                     </svg>
                                                 )}

@@ -23,10 +23,10 @@ interface SectionProps {
 function Section({ title, children, defaultOpen = false }: SectionProps) {
     const [open, setOpen] = useState(defaultOpen)
     return (
-        <div className="border-b border-gray-700">
+        <div className="border-b border-border">
             <button
                 onClick={() => setOpen(!open)}
-                className="w-full flex items-center justify-between px-3 py-2 text-sm font-medium text-gray-300 hover:bg-gray-700/50 transition-colors"
+                className="w-full flex items-center justify-between px-3 py-2 text-sm font-medium text-text-secondary hover:bg-surface-3/50 transition-colors"
             >
                 {title}
                 <span className="text-xs">{open ? '\u25B2' : '\u25BC'}</span>
@@ -37,7 +37,7 @@ function Section({ title, children, defaultOpen = false }: SectionProps) {
 }
 
 function Hint({ text }: { text: string }) {
-    return <p className="text-[10px] text-gray-500 leading-tight">{text}</p>
+    return <p className="text-[10px] text-text-tertiary leading-tight">{text}</p>
 }
 
 function SelectField({ label, value, options, onChange, hint }: {
@@ -49,11 +49,11 @@ function SelectField({ label, value, options, onChange, hint }: {
 }) {
     return (
         <div>
-            <label className="block text-xs text-gray-400 mb-1">{label}</label>
+            <label className="block text-xs text-text-secondary mb-1">{label}</label>
             <select
                 value={value}
                 onChange={e => onChange(e.target.value)}
-                className="w-full bg-gray-700 text-gray-200 text-sm rounded px-2 py-1 border border-gray-600 focus:border-indigo-500 focus:outline-none"
+                className="w-full bg-surface-2 text-text-primary text-sm rounded px-2 py-1 border border-border-strong focus:border-accent focus:outline-none"
             >
                 <option value="">Any</option>
                 {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
@@ -76,8 +76,8 @@ function SliderField({ label, min, max, step, value, onChange, hint, displayValu
     return (
         <div>
             <div className="flex items-center justify-between mb-1">
-                <label className="text-xs text-gray-400">{label}</label>
-                <span className="text-xs text-gray-300 font-mono">
+                <label className="text-xs text-text-secondary">{label}</label>
+                <span className="text-xs text-text-secondary font-mono">
                     {displayValue ?? (value !== undefined ? value : 'Any')}
                 </span>
             </div>
@@ -91,9 +91,9 @@ function SliderField({ label, min, max, step, value, onChange, hint, displayValu
                     const v = Number(e.target.value)
                     onChange(v === min ? undefined : v)
                 }}
-                className="w-full h-1.5 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-indigo-500"
+                className="w-full h-1.5 bg-surface-2 rounded-lg appearance-none cursor-pointer accent-indigo-500"
             />
-            <div className="flex justify-between text-[10px] text-gray-600 mt-0.5">
+            <div className="flex justify-between text-[10px] text-text-tertiary mt-0.5">
                 <span>{min}</span>
                 <span>{max}</span>
             </div>
@@ -110,12 +110,12 @@ function CheckboxField({ label, checked, onChange, hint }: {
 }) {
     return (
         <div>
-            <label className="flex items-center gap-2 text-sm text-gray-300 cursor-pointer">
+            <label className="flex items-center gap-2 text-sm text-text-secondary cursor-pointer">
                 <input
                     type="checkbox"
                     checked={checked}
                     onChange={e => onChange(e.target.checked)}
-                    className="rounded bg-gray-700 border-gray-600 text-indigo-500 focus:ring-indigo-500"
+                    className="rounded bg-surface-2 border-border-strong text-accent focus:ring-accent"
                 />
                 {label}
             </label>
@@ -137,7 +137,7 @@ function BlurPresets({ onSelect }: { onSelect: (min?: number, max?: number) => v
                 <button
                     key={p.label}
                     onClick={() => onSelect(p.min, p.max)}
-                    className="flex-1 text-[11px] bg-gray-700 hover:bg-gray-600 text-gray-300 rounded px-1 py-1 transition-colors border border-gray-600"
+                    className="flex-1 text-[11px] bg-surface-2 hover:bg-surface-3 text-text-secondary rounded px-1 py-1 transition-colors border border-border-strong"
                     title={p.hint}
                 >
                     {p.label}
@@ -179,18 +179,18 @@ export default function FilterPanel({
     }
 
     return (
-        <div className="w-72 bg-gray-800 border-r border-gray-700 flex flex-col overflow-y-auto">
-            <div className="p-3 border-b border-gray-700 flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-white">Filters</h2>
+        <div className="w-72 bg-surface-1 border-r border-border flex flex-col overflow-y-auto">
+            <div className="p-3 border-b border-border flex items-center justify-between">
+                <h2 className="text-sm font-semibold text-text-primary">Filters</h2>
                 <div className="flex items-center gap-2">
                     {activeCount > 0 && (
-                        <span className="text-xs bg-indigo-600 text-white px-1.5 py-0.5 rounded-full">
+                        <span className="text-xs bg-accent text-accent-contrast px-1.5 py-0.5 rounded-full">
                             {activeCount}
                         </span>
                     )}
                     <button
                         onClick={onClear}
-                        className="text-xs text-gray-400 hover:text-white transition-colors"
+                        className="text-xs text-text-secondary hover:text-text-primary transition-colors"
                     >
                         Clear
                     </button>
@@ -204,7 +204,7 @@ export default function FilterPanel({
                     placeholder="Search file names..."
                     value={filter.search || ''}
                     onChange={e => update({ search: e.target.value || undefined })}
-                    className="w-full bg-gray-700 text-gray-200 text-sm rounded px-2 py-1.5 border border-gray-600 focus:border-indigo-500 focus:outline-none"
+                    className="w-full bg-surface-2 text-text-primary text-sm rounded px-2 py-1.5 border border-border-strong focus:border-accent focus:outline-none"
                 />
             </Section>
 
@@ -212,8 +212,8 @@ export default function FilterPanel({
             <Section title="Quality">
                 <div>
                     <div className="flex items-center justify-between mb-1">
-                        <label className="text-xs text-gray-400">Photo Sharpness</label>
-                        <span className="text-xs text-gray-300 font-mono">{blurDisplay()}</span>
+                        <label className="text-xs text-text-secondary">Photo Sharpness</label>
+                        <span className="text-xs text-text-secondary font-mono">{blurDisplay()}</span>
                     </div>
                     <BlurPresets onSelect={(min, max) => update({
                         blurScoreMin: min,
@@ -228,9 +228,9 @@ export default function FilterPanel({
                             placeholder="Min"
                             value={filter.blurScoreMin ?? ''}
                             onChange={e => update({ blurScoreMin: e.target.value ? Number(e.target.value) : undefined })}
-                            className="w-1/2 bg-gray-700 text-gray-200 text-xs rounded px-2 py-1 border border-gray-600 focus:border-indigo-500 focus:outline-none"
+                            className="w-1/2 bg-surface-2 text-text-primary text-xs rounded px-2 py-1 border border-border-strong focus:border-accent focus:outline-none"
                         />
-                        <span className="text-gray-500 text-xs">to</span>
+                        <span className="text-text-tertiary text-xs">to</span>
                         <input
                             type="number"
                             min={0}
@@ -238,7 +238,7 @@ export default function FilterPanel({
                             placeholder="Max"
                             value={filter.blurScoreMax ?? ''}
                             onChange={e => update({ blurScoreMax: e.target.value ? Number(e.target.value) : undefined })}
-                            className="w-1/2 bg-gray-700 text-gray-200 text-xs rounded px-2 py-1 border border-gray-600 focus:border-indigo-500 focus:outline-none"
+                            className="w-1/2 bg-surface-2 text-text-primary text-xs rounded px-2 py-1 border border-border-strong focus:border-accent focus:outline-none"
                         />
                     </div>
                 </div>
@@ -262,19 +262,19 @@ export default function FilterPanel({
                     onChange={v => update({ month: v ? Number(v) : undefined })}
                 />
                 <div>
-                    <label className="block text-xs text-gray-400 mb-1">Date Range</label>
+                    <label className="block text-xs text-text-secondary mb-1">Date Range</label>
                     <div className="flex gap-2">
                         <input
                             type="date"
                             value={filter.dateFrom || ''}
                             onChange={e => update({ dateFrom: e.target.value || undefined })}
-                            className="w-1/2 bg-gray-700 text-gray-200 text-xs rounded px-1.5 py-1 border border-gray-600 focus:border-indigo-500 focus:outline-none"
+                            className="w-1/2 bg-surface-2 text-text-primary text-xs rounded px-1.5 py-1 border border-border-strong focus:border-accent focus:outline-none"
                         />
                         <input
                             type="date"
                             value={filter.dateTo || ''}
                             onChange={e => update({ dateTo: e.target.value || undefined })}
-                            className="w-1/2 bg-gray-700 text-gray-200 text-xs rounded px-1.5 py-1 border border-gray-600 focus:border-indigo-500 focus:outline-none"
+                            className="w-1/2 bg-surface-2 text-text-primary text-xs rounded px-1.5 py-1 border border-border-strong focus:border-accent focus:outline-none"
                         />
                     </div>
                 </div>
@@ -382,7 +382,7 @@ export default function FilterPanel({
             <Section title="Advanced">
                 <button
                     onClick={onOpenCompound}
-                    className="w-full bg-indigo-600 hover:bg-indigo-500 text-white text-sm py-1.5 rounded transition-colors"
+                    className="w-full bg-accent hover:bg-accent-hover text-accent-contrast text-sm py-1.5 rounded transition-colors"
                 >
                     Compound Filter Builder
                 </button>
@@ -396,18 +396,18 @@ export default function FilterPanel({
                         {smartAlbums.map(album => (
                             <div
                                 key={album.id}
-                                className="flex items-center justify-between bg-gray-700/50 rounded px-2 py-1"
+                                className="flex items-center justify-between bg-surface-2/50 rounded px-2 py-1"
                             >
                                 <button
                                     onClick={() => onLoadAlbum(album)}
-                                    className="text-sm text-gray-200 hover:text-white truncate flex-1 text-left"
+                                    className="text-sm text-text-primary hover:text-text-primary truncate flex-1 text-left"
                                 >
                                     {album.name}
                                 </button>
                                 {album.id && <SendToButton compact source={{ kind: 'smartAlbum', albumId: album.id }} />}
                                 <button
                                     onClick={() => album.id && onDeleteAlbum(album.id)}
-                                    className="text-xs text-red-400 hover:text-red-300 ml-2 shrink-0"
+                                    className="text-xs text-danger ml-2 shrink-0"
                                 >
                                     x
                                 </button>
@@ -429,7 +429,7 @@ export default function FilterPanel({
                                     setShowSaveInput(false)
                                 }
                             }}
-                            className="flex-1 bg-gray-700 text-gray-200 text-sm rounded px-2 py-1 border border-gray-600 focus:border-indigo-500 focus:outline-none"
+                            className="flex-1 bg-surface-2 text-text-primary text-sm rounded px-2 py-1 border border-border-strong focus:border-accent focus:outline-none"
                             autoFocus
                         />
                         <button
@@ -440,13 +440,13 @@ export default function FilterPanel({
                                     setShowSaveInput(false)
                                 }
                             }}
-                            className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-2 py-1 rounded"
+                            className="bg-accent hover:bg-accent-hover text-accent-contrast text-xs px-2 py-1 rounded"
                         >
                             Save
                         </button>
                         <button
                             onClick={() => { setShowSaveInput(false); setAlbumName('') }}
-                            className="text-gray-400 hover:text-white text-xs px-1"
+                            className="text-text-secondary hover:text-text-primary text-xs px-1"
                         >
                             x
                         </button>
@@ -454,7 +454,7 @@ export default function FilterPanel({
                 ) : (
                     <button
                         onClick={() => setShowSaveInput(true)}
-                        className="w-full border border-dashed border-gray-600 hover:border-indigo-500 text-gray-400 hover:text-white text-sm py-1.5 rounded transition-colors"
+                        className="w-full border border-dashed border-border-strong hover:border-accent text-text-secondary hover:text-text-primary text-sm py-1.5 rounded transition-colors"
                     >
                         Save Current Filters
                     </button>
