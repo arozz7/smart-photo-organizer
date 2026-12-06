@@ -101,18 +101,16 @@ export function usePeopleCluster() {
                 // Reset pagination when data reloads
                 controller.resetPagination();
 
-                // Fetch Ungroupable Faces (Ungroupable/Unmatched)
-                try {
-                    const distThreshold = smartIgnoreSettings?.ungroupableDistanceThreshold || 1.0;
-                    console.log(`[People] Finding ungroupable faces (th=${distThreshold})...`);
-                    const ungroupableRes = await findUngroupableFaces(distThreshold);
-                    if (ungroupableRes.success && ungroupableRes.ungroupable_ids) {
-                        console.log(`[People] Found ${ungroupableRes.ungroupable_ids.length} ungroupable faces.`);
-                        setUngroupableFaces(ungroupableRes.ungroupable_ids);
-                    }
-                } catch (e) {
-                    console.warn(`[People] Failed to load ungroupable faces:`, e);
-                }
+                // Ungroupable faces (too far from every named person) take about 30 s on a large library. They fill their own
+                // list when they arrive; the groups must not wait for them.
+                const distThreshold = smartIgnoreSettings?.ungroupableDistanceThreshold || 1.0;
+                void findUngroupableFaces(distThreshold)
+                    .then(ungroupableRes => {
+                        if (ungroupableRes.success && ungroupableRes.ungroupable_ids) {
+                            setUngroupableFaces(ungroupableRes.ungroupable_ids);
+                        }
+                    })
+                    .catch(e => console.warn('[People] Failed to load ungroupable faces:', e));
             }
         } catch (e) {
             console.error("Failed to load clusters", e)
