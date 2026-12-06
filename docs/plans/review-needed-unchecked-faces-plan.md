@@ -48,3 +48,9 @@ Low for 1, 2 and 4: they read and reorder. The read in phase 1 sits on a page th
 1. Approve phases 1 to 5 as written, or a subset (recommended: 1, 2, 3 and 5; 4 as the owner prefers).
 2. The checked share below which Accept All is off: 90% proposed.
 3. Meanwhile (no code): the owner can press **Run now** on the face check card (Settings > Database Management) while away, about 14 hours for the rest.
+
+## 9. Sample test result (2026-12-06, read-only; 300 random faces from the 0.75 to 0.85 band, scored by the shipped model, images not kept)
+- Doubt answer at 1 or more: 22% (the already-checked band below 0.75: 56%); at 2 or more: 5%; at 3 or more: **0.7%** (2 of 300; below 0.75: 16%). None at 4 or more.
+- Looking at the 24 highest answers: about 4 were not faces (a dark blob, two black crops, a fire-like smear) and 3 were toys or statues; the rest were real faces in profile, blurred or dark. The turned faces in the middle of the range (answer 0.7 to 1.5) were all real profile faces.
+- Free signals do not predict it well here (AUC for an answer of 2 or more: detector score 0.67, quality 0.59, blur 0.56, turn 0.56).
+- **Conclusion:** widening the check to 0.85 would cost about 7 hours and find perhaps 300 to 2,000 doubtful faces, most of them real profiles. **Not worth it; the cut-off stays at 0.75.** Phase 3 (free pre-filter) is answered: no useful rule. Phases 1 and 2 are dropped. What remains for the groups in the screenshot is the Not a Face? cut-off setting (faces scored 1 to 2 stay in Review Needed), which is the owner's call, and phase 4 (open the Pose filter on Frontal) and phase 5 (why Turned faces shows 0).
