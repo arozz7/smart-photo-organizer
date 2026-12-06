@@ -19,6 +19,8 @@ interface PendingRequest {
     resolve: (v: any) => void;
     reject: (err: any) => void;
     payload: any;
+    /** The command name, for the log. */
+    type: string;
     /** Whether the request has been written to the engine (a background request waits in line first). */
     written: boolean;
     /** Background work is redone later, so it may be cut off when the app quits. */
@@ -234,7 +236,12 @@ export class PythonAIProvider implements IAIProvider, IService {
      */
     async stopIfOnlyBackgroundWork(): Promise<void> {
         const requests = [...this.pending.values()];
-        if (requests.length === 0 || requests.some(request => request.lane === 'foreground')) return;
+        if (requests.length === 0) return;
+        const foreground = requests.filter(request => request.lane === 'foreground');
+        if (foreground.length > 0) {
+            logger.info(`[PythonAIProvider] Not ending the engine at once: ${foreground.length} request(s) the user may wait for are in line (${foreground.map(request => request.type).join(', ')}).`);
+            return;
+        }
         logger.info('[PythonAIProvider] Only background work is in line: ending the engine without waiting for it.');
         await this.stop(0);
     }
@@ -282,7 +289,7 @@ export class PythonAIProvider implements IAIProvider, IService {
         }
         return new Promise((resolve, reject) => {
             const requestId = ++this.lastRequestId;
-            const request: PendingRequest = { resolve, reject, payload, written: false, lane: options?.lane ?? 'foreground' };
+            const request: PendingRequest = { resolve, reject, payload, type, written: false, lane: options?.lane ?? 'foreground' };
             this.pending.set(requestId, request);
             const turn = this.scheduler.schedule({
                 lane: options?.lane ?? 'foreground',
