@@ -40,7 +40,8 @@ export function useEdgeCaseSuggestions(reloadReview?: () => void) {
 
     const counts = {
         nonface: nonFace.total,
-        profile: profile.total,
+        // The turned-face search starts when its tab is opened; until it is ready the count is unknown, not zero.
+        profile: profile.overview?.state === 'ready' ? profile.total : undefined,
         pictures: pictures.total,
         doubtful: doubtful.total,
         hidden: nonFace.overview?.hiddenFromReview ?? 0,

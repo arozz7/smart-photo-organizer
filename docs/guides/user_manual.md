@@ -404,6 +404,7 @@ Other Fine-Tuning controls:
     -   **Manual Start:** The AI Queue starts in a **Paused** state to prevent slowing down your system on startup. Click **"Resume"** to begin processing pending tasks.
     -   **Pause button (status bar):** pauses only the scan queue (photos waiting for AI analysis). Background jobs are not paused by it; set them under Settings > Database Management.
     -   **Background work:** a card on the Queues tab lists each background job and its state (running, waiting for a scan, waiting until you are away, cannot run and why, off, or nothing to do).
+    -   **Turned faces (People > Edge Cases):** its search for a likely person starts when you open the tab, so the tab shows a dash instead of a number until then; a dash is not a zero.
     -   **Doubtful faces (People > Edge Cases):** the Head turn choice "Turned, assigned by grouping (review)" lists turned faces the grouping pass assigned earlier, for you to Keep, send back to suggestions, or mark Not a face.
 
 ---

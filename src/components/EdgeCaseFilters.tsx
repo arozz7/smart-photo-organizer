@@ -26,7 +26,8 @@ interface EdgeCaseFiltersProps {
         ignored: number
         background: number
         nonface: number
-        profile: number
+        /** Undefined until the turned-face search has run (it starts when the tab is opened), so the tab shows a dash and not a false zero. */
+        profile?: number
         pictures: number
         /** Faces assigned to a person that the vision model finds show no clear face. */
         doubtful?: number
@@ -128,6 +129,7 @@ export default function EdgeCaseFilters({ activeFilter, onFilterChange, counts, 
             <div className={`flex items-center gap-2 p-1 bg-surface-0/50 backdrop-blur rounded-xl border border-border ${className}`}>
                 {filters.map(filter => {
                     const isActive = activeFilter === filter.id
+                    const known = filter.id !== 'profile' || counts.profile !== undefined
                     const count = counts[filter.id] || 0
 
                     return (
@@ -152,7 +154,7 @@ export default function EdgeCaseFilters({ activeFilter, onFilterChange, counts, 
                                     : 'bg-surface-1 text-text-tertiary group-hover:bg-surface-3'
                                 }
                             `}>
-                                {count}
+                                {known ? count : '–'}
                             </span>
                         </button>
                     )

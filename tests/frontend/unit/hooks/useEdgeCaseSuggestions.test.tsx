@@ -87,7 +87,7 @@ describe('useEdgeCaseSuggestions', () => {
         it('counts the faces hidden from Review Needed, for the notice under the tabs', async () => {
             const { result } = await mount();
 
-            expect(result.current.counts).toEqual({ nonface: 9, profile: 0, pictures: 5, doubtful: 6, hidden: 7, hiddenPictures: 4 });
+            expect(result.current.counts).toEqual({ nonface: 9, profile: undefined, pictures: 5, doubtful: 6, hidden: 7, hiddenPictures: 4 });
         });
 
         it('reloads Review Needed when the user goes back to it after changing what is hidden, and not when nothing changed', async () => {

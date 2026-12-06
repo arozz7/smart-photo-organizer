@@ -51,6 +51,14 @@ describe('EdgeCaseFilters', () => {
     });
 });
 
+describe('EdgeCaseFilters, a count that is not known yet', () => {
+    it('shows a dash on the Turned faces tab until its search has run, not a zero', () => {
+        render(<EdgeCaseFilters activeFilter="unnamed" onFilterChange={vi.fn()} counts={{ unnamed: 1, ignored: 2, ungroupable: 3, background: 4, nonface: 5, profile: undefined }} />);
+
+        expect(screen.getByRole('button', { name: /Turned faces/ })).toHaveTextContent('–');
+    });
+});
+
 describe('EdgeCaseFilters, faces hidden from Review Needed', () => {
     const counts = { unnamed: 100, ignored: 2, ungroupable: 3, background: 4, nonface: 5, profile: 6 };
 
