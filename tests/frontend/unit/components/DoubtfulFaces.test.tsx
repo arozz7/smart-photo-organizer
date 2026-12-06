@@ -63,6 +63,34 @@ describe('DoubtfulFaces', () => {
         expect(ctrl.setMinScore).toHaveBeenCalledWith(5);
     });
 
+    describe('the review of turned faces the grouping pass confirmed', () => {
+        const review = () => setup({ overview: overview({ turn: 'grouped-turned', current: { total: 759 } }) });
+
+        it('is offered as a head turn choice', () => {
+            const { ctrl } = setup();
+
+            fireEvent.change(screen.getByLabelText('Head turn'), { target: { value: 'grouped-turned' } });
+
+            expect(screen.getByRole('option', { name: /assigned by grouping/i })).toBeInTheDocument();
+            expect(ctrl.setTurn).toHaveBeenCalledWith('grouped-turned');
+        });
+
+        it('hides the doubt level while it is on, since no level applies, and says what the list is', () => {
+            review();
+
+            expect(screen.queryByLabelText('Doubt level, at least')).toBeNull();
+            expect(screen.getByText(/assigned by the grouping pass before turned faces were left out of suggestions/i)).toBeInTheDocument();
+            expect(screen.getByText(/759 faces to review/i)).toBeInTheDocument();
+        });
+
+        it('shows the level and no note for the other choices', () => {
+            setup();
+
+            expect(screen.getByLabelText('Doubt level, at least')).toBeInTheDocument();
+            expect(screen.queryByText(/grouping pass before/i)).toBeNull();
+        });
+    });
+
     it('chooses which head turns to show (facing the camera by default)', () => {
         const { ctrl } = setup();
 

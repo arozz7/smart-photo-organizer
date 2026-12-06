@@ -34,8 +34,8 @@ export interface DoubtfulPerson {
     count: number
 }
 
-/** Which head turns the list shows: under 45 degrees (or unknown), 45 or more, or all. */
-export type TurnFilter = 'frontal' | 'turned' | 'all'
+/** Which head turns the list shows: under 45 degrees (or unknown), 45 or more, or all; or the review of turned faces the grouping pass confirmed. */
+export type TurnFilter = 'frontal' | 'turned' | 'all' | 'grouped-turned'
 
 export interface DoubtfulOverview {
     minScore: number

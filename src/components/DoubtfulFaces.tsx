@@ -77,13 +77,15 @@ export default function DoubtfulFaces({ ctrl, onViewPhoto }: DoubtfulFacesProps)
         canLoadMore: ctrl.hasMore && !ctrl.loading,
     })
 
+    const reviewing = overview?.turn === 'grouped-turned'
+
     return (
         <div className="space-y-4">
             <div className="bg-gray-800/30 p-4 rounded-xl border border-gray-700/50 space-y-3">
                 {overview && (
                     <div className="flex flex-wrap items-center gap-3 text-sm text-gray-300">
-                        <label htmlFor="doubtful-level" className="text-gray-400">Doubt level, at least</label>
-                        <select
+                        {!reviewing && <label htmlFor="doubtful-level" className="text-gray-400">Doubt level, at least</label>}
+                        {!reviewing && <select
                             id="doubtful-level"
                             value={String(overview.minScore)}
                             disabled={busy}
@@ -96,7 +98,7 @@ export default function DoubtfulFaces({ ctrl, onViewPhoto }: DoubtfulFacesProps)
                             {overview.choices.map(choice => (
                                 <option key={choice.score} value={String(choice.score)}>{choice.score} ({plural(choice.total)})</option>
                             ))}
-                        </select>
+                        </select>}
                         <label htmlFor="doubtful-turn" className="text-gray-400">Head turn</label>
                         <select
                             id="doubtful-turn"
@@ -108,6 +110,7 @@ export default function DoubtfulFaces({ ctrl, onViewPhoto }: DoubtfulFacesProps)
                             <option value="frontal">Under 45° (facing the camera)</option>
                             <option value="turned">45° or more (profiles)</option>
                             <option value="all">All</option>
+                            <option value="grouped-turned">Turned, assigned by grouping (review)</option>
                         </select>
                         <label htmlFor="doubtful-person" className="text-gray-400">Person</label>
                         <select
@@ -123,8 +126,17 @@ export default function DoubtfulFaces({ ctrl, onViewPhoto }: DoubtfulFacesProps)
                                 <option key={person.personId} value={String(person.personId)}>{person.name ?? `Person ${person.personId}`} ({formatCount(person.count)})</option>
                             ))}
                         </select>
-                        <span>{formatCount(overview.current.total)} assigned {overview.current.total === 1 ? 'face is' : 'faces are'} doubtful at this level.</span>
+                        {reviewing
+                            ? <span>{formatCount(overview.current.total)} {overview.current.total === 1 ? 'face' : 'faces'} to review.</span>
+                            : <span>{formatCount(overview.current.total)} assigned {overview.current.total === 1 ? 'face is' : 'faces are'} doubtful at this level.</span>}
                     </div>
+                )}
+
+                {reviewing && (
+                    <p className="text-xs text-text-secondary">
+                        These turned faces were assigned by the grouping pass before turned faces were left out of suggestions. They are listed whatever the
+                        model scored them (the most doubtful first): the model judges whether a clear face is visible, not whose it is, so look at each person's faces.
+                    </p>
                 )}
 
                 {overview && (

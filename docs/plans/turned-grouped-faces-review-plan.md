@@ -1,6 +1,6 @@
 # Plan: review the turned faces the grouping pass confirmed
 
-**Status:** proposed 2026-12-06, waiting for approval. No code written.
+**Status:** approved 2026-12-06 and built (`aiChangeLog/feat-review-grouped-turned-faces.md`); the owner has not looked at it in a build yet. One change from this plan: a fourth head-turn choice instead of a separate select, and no doubt level while it is on (the model scored these faces low, so any level hid most of them).
 
 ## Why
 Before the suggestion fix (`29da6c7`, faces turned more than 45 degrees are never the basis of a suggestion) the grouping pass assigned faces to people from turned faces. 759 of these faces are assigned and confirmed (`assignment_source = 'auto_suggestion'`, `ABS(pose_yaw) >= 45`), spread over 25 people. Measured read-only on the production library on 2026-12-06: all 759 already have a visibility score, so the existing Doubtful faces list can show them. Other turned assigned faces come from other routes and are not part of this: 1,862 from profile matching (on purpose), 534 re-match, 221 scan, 79 auto scan.
