@@ -21,6 +21,8 @@ interface PendingRequest {
     payload: any;
     /** Whether the request has been written to the engine (a background request waits in line first). */
     written: boolean;
+    /** Background work is redone later, so it may be cut off when the app quits. */
+    lane: 'foreground' | 'background';
     finish?: () => void;
 }
 
@@ -36,11 +38,6 @@ export class PythonAIProvider implements IAIProvider, IService {
     /** Decides when each request is written to the engine (background work waits for requests the user is waiting for). */
     private readonly scheduler = new RequestScheduler();
     private isShuttingDown = false;
-
-    // [Phase 65] HTTP fallback for standalone backend mode
-    private httpFallbackEnabled = false;
-    private apiBaseUrl = 'http://localhost:3001';
-    private standaloneCheckDone = false;
 
     constructor() { }
 
@@ -73,7 +70,6 @@ export class PythonAIProvider implements IAIProvider, IService {
             stdio: ['pipe', 'pipe', 'pipe'],
             env: {
                 ...process.env,
-                API_MODE: undefined, // [Phase 65] Ensure IPC mode, not HTTP
                 IS_DEV: app.isPackaged ? 'false' : 'true',
                 HF_HUB_DISABLE_SYMLINKS_WARNING: '1',
                 LIBRARY_PATH: LIBRARY_PATH,
@@ -217,7 +213,7 @@ export class PythonAIProvider implements IAIProvider, IService {
      * Stops the engine without cutting off what it is doing: requests still in line are refused, its input is closed, and
      * it gets a few seconds to finish its current command (the answer is still delivered) before it is ended.
      */
-    async stop(): Promise<void> {
+    async stop(graceMs: number = EXIT_GRACE_MS): Promise<void> {
         this.isShuttingDown = true;
         const child = this.process;
         this.process = null; // new requests are refused from here on
@@ -225,21 +221,35 @@ export class PythonAIProvider implements IAIProvider, IService {
         if (child) {
             logger.info('[PythonAIProvider] Stopping Python Backend...');
             this.stoppingProcess = child;
-            await this.closeEngine(child);
+            await this.closeEngine(child, graceMs);
             this.stoppingProcess = null;
         }
         this.endPending('shutdown');
     }
 
-    private closeEngine(child: ChildProcess): Promise<void> {
+    /**
+     * For the start of quitting: when the engine is busy with background work only (face checks, descriptions), which is
+     * redone later and which the services would otherwise wait for, ends it at once. With a request the user waits for in
+     * line, or with nothing in line, does nothing: the normal stop gives the engine its time.
+     */
+    async stopIfOnlyBackgroundWork(): Promise<void> {
+        const requests = [...this.pending.values()];
+        if (requests.length === 0 || requests.some(request => request.lane === 'foreground')) return;
+        logger.info('[PythonAIProvider] Only background work is in line: ending the engine without waiting for it.');
+        await this.stop(0);
+    }
+
+    private closeEngine(child: ChildProcess, graceMs: number): Promise<void> {
         return new Promise(resolve => {
+            const startedAt = Date.now();
             const timer = setTimeout(() => {
-                logger.warn('[PythonAIProvider] The engine did not exit in time; ending it.');
+                logger.warn(`[PythonAIProvider] The engine did not exit in ${Date.now() - startedAt} ms after its input was closed; ending it.`);
                 child.kill();
                 resolve();
-            }, EXIT_GRACE_MS);
-            child.once('close', () => {
+            }, graceMs);
+            child.once('close', (code, signal) => {
                 clearTimeout(timer);
+                logger.info(`[PythonAIProvider] The engine exited ${Date.now() - startedAt} ms after its input was closed (code ${code}, signal ${signal}).`);
                 resolve();
             });
             child.stdin?.end();
@@ -264,94 +274,15 @@ export class PythonAIProvider implements IAIProvider, IService {
         }
     }
 
-    // [Phase 65] Check if standalone backend is running (HTTP mode)
-    async checkStandaloneBackend(): Promise<boolean> {
-        if (this.standaloneCheckDone) return this.httpFallbackEnabled;
-
-        try {
-            const controller = new AbortController();
-            const timeout = setTimeout(() => controller.abort(), 2000);
-
-            const response = await fetch(`${this.apiBaseUrl}/api/v1/health`, {
-                method: 'GET',
-                signal: controller.signal
-            });
-            clearTimeout(timeout);
-
-            if (response.ok) {
-                logger.info('[PythonAIProvider] Standalone backend detected at ' + this.apiBaseUrl);
-                this.httpFallbackEnabled = true;
-            }
-        } catch {
-            // Standalone not available - use IPC mode
-            this.httpFallbackEnabled = false;
-        }
-
-        this.standaloneCheckDone = true;
-        return this.httpFallbackEnabled;
-    }
-
-    // [Phase 65] Send HTTP request to standalone backend
-    private async sendHttpRequest(type: string, payload: any, timeoutMs: number): Promise<any> {
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), timeoutMs);
-
-        try {
-            // Map command types to API endpoints
-            let endpoint = '/api/v1/command';
-            let method = 'POST';
-            let body: string | undefined = JSON.stringify({ type, ...payload });
-
-            // Debug-specific endpoints
-            if (type === 'analyze_image') {
-                endpoint = '/api/v1/debug/detect-faces';
-                body = JSON.stringify({ imagePath: payload.filePath, ...payload });
-            } else if (type === 'get_system_status') {
-                endpoint = '/api/v1/status';
-                method = 'GET';
-                body = undefined;
-            } else if (type === 'health_check') {
-                endpoint = '/api/v1/health';
-                method = 'GET';
-                body = undefined;
-            } else if (type === 'update_config') {
-                endpoint = '/api/v1/debug/config';
-                body = JSON.stringify(payload.config || payload);
-            }
-
-            const response = await fetch(`${this.apiBaseUrl}${endpoint}`, {
-                method,
-                headers: body ? { 'Content-Type': 'application/json' } : undefined,
-                body,
-                signal: controller.signal
-            });
-
-            clearTimeout(timeout);
-
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-            }
-
-            return await response.json();
-        } finally {
-            clearTimeout(timeout);
-        }
-    }
-
     sendRequest(type: string, payload: any, timeoutMs = 120000, options?: RequestOptions): Promise<any> {
-        // [Phase 65] Use HTTP if standalone backend is running
-        if (this.httpFallbackEnabled) {
-            return this.sendHttpRequest(type, payload, timeoutMs);
-        }
-
-        // Default: IPC mode. The scheduler writes the request when it is its turn (background work waits for foreground requests) and starts
+        // The scheduler writes the request when it is its turn (background work waits for foreground requests) and starts
         // the timeout then. Every request ends exactly once: with the engine's answer or error, or as RequestNotAnswered.
         if (!this.process) {
             return Promise.reject(new RequestNotAnswered(this.isShuttingDown ? 'shutdown' : 'exited'));
         }
         return new Promise((resolve, reject) => {
             const requestId = ++this.lastRequestId;
-            const request: PendingRequest = { resolve, reject, payload, written: false };
+            const request: PendingRequest = { resolve, reject, payload, written: false, lane: options?.lane ?? 'foreground' };
             this.pending.set(requestId, request);
             const turn = this.scheduler.schedule({
                 lane: options?.lane ?? 'foreground',
@@ -403,66 +334,8 @@ export class PythonAIProvider implements IAIProvider, IService {
         return this.sendRequest('generate_thumbnail', { filePath, ...options });
     }
 
-    async rotateImage(_filePath: string, _rotation: number): Promise<any> {
-        return Promise.resolve();
-    }
-
     async checkStatus(options: any = {}): Promise<any> {
         return this.sendRequest('get_system_status', options, 15000);
-    }
-
-    // Custom helper
-    addToIndex(faces: { id: number, descriptor: number[] }[]) {
-        this.sendCommand('add_faces_to_vector_index', { faces });
-    }
-
-    /**
-     * Extract age and pose from a face crop for age/pose backfill.
-     * Used by BackgroundAgeRescanService.
-     */
-    async extractAgeFromFace(faceData: {
-        faceId: number;
-        photoId: number;
-        filePath: string;
-        previewPath: string | null;
-        box: string;
-    }, requestOptions?: RequestOptions): Promise<{
-        age: number | null;
-        gender: string | null;
-        poseYaw: number | null;
-        posePitch: number | null;
-        poseRoll: number | null;
-        descriptorV2: number[] | null;
-        failureReason: string | null
-    }> {
-        try {
-            const result = await this.sendRequest('extract_age', {
-                faceId: faceData.faceId,
-                photoId: faceData.photoId,
-                filePath: faceData.filePath,
-                previewPath: faceData.previewPath,
-                box: faceData.box
-            }, 30000, requestOptions);
-
-            if (result.error) {
-                throw new Error(result.error);
-            }
-
-            return {
-                age: result.age ?? null,
-                gender: result.gender ?? null,
-                poseYaw: result.poseYaw ?? null,
-                posePitch: result.posePitch ?? null,
-                poseRoll: result.poseRoll ?? null,
-                descriptorV2: result.descriptorV2 ?? null,
-                failureReason: result.failureReason ?? null
-            };
-        } catch (e) {
-            if (e instanceof RequestNotAnswered) throw e;
-            const msg = e instanceof Error ? e.message : String(e);
-            logger.error(`[PythonAIProvider] extractAgeFromFace failed:`, e);
-            return { age: null, gender: null, poseYaw: null, posePitch: null, poseRoll: null, descriptorV2: null, failureReason: `exception:${msg.slice(0, 50)}` };
-        }
     }
 
     /**

@@ -20,5 +20,5 @@
 ## Project-Specific
 - Face detection pipeline: `facelib/` (NMS, utils, VLM processing)
 - Config management: `config.py`
-- Entry point: `main.py` (Flask-based command server for Electron IPC)
+- Entry point: `main.py` (command loop; Electron sends JSON lines on stdin and reads replies on stdout)
 - Virtual environment: `.venv/` (Python 3.12)

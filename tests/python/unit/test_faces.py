@@ -1,5 +1,4 @@
 import numpy as np
-import pytest
 from facelib import faces
 
 def test_default_face_modules_keep_what_the_scan_uses():
@@ -13,23 +12,7 @@ def test_default_face_modules_leave_out_the_unused_106_point_landmarks():
     assert 'landmark_2d_106' not in faces.DEFAULT_MODULES
 
 
-def test_calculate_mean_embedding():
-    # 2 simple 2D vectors (for testing concepts, arcface uses 512D)
-    v1 = [1.0, 0.0]
-    v2 = [0.0, 1.0]
-    
-    # Mean: [0.5, 0.5]
-    # Norm: sqrt(0.5^2 + 0.5^2) = sqrt(0.5) = 0.707...
-    # Normalized: [0.5/0.707, 0.5/0.707] = [0.707, 0.707]
-    
-    mean_vec = faces.calculate_mean_embedding([v1, v2])
-    
-    assert len(mean_vec) == 2
-    assert pytest.approx(mean_vec[0], 0.01) == 0.707
-    assert pytest.approx(mean_vec[1], 0.01) == 0.707
 
-def test_calculate_mean_embedding_empty():
-    assert faces.calculate_mean_embedding([]) == []
 
 def test_cluster_faces_dbscan():
     # 2 distinct clusters

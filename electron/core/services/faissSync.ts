@@ -17,15 +17,6 @@ export function formatNamedFaceFingerprint(fingerprint: NamedFaceFingerprint): s
     return `${fingerprint.count}:${fingerprint.idSum}:${fingerprint.idSquareSum}`;
 }
 
-/**
- * Pairs descriptors with face ids in the shape the AI backend's add_faces_to_vector_index reads.
- * Returns an empty list when the two lists do not line up.
- */
-export function toIndexFaces(vectors: number[][], ids: number[]): { id: number; descriptor: number[] }[] {
-    if (!Array.isArray(vectors) || !Array.isArray(ids) || vectors.length !== ids.length) return [];
-    return ids.map((id, i) => ({ id, descriptor: vectors[i] }));
-}
-
 export interface FaissSyncInput {
     /** Number of faces assigned to people (what the index should hold). */
     namedCount: number;

@@ -78,7 +78,7 @@ describe('FaceService Scanning Verification', () => {
             }
         ]);
 
-        const mockAiProvider = { addToIndex: vi.fn(), searchFaces: vi.fn() };
+        const mockAiProvider = { searchFaces: vi.fn() };
         // Act
         await FaceService.processAnalysisResult(photoId, faces, 1000, 1000, mockAiProvider as any);
 
@@ -115,7 +115,7 @@ describe('FaceService Scanning Verification', () => {
             }
         ]);
 
-        const mockAiProvider = { addToIndex: vi.fn(), searchFaces: vi.fn() };
+        const mockAiProvider = { searchFaces: vi.fn() };
         // Act
         await FaceService.processAnalysisResult(photoId, faces, 1000, 1000, mockAiProvider as any);
 
@@ -132,7 +132,7 @@ describe('FaceService Scanning Verification', () => {
         const closeMatch = [{ personId: 12, personName: 'Close Match', similarity: 0.9, distance: 0.2, matchType: 'faiss' as const }];
         const scan = async (face: Record<string, unknown>) => {
             vi.spyOn(FaceService, 'matchBatch').mockResolvedValue(closeMatch);
-            await FaceService.processAnalysisResult(130, [{ box: { x: 0, y: 0, width: 100, height: 100 }, descriptor: Array(128).fill(0.1), blurScore: 100, ...face }] as any, 1000, 1000, { addToIndex: vi.fn(), searchFaces: vi.fn() } as any);
+            await FaceService.processAnalysisResult(130, [{ box: { x: 0, y: 0, width: 100, height: 100 }, descriptor: Array(128).fill(0.1), blurScore: 100, ...face }] as any, 1000, 1000, { searchFaces: vi.fn() } as any);
             return mockRun.mock.calls.find(args => args.length > 10)!;
         };
 
@@ -178,7 +178,7 @@ describe('FaceService Scanning Verification', () => {
         // Mock matchBatch to return NO match
         vi.spyOn(FaceService, 'matchBatch').mockResolvedValue([]);
 
-        const mockAiProvider = { addToIndex: vi.fn(), searchFaces: vi.fn() };
+        const mockAiProvider = { searchFaces: vi.fn() };
 
         // Act
         await FaceService.processAnalysisResult(photoId, faces, 1000, 1000, mockAiProvider as any, sessionData);

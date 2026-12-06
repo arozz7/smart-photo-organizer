@@ -1,9 +1,7 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
-import { ExifTool } from 'exiftool-vendored';
 import logger from './logger';
 import { getDB } from './db';
-import { PhotoService } from './core/services/PhotoService';
 import { ConfigService } from './core/services/ConfigService';
 import { collectImageFiles } from './scanning/collectImageFiles';
 import { processFile, type ProcessOptions, type ScannedPhoto } from './scanning/processFile';
@@ -14,17 +12,6 @@ import { createProgressReporter, type ScanProgress } from './scanning/scanProgre
 export interface ScanOptions extends ProcessOptions {
     /** Files processed at once (previews, metadata and hashing overlap; DB writes stay synchronous). Defaults to the scanner setting. */
     concurrency?: number;
-}
-
-// Helper to get ExifTool from service
-export async function getExifTool(): Promise<ExifTool | null> {
-    return PhotoService.getExifTool();
-}
-
-// Helper to extract preview (delegated to PhotoService)
-export async function extractPreview(filePath: string, previewDir: string, forceRescan: boolean = false): Promise<string | null> {
-    // Enable Throw on Error to capture corruption details
-    return PhotoService.extractPreview(filePath, previewDir, forceRescan, true);
 }
 
 /**

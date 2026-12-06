@@ -29,10 +29,6 @@ export interface ScanSaveOptions {
  */
 export class FaceService {
 
-    static matchFace(...args: Parameters<typeof FaceMatcher.matchFace>) {
-        return FaceMatcher.matchFace(...args);
-    }
-
     static matchBatch(...args: Parameters<typeof FaceMatcher.matchBatch>) {
         return FaceMatcher.matchBatch(...args);
     }
@@ -44,8 +40,6 @@ export class FaceService {
     static calculateL2Distance(...args: Parameters<typeof FaceMatcher.calculateL2Distance>) {
         return FaceMatcher.calculateL2Distance(...args);
     }
-
-    static readonly AUTO_ASSIGN_DEFAULTS = AutoAssigner.AUTO_ASSIGN_DEFAULTS;
 
     /** Auto-assign unassigned faces to named people (see AutoAssigner). Matching goes through this class so it can be replaced in tests. */
     static autoAssignFaces(

@@ -8,7 +8,6 @@ import { useAI } from '../context/AIContext'
 import { useScan } from '../context/ScanContext'
 import { usePeopleCluster } from '../hooks/usePeopleCluster'
 import { useBuckets } from '../hooks/useBuckets'
-// import { useMergedBuckets } from '../hooks/useMergedBuckets' // Removed Suggestions Tab
 import { useDiscoveryMerge } from '../hooks/useDiscoveryMerge'
 import { useIgnoredFaces } from '../hooks/useIgnoredFaces'
 import { useBackgroundFaces } from '../hooks/useBackgroundFaces'
@@ -605,7 +604,6 @@ export default function People() {
                             <div className="mb-6 sticky top-0 z-10 bg-gray-950/80 backdrop-blur-md py-2">
                                 <ClusterToolbar
                                     selectedCount={discoveriesController.selectedFaceIds.size}
-                                    totalCount={discoveriesController.allClusters.length}
                                     filteredCount={discoveriesController.filteredClusters.length}
                                     onSelectAll={discoveriesController.selectAll}
                                     onClearSelection={discoveriesController.clearSelection}
@@ -767,7 +765,6 @@ export default function People() {
                                     <div className="sticky top-0 z-10 bg-gray-950/80 backdrop-blur-md py-2">
                                         <ClusterToolbar
                                             selectedCount={selectedFaceIds.size}
-                                            totalCount={totalGroupCount}
                                             onSizeFilterChange={onSizeFilterChange}
                                             filteredCount={displayedGroupCount} // Or filtered count from hook if exposed
                                             onSelectAll={() => selectAllGroups(selectedFaceIds.size === 0)}
@@ -976,7 +973,6 @@ export default function People() {
                                 <div className="bg-gray-800/30 p-4 rounded-xl border border-gray-700/50">
                                     <ClusterToolbar
                                         selectedCount={ignoredCtrl.controller.selectedFaceIds.size}
-                                        totalCount={ignoredCtrl.totalCount}
                                         onSelectAll={ignoredCtrl.controller.selectAll}
                                         onClearSelection={ignoredCtrl.controller.clearSelection}
                                         sizeFilter="all"

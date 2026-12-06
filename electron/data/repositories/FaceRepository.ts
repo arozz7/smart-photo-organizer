@@ -1,6 +1,6 @@
 import { COMPARABLE_EMBEDDING, SEARCH_INDEX_FACE_WHERE } from './searchIndexFaces';
 import { getDB } from '../../db';
-import { ALREADY_ANSWERED_SQL, SUSPECT_COUNT_SQL, SUSPECT_LIST_SQL, ORPHAN_COUNT_SQL, ORPHAN_LIST_SQL } from './verificationQueries';
+import { ALREADY_ANSWERED_SQL, SUSPECT_COUNT_SQL, ORPHAN_COUNT_SQL, SUSPECT_LIST_SQL, ORPHAN_LIST_SQL } from './verificationQueries';
 
 export class FaceRepository {
     private static parseFace(row: any) {
@@ -135,49 +135,6 @@ export class FaceRepository {
         };
     }
 
-    static getUnclusteredFaces(limit = 500, offset = 0) {
-        const db = getDB();
-        try {
-            const faces = db.prepare(`
-                SELECT f.id, f.photo_id, f.blur_score, f.box_json, f.confidence_tier, f.suggested_person_id, f.match_distance, p.file_path, p.preview_cache_path, p.width, p.height
-                FROM faces f
-                JOIN photos p ON f.photo_id = p.id
-                WHERE f.person_id IS NULL 
-                  AND f.descriptor IS NOT NULL
-                  AND (f.is_ignored = 0 OR f.is_ignored IS NULL)
-                  AND (f.blur_score IS NULL OR f.blur_score >= 10)
-                ORDER BY f.id ASC
-                LIMIT ? OFFSET ?
-            `).all(limit, offset);
-
-            const total = db.prepare(`
-                SELECT COUNT(f.id) as count
-                FROM faces f
-                WHERE f.person_id IS NULL 
-                AND f.descriptor IS NOT NULL
-                AND (f.is_ignored = 0 OR f.is_ignored IS NULL)
-                AND (f.blur_score IS NULL OR f.blur_score >= 10)
-                AND (f.entity_type = 'human' OR f.entity_type IS NULL)
-            `).get() as { count: number };
-
-            return {
-                faces: faces.map((f: any) => ({
-                    id: f.id,
-                    photo_id: f.photo_id,
-                    blur_score: f.blur_score,
-                    box: JSON.parse(f.box_json),
-                    file_path: f.file_path,
-                    preview_cache_path: f.preview_cache_path,
-                    width: f.width,
-                    height: f.height
-                })),
-                total: total.count
-            };
-        } catch (e) {
-            throw new Error(`FaceRepository.getUnclusteredFaces failed: ${String(e)}`);
-        }
-    }
-
     static getFacesForClustering() {
         const db = getDB();
         try {
@@ -196,23 +153,6 @@ export class FaceRepository {
             }));
         } catch (e) {
             throw new Error(`FaceRepository.getFacesForClustering failed: ${String(e)}`);
-        }
-    }
-
-    static getFaceById(faceId: number) {
-        const db = getDB();
-        try {
-            const face = db.prepare(`SELECT * FROM faces WHERE id = ?`).get(faceId);
-            if (!face) return null;
-            return {
-                ...face,
-                box: JSON.parse(face.box_json),
-                descriptor: face.descriptor ? Array.from(new Float32Array(face.descriptor.buffer, face.descriptor.byteOffset, face.descriptor.byteLength / 4)) : null,
-                is_reference: !!face.is_reference
-            };
-        } catch (e) {
-            console.error('FaceRepository.getFaceById failed:', e);
-            return null;
         }
     }
 
@@ -375,16 +315,6 @@ export class FaceRepository {
         );
     }
 
-    static getAllDescriptors(): { id: number, descriptor: number[] }[] {
-        const db = getDB();
-        // Only return faces with descriptors
-        const rows = db.prepare('SELECT id, descriptor FROM faces WHERE descriptor IS NOT NULL').all() as any[];
-        return rows.map(r => ({
-            id: r.id,
-            descriptor: Array.from(new Float32Array(r.descriptor.buffer, r.descriptor.byteOffset, r.descriptor.byteLength / 4))
-        }));
-    }
-
     /**
      * Get descriptors ONLY for faces assigned to named people.
      * CRITICAL: This is what should populate the FAISS index for scan-time matching.
@@ -411,6 +341,12 @@ export class FaceRepository {
             id: r.id,
             descriptor: Array.from(new Float32Array(r.descriptor.buffer, r.descriptor.byteOffset, r.descriptor.byteLength / 4))
         }));
+    }
+
+    /** Head angle (yaw, degrees; null when unknown) of every face that has no person and is not ignored. */
+    static getUnassignedYaws(): Map<number, number | null> {
+        const rows = getDB().prepare('SELECT id, pose_yaw FROM faces WHERE person_id IS NULL AND (is_ignored = 0 OR is_ignored IS NULL)').all() as { id: number; pose_yaw: number | null }[];
+        return new Map(rows.map(row => [row.id, row.pose_yaw]));
     }
 
     /**
@@ -519,89 +455,6 @@ export class FaceRepository {
     }
 
     /**
-     * Get faces that need pose data backfill (Phase 5).
-     * Returns faces where pose_yaw IS NULL but have descriptors.
-     */
-    static getFacesNeedingPoseBackfill(limit = 100): Array<{
-        id: number;
-        photo_id: number;
-        box_json: string;
-        file_path: string;
-        preview_cache_path: string | null;
-    }> {
-        const db = getDB();
-        try {
-            const rows = db.prepare(`
-                SELECT 
-                    f.id,
-                    f.photo_id,
-                    f.box_json,
-                    p.file_path,
-                    p.preview_cache_path,
-                    p.metadata_json
-                FROM faces f
-                JOIN photos p ON f.photo_id = p.id
-                WHERE f.pose_yaw IS NULL 
-                  AND f.descriptor IS NOT NULL
-                  AND (f.is_ignored = 0 OR f.is_ignored IS NULL)
-                  AND (f.blur_score IS NULL OR f.blur_score >= 10)
-                LIMIT ?
-            `).all(limit) as Array<{
-                id: number;
-                photo_id: number;
-                box_json: string;
-                file_path: string;
-                preview_cache_path: string | null;
-                metadata_json: string;
-            }>;
-
-            return rows.map(r => {
-                let orientation = 1;
-                try {
-                    const meta = JSON.parse(r.metadata_json || '{}');
-                    orientation = meta.Orientation || meta.orientation || 1;
-                } catch { /* ignore */ }
-                return {
-                    ...r,
-                    orientation
-                };
-            });
-        } catch (error) {
-            throw new Error(`FaceRepository.getFacesNeedingPoseBackfill failed: ${String(error)}`);
-        }
-    }
-
-    /**
-     * Get the total count of faces needing pose backfill.
-     */
-    static getPoseBackfillCount(): { needsBackfill: number; total: number } {
-        const db = getDB();
-        try {
-            const needsBackfill = db.prepare(`
-                SELECT COUNT(*) as count FROM faces 
-                WHERE pose_yaw IS NULL 
-                  AND descriptor IS NOT NULL
-                  AND (is_ignored = 0 OR is_ignored IS NULL)
-                  AND (blur_score IS NULL OR blur_score >= 10)
-            `).get() as { count: number };
-
-            const total = db.prepare(`
-                SELECT COUNT(*) as count FROM faces 
-                WHERE descriptor IS NOT NULL
-                  AND (is_ignored = 0 OR is_ignored IS NULL)
-                  AND (blur_score IS NULL OR blur_score >= 10)
-            `).get() as { count: number };
-
-            return {
-                needsBackfill: needsBackfill?.count || 0,
-                total: total?.count || 0
-            };
-        } catch (error) {
-            throw new Error(`FaceRepository.getPoseBackfillCount failed: ${String(error)}`);
-        }
-    }
-
-    /**
      * Get unified face data health statistics for the Face Data Health UI.
      * Returns counts of faces with each data type populated.
      */
@@ -667,40 +520,6 @@ export class FaceRepository {
             };
         } catch (error) {
             throw new Error(`FaceRepository.getFaceDataHealth failed: ${String(error)}`);
-        }
-    }
-
-    /**
-     * Update pose data for a specific face (Phase 5 backfill).
-     */
-    static updateFacePoseData(
-        faceId: number,
-        poseData: {
-            pose_yaw: number | null;
-            pose_pitch: number | null;
-            pose_roll: number | null;
-            face_quality: number | null;
-            descriptor_v2?: Buffer | null;
-        }
-    ): void {
-        const db = getDB();
-        try {
-            // Use COALESCE to avoid overwriting existing descriptor_v2 with null
-            db.prepare(`
-                UPDATE faces 
-                SET pose_yaw = ?, pose_pitch = ?, pose_roll = ?, face_quality = ?,
-                    descriptor_v2 = COALESCE(?, descriptor_v2)
-                WHERE id = ?
-            `).run(
-                poseData.pose_yaw,
-                poseData.pose_pitch,
-                poseData.pose_roll,
-                poseData.face_quality,
-                poseData.descriptor_v2 ?? null,
-                faceId
-            );
-        } catch (error) {
-            throw new Error(`FaceRepository.updateFacePoseData failed: ${String(error)}`);
         }
     }
 
@@ -771,19 +590,6 @@ export class FaceRepository {
         } catch (error) {
             throw new Error(`FaceRepository.getConfirmedFaces failed: ${String(error)}`);
         }
-    }
-
-    /**
-     * Unassign faces from a person (remove person_id without ignoring).
-     * Used for removing misassigned faces.
-     */
-    static unassignFaces(faceIds: number[]): void {
-        if (!faceIds || faceIds.length === 0) return;
-        const db = getDB();
-        const placeholders = faceIds.map(() => '?').join(',');
-        db.prepare(`UPDATE faces SET person_id = NULL, is_confirmed = 0 WHERE id IN (${placeholders})`).run(
-            ...faceIds
-        );
     }
 
     static getAssignedFacesWithDates(personId: number) {
@@ -951,56 +757,6 @@ export class FaceRepository {
         );
     }
 
-    /**
-     * Get faces in a bucket.
-     */
-    static getFacesByBucket(bucketId: number): Array<{
-        id: number;
-        photo_id: number;
-        box_json: string;
-        file_path: string;
-        preview_cache_path: string | null;
-        width: number;
-        height: number;
-    }> {
-        const db = getDB();
-        return db.prepare(`
-            SELECT f.id, f.photo_id, f.box_json, p.file_path, p.preview_cache_path, p.width, p.height
-            FROM faces f
-            JOIN photos p ON f.photo_id = p.id
-            WHERE f.bucket_id = ? AND (f.is_ignored = 0 OR f.is_ignored IS NULL)
-        `).all(bucketId) as Array<{
-            id: number;
-            photo_id: number;
-            box_json: string;
-            file_path: string;
-            preview_cache_path: string | null;
-            width: number;
-            height: number;
-        }>;
-    }
-
-    /**
-     * Cleanup duplicate face records (same photo_id and box_json).
-     * Keeps the record with the lowest ID, deletes duplicates.
-     * @returns Number of deleted duplicate records
-     */
-    static cleanupDuplicates(): number {
-        const db = getDB();
-        try {
-            const result = db.prepare(`
-                DELETE FROM faces 
-                WHERE id NOT IN (
-                    SELECT MIN(id) FROM faces GROUP BY photo_id, box_json
-                )
-            `).run();
-            return result.changes;
-        } catch (error) {
-            console.error('FaceRepository.cleanupDuplicates failed:', error);
-            return 0;
-        }
-    }
-
     // ===== PHASE 56: VLM VERIFICATION METHODS =====
 
     /**
@@ -1039,6 +795,13 @@ export class FaceRepository {
         return result.count;
     }
 
+    /** Count confirmed-human faces without a person or group that the background check has not looked at yet. */
+    static countOrphanFaces(): number {
+        const db = getDB();
+        const result = db.prepare(ORPHAN_COUNT_SQL).get() as { count: number };
+        return result.count;
+    }
+
     /**
      * Return orphaned faces: confirmed-human faces that slipped through bucketing
      * without being matched to any person or bucket.
@@ -1062,15 +825,6 @@ export class FaceRepository {
             file_path: string;
             preview_cache_path: string | null;
         }>;
-    }
-
-    /**
-     * Count total orphaned faces eligible for background re-verification.
-     */
-    static countOrphanedFaces(): number {
-        const db = getDB();
-        const result = db.prepare(ORPHAN_COUNT_SQL).get() as { count: number };
-        return result.count;
     }
 
     /**

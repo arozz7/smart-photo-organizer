@@ -42,13 +42,6 @@ export class AppStateRepository {
     }
 
     /**
-     * Check if scanning is paused.
-     */
-    static isScanPaused(): boolean {
-        return this.getFlag('scan_paused') === '1';
-    }
-
-    /**
      * Check if bucketing has dirty data that needs processing.
      */
     static isBucketingDirty(): boolean {
@@ -117,13 +110,6 @@ export class AppStateRepository {
      */
     static recordCleanShutdown(): void {
         this.setFlag('last_clean_shutdown', new Date().toISOString());
-    }
-
-    /**
-     * Check if last shutdown was clean.
-     */
-    static wasLastShutdownClean(): boolean {
-        return this.getFlag('last_clean_shutdown') !== null;
     }
 
     /**

@@ -9,7 +9,7 @@ export const AIStatusIndicator: React.FC = () => {
     // Loading State
     if (aiMode === 'UNKNOWN') {
         return (
-            <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-[10px] font-medium select-none text-slate-400 bg-slate-400/10 border-slate-400/20">
+            <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-[11px] font-medium select-none text-text-secondary bg-surface-2 border-border">
                 <UpdateIcon className="w-3.5 h-3.5 animate-spin" />
                 <span>Starting AI...</span>
             </div>
@@ -25,19 +25,19 @@ export const AIStatusIndicator: React.FC = () => {
         case 'GPU':
             icon = <LightningBoltIcon className="w-3.5 h-3.5" />;
             label = "Enhanced (GPU)";
-            colorClass = "text-emerald-400 bg-emerald-400/10 border-emerald-400/20";
+            colorClass = "text-success bg-success/10 border-success/30";
             tooltip = "AI requires NVIDIA GPU. Maximum speed and features enabled.";
             break;
         case 'CPU':
             icon = <DesktopIcon className="w-3.5 h-3.5" />;
             label = "Enhanced (CPU)";
-            colorClass = "text-yellow-400 bg-yellow-400/10 border-yellow-400/20";
+            colorClass = "text-info bg-info/10 border-info/30";
             tooltip = "Running on CPU. Slower performance but full feature set.";
             break;
         case 'SAFE_MODE':
             icon = <ExclamationTriangleIcon className="w-3.5 h-3.5" />;
             label = "Safe Mode";
-            colorClass = "text-orange-400 bg-orange-400/10 border-orange-400/20";
+            colorClass = "text-warning bg-warning/10 border-warning/30";
             tooltip = "Restricted Mode. Advanced features disabled due to compatibility issues.";
             break;
         default:
@@ -49,22 +49,22 @@ export const AIStatusIndicator: React.FC = () => {
             <Tooltip.Provider>
                 <Tooltip.Root delayDuration={200}>
                     <Tooltip.Trigger asChild>
-                        <div className={`flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-[10px] font-medium select-none cursor-help ${colorClass}`}>
+                        <div className={`flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-[11px] font-medium select-none cursor-help ${colorClass}`}>
                             {icon}
                             <span>{label}</span>
                         </div>
                     </Tooltip.Trigger>
                     <Tooltip.Portal>
-                        <Tooltip.Content className="z-50 px-3 py-1.5 text-xs bg-slate-800 text-slate-200 rounded border border-slate-700 shadow-xl" sideOffset={5}>
+                        <Tooltip.Content className="z-tooltip px-3 py-1.5 text-xs bg-surface-2 text-text-primary rounded border border-border shadow-xl" sideOffset={5}>
                             {tooltip}
-                            <Tooltip.Arrow className="fill-slate-700" />
+                            <Tooltip.Arrow className="fill-border" />
                         </Tooltip.Content>
                     </Tooltip.Portal>
                 </Tooltip.Root>
             </Tooltip.Provider>
 
             {vlmEnabled === false && (
-                <div className="px-2 text-[10px] text-gray-500 text-center scale-90 opacity-70">
+                <div className="px-2 text-[11px] text-text-tertiary text-center">
                     Tagging Unavailable
                 </div>
             )}

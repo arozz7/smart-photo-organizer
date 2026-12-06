@@ -4,12 +4,15 @@ import { registerImageProtocol } from './services/imageProtocol';
 import sharp from 'sharp';
 import { readdirSync } from 'node:fs';
 import { startCrashDumps } from './lib/crashDumps';
+import { windowStateLabel } from './utils/windowStateLabel';
 import { EventLoopLagMonitor } from './utils/EventLoopLagMonitor';
 import { imageJobs, SHARP_THREADS_PER_JOB } from './services/image/ImageJobTracker';
 import { pythonProvider } from './infrastructure/PythonAIProvider';
 import { registerAIHandlers } from './ipc/aiHandlers';
 import { registerDBHandlers } from './ipc/dbHandlers';
 import { registerGroupingHandlers } from './ipc/groupingHandlers';
+import { registerBackgroundWorkHandlers } from './ipc/backgroundWorkHandlers';
+import { createBackgroundWork } from './core/services/backgroundWork/createBackgroundWork';
 import { registerFaceRepairHandlers } from './ipc/faceRepairHandlers';
 import { createFaceRepairService } from './core/services/FaceRepairDeps';
 import { registerSettingsHandlers } from './ipc/settingsHandlers';
@@ -100,14 +103,17 @@ if (unfinishedImageJobs.length > 0) {
 process.env.APP_ROOT = path.join(__dirname, '..')
 
 export const VITE_DEV_SERVER_URL = process.env['VITE_DEV_SERVER_URL']
-export const MAIN_DIST = path.join(process.env.APP_ROOT, 'dist-electron')
 export const RENDERER_DIST = path.join(process.env.APP_ROOT, 'dist')
 
 process.env.VITE_PUBLIC = VITE_DEV_SERVER_URL ? path.join(process.env.APP_ROOT, 'public') : RENDERER_DIST
 
 app.on('before-quit', createQuitHandler({
   requestShutdown: () => AppStateRepository.requestShutdown(),
-  stopServices: () => ServiceManager.getInstance().stopAll(),
+  stopServices: async () => {
+    // A command the engine is running for background work would hold up every service waiting for its answer
+    await pythonProvider.stopIfOnlyBackgroundWork();
+    return ServiceManager.getInstance().stopAll();
+  },
   recordCleanShutdown: () => {
     AppStateRepository.recordCleanShutdown();
     imageJobs.markCleanShutdown();
@@ -133,7 +139,7 @@ app.on('activate', () => {
 
 // Measures how long the main process is blocked and logs it with what was running (the window stalls during scans; see feat-scan-progress-total.md).
 const lagMonitor = new EventLoopLagMonitor({
-  activity: () => [scanQueue.busy ? 'scan' : '', imageJobs.inFlight().length > 0 ? `${imageJobs.inFlight().length} image jobs` : ''].filter(Boolean).join(', ') || 'idle',
+  activity: () => `${[scanQueue.busy ? 'scan' : '', imageJobs.inFlight().length > 0 ? `${imageJobs.inFlight().length} image jobs` : ''].filter(Boolean).join(', ') || 'idle'}, ${windowStateLabel(BrowserWindow.getAllWindows())}`,
   report: ({ count, maxMs, totalMs, activity }) => logger.warn(`[Lag] main process blocked ${count} times in 10 s (worst ${maxMs} ms, total ${totalMs} ms) while: ${activity}`),
 });
 
@@ -244,6 +250,17 @@ app.whenReady().then(async () => {
   registerAIHandlers();
   registerDBHandlers();
   registerGroupingHandlers(() => bucketingService);
+  const backgroundWork = createBackgroundWork({
+    grouping: () => bucketingService,
+    propagation: propagationService,
+    duplicates: duplicateCheckerService,
+    searchIndex: faissSyncService,
+    faceVisibility: faceVisibilityService,
+    pictureCheck: pictureCheckService,
+    assignedVisibility: assignedVisibilityService,
+    rematch: rematchService,
+  });
+  registerBackgroundWorkHandlers(() => backgroundWork);
   registerFaceRepairHandlers(() => faceRepairService);
   registerSettingsHandlers();
   registerFileHandlers();

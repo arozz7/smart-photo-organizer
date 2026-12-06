@@ -54,7 +54,7 @@ describe('BackgroundBucketingService', () => {
     it('should auto-assign suggestion matches directly (Phase 40)', async () => {
         // Arrange
         const faces = [
-            { id: 1, descriptor: Buffer.alloc(128 * 4), entity_type: 'human' }
+            { id: 1, descriptor: Buffer.alloc(128 * 4), pose_yaw: 0, entity_type: 'human' }
         ];
         (FaceRepository.getFacesNeedingBucketing as any).mockReturnValue(faces);
 
@@ -82,12 +82,29 @@ describe('BackgroundBucketingService', () => {
         expect(FaceRepository.assignToBucket).not.toHaveBeenCalled();
     });
 
+    it('never matches a face turned away from the camera to a person (it goes to discovery instead)', async () => {
+        const faces = [
+            { id: 1, descriptor: Buffer.alloc(128 * 4), pose_yaw: 85, entity_type: 'human' },
+            { id: 2, descriptor: Buffer.alloc(128 * 4), pose_yaw: null, entity_type: 'human' },
+        ];
+        (FaceRepository.getFacesNeedingBucketing as any).mockReturnValue(faces);
+        const matchSpy = vi.spyOn(FaceService, 'matchAgainstCentroids')
+            .mockReturnValue({ personId: 10, distance: 0.1, similarity: 0.9, matchType: 'centroid', personName: 'P10' } as any);
+        mockAiProvider.clusterFaces.mockResolvedValue({ clusters: [], singles: [1, 2] });
+
+        await (service as any).processNextBatch();
+
+        expect(matchSpy).not.toHaveBeenCalled();
+        expect(FaceRepository.assignFacesToPerson).not.toHaveBeenCalled();
+        expect(mockAiProvider.clusterFaces).toHaveBeenCalled();
+    });
+
     it('should process discovery correctly via DBSCAN', async () => {
         // Arrange
         const faces = [
-            { id: 1, descriptor: Buffer.alloc(128 * 4), entity_type: 'human' },
-            { id: 2, descriptor: Buffer.alloc(128 * 4), entity_type: 'human' },
-            { id: 3, descriptor: Buffer.alloc(128 * 4), entity_type: 'human' }
+            { id: 1, descriptor: Buffer.alloc(128 * 4), pose_yaw: 0, entity_type: 'human' },
+            { id: 2, descriptor: Buffer.alloc(128 * 4), pose_yaw: 0, entity_type: 'human' },
+            { id: 3, descriptor: Buffer.alloc(128 * 4), pose_yaw: 0, entity_type: 'human' }
         ];
         (FaceRepository.getFacesNeedingBucketing as any).mockReturnValue(faces);
 
@@ -119,7 +136,7 @@ describe('BackgroundBucketingService', () => {
     it('should respect update entity_type in matching', async () => {
         // Arrange
         const faces = [
-            { id: 1, descriptor: Buffer.alloc(128 * 4), entity_type: 'cat' }
+            { id: 1, descriptor: Buffer.alloc(128 * 4), pose_yaw: 0, entity_type: 'cat' }
         ];
         (FaceRepository.getFacesNeedingBucketing as any).mockReturnValue(faces);
 
@@ -145,7 +162,7 @@ describe('BackgroundBucketingService', () => {
             (AppStateRepository.getRecheckOffset as any).mockReturnValue(0);
 
             const ignoredFaces = [
-                { id: 99, descriptor: Buffer.alloc(128 * 4), entity_type: 'human' }
+                { id: 99, descriptor: Buffer.alloc(128 * 4), pose_yaw: 0, entity_type: 'human' }
             ];
             // Mock getIgnoredFacesForBucketing
             (FaceRepository.getIgnoredFacesForBucketing as any).mockReturnValue(ignoredFaces);
@@ -216,7 +233,7 @@ describe('BackgroundBucketingService', () => {
     });
 
     describe('grouping that did not happen leaves the faces queued', () => {
-        const faces = [1, 2, 3].map(id => ({ id, descriptor: Buffer.alloc(128 * 4), entity_type: 'human' }));
+        const faces = [1, 2, 3].map(id => ({ id, descriptor: Buffer.alloc(128 * 4), pose_yaw: 0, entity_type: 'human' }));
         const step = () => (service as any).processNextBatch() as Promise<number>;
 
         beforeEach(() => {
@@ -281,7 +298,7 @@ describe('BackgroundBucketingService', () => {
     });
 
     describe('progress of a grouping run', () => {
-        const faces = [1, 2, 3].map(id => ({ id, descriptor: Buffer.alloc(128 * 4), entity_type: 'human' }));
+        const faces = [1, 2, 3].map(id => ({ id, descriptor: Buffer.alloc(128 * 4), pose_yaw: 0, entity_type: 'human' }));
         const step = () => (service as any).processNextBatch() as Promise<number>;
         let done: number;
         let waiting: number;

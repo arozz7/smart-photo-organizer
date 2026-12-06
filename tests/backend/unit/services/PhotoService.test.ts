@@ -41,7 +41,6 @@ vi.mock('exiftool-vendored', () => {
 vi.mock('../../../../electron/infrastructure/PythonAIProvider', () => ({
     pythonProvider: {
         generateThumbnail: vi.fn(),
-        rotateImage: vi.fn(),
         sendRequest: vi.fn(),
         analyzeImage: vi.fn(),
     }

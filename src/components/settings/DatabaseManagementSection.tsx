@@ -106,7 +106,7 @@ export default function DatabaseManagementSection() {
                         </div>
                     </div>
 
-                    {/* Unified Face Data Health (replaces FaceDataUpgradeManager + AgeBackfillCard) */}
+                    {/* Unified Face Data Health */}
                     <div className="border-t border-gray-700 pt-4 mt-4">
                         <FaceDataHealthCard />
                     </div>

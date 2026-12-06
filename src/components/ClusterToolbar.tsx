@@ -3,7 +3,6 @@ import React from 'react';
 interface ClusterToolbarProps {
     // Selection state
     selectedCount: number;
-    totalCount: number;
     onSelectAll: () => void;
     onClearSelection: () => void;
 

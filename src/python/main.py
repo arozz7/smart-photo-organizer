@@ -1,4 +1,5 @@
 import sys
+import atexit
 import json
 import logging
 import time
@@ -168,79 +169,6 @@ def handle_command(command):
             "vlmEnabled": vlm.VLM_ENABLED if hasattr(vlm, 'VLM_ENABLED') else (utils.get_torch() is not None)
         }
 
-
-
-
-    elif cmd_type == 'health_check':
-        response = {
-            "type": "health_check", 
-            "status": "ok",
-        }
-        
-        try:
-            # 1. Models Status (Transparent listing)
-            models_info = {}
-            
-            # Special markers for core libraries
-            runtime_exists = os.path.exists(os.path.join(os.environ.get('LIBRARY_PATH', os.path.expanduser('~/.smart-photo-organizer')), 'ai-runtime'))
-            
-            # Use dynamic URL if provided, otherwise default (though default might be outdated if version mismatch)
-            runtime_url = payload.get('runtimeUrl', "https://github.com/arozz7/smart-photo-organizer/releases/download/v0.8.1/ai-runtime-win-x64.zip")
-            
-            models_info["AI GPU Runtime (Torch/CUDA)"] = {
-                "exists": runtime_exists,
-                "url": runtime_url,
-                "size": 5800000000, # Approx 5.8GB
-                "localPath": os.path.join(os.environ.get('LIBRARY_PATH', os.path.expanduser('~/.smart-photo-organizer')), 'ai-runtime'),
-                "isRuntime": True
-            }
-
-            for name, url in enhance.MODEL_URLS.items():
-                found = utils.find_enhancement_weights(name, enhance.WEIGHTS_DIR)
-                exists = found is not None
-                m_path = found if exists else utils.enhancement_weights_save_path(name, enhance.WEIGHTS_DIR)
-                models_info[name] = {
-                    "exists": exists,
-                    "url": url,
-                    "size": os.path.getsize(m_path) if exists else 0,
-                    "localPath": m_path
-                }
-            
-            # Special markers for core models
-            models_info["Buffalo_L (InsightFace)"] = {
-                "exists": os.path.exists(os.path.expanduser('~/.insightface/models/buffalo_l')),
-                "url": "InsightFace Internal (Buffalo_L)",
-                "size": 0,
-                "localPath": os.path.expanduser('~/.insightface/models/buffalo_l')
-            }
-            models_info["SmolVLM2-2.2B-Instruct"] = {
-                "exists": os.path.exists(os.path.expanduser('~/.cache/huggingface/hub/models--HuggingFaceTB--SmolVLM2-2.2B-Instruct')),
-                "url": "HuggingFace (SmolVLM2-2.2B-Instruct)",
-                "size": 0,
-                "localPath": os.path.expanduser('~/.cache/huggingface/hub/models--HuggingFaceTB--SmolVLM2-2.2B-Instruct')
-            }
-            response['models'] = models_info
-
-            # 2. InsightFace Status
-            insightface_status = {'loaded': False}
-            if faces.app:
-                providers = []
-                try:
-                    if hasattr(faces.app, 'models') and 'detection' in faces.app.models:
-                        det_model = faces.app.models['detection']
-                        if hasattr(det_model, 'session'):
-                            providers = det_model.session.get_providers()
-                except Exception:
-                    providers = ["Unknown"]
-                insightface_status = {'loaded': True, 'providers': providers}
-            response['insightface'] = insightface_status
-            
-        except Exception as e:
-            logger.error(f"Health Check Partial Error: {e}")
-            # Fallback
-            response['models'] = response.get('models', {})
-
-
     elif cmd_type == 'update_config':
         config = payload.get('config', {})
         logger.info(f"Updating Config: {config}")
@@ -275,28 +203,6 @@ def handle_command(command):
              # vlm.init_vlm() # Keep lazy! Don't init here.
 
         response = {"type": "config_updated"}
-
-    elif cmd_type == 'save_index':
-        try:
-            vector_store.save_faiss()
-            response = {"type": "save_index_result", "success": True}
-        except Exception as e:
-            logger.error(f"Failed to save index: {e}")
-            response = {"type": "save_index_result", "success": False, "error": str(e)}
-
-    elif cmd_type == 'add_to_index':
-        vectors = payload.get('vectors', [])
-        ids = payload.get('ids', [])
-        
-        try:
-            if vectors and len(vectors) == len(ids):
-                count = vector_store.add_vectors(vectors, ids)
-                response = {"type": "add_to_index_result", "success": True, "count": count}
-            else:
-                 response = {"type": "add_to_index_result", "success": False, "error": "Mismatch in vectors/ids length"}
-        except Exception as e:
-            logger.error(f"Failed to add to index: {e}")
-            response = {"type": "add_to_index_result", "success": False, "error": str(e)}
 
     elif cmd_type == 'generate_thumbnail':
         path_str = payload.get('filePath') or payload.get('path')
@@ -447,31 +353,6 @@ def handle_command(command):
             logger.error(f"Failed to save index: {e}")
             response = {"success": False, "error": str(e)}
 
-    elif cmd_type == 'add_faces_to_vector_index':
-        face_list = payload.get('faces', [])
-        logger.debug(f"Adding {len(face_list)} faces to FAISS index.")
-        try:
-            new_vectors = []
-            new_ids = []
-            
-            for f in face_list:
-                if 'descriptor' in f and f['descriptor']:
-                     desc = f['descriptor']
-                     if isinstance(desc, list):
-                         new_vectors.append(desc)
-                         new_ids.append(f['id'])
-            
-            if new_vectors:
-                count = vector_store.add_vectors(new_vectors, new_ids)
-                vector_store.save_faiss() # Persistent index
-                response = {"success": True, "count": count}
-            else:
-                 response = {"success": True, "count": 0}
-
-        except Exception as e:
-            logger.error(f"Failed to add faces to index: {e}")
-            response = {"success": False, "error": str(e)}
-
     elif cmd_type == 'analyze_image':
         # [Phase 57.5] Refactored to commands/scan.py for file size compliance
         from commands import scan
@@ -509,7 +390,6 @@ def handle_command(command):
         except Exception as e:
             logger.error(f"[group_near_duplicates] Error: {e}")
             response = {"type": "group_near_duplicates_result", "groups": [], "error": str(e)}
-
 
     elif cmd_type == 'generate_tags':
         photo_id = payload.get('photoId')
@@ -565,14 +445,6 @@ def handle_command(command):
         except Exception as e:
             logger.error(f"Rotation Error: {e}")
             response = {"error": str(e), "photoId": photo_id}
-
-    elif cmd_type == 'get_mean_embedding':
-        descriptors = payload.get('descriptors', [])
-        try:
-            mean_vector = faces.calculate_mean_embedding(descriptors)
-            response = {"type": "mean_embedding_result", "embedding": mean_vector}
-        except Exception as e:
-            response = {"error": str(e)}
 
     elif cmd_type == 'enhance_image':
         # Delegate to enhance module
@@ -731,11 +603,6 @@ def handle_command(command):
         from commands import face_analysis
         response = face_analysis.extract_face_pose(payload, load_image_cv2, req_id)
 
-    elif cmd_type == 'extract_age':
-        # [Phase 57.5] Refactored to commands/face_analysis.py
-        from commands import face_analysis
-        response = face_analysis.extract_age(payload, load_image_cv2, req_id)
-
     elif cmd_type == 'verify_face':
         # [Phase 56] VLM Face Verification
         image_path = payload.get('imagePath')
@@ -787,7 +654,9 @@ def main_loop():
     while True:
         try:
             line = sys.stdin.readline()
-            if not line: break
+            if not line:
+                logger.info("Input closed: the app is shutting the engine down.")
+                break
             line = line.strip()
             if not line: continue
             # Parse the line as JSON
@@ -822,24 +691,14 @@ def main_loop():
             except: pass
 
 if __name__ == '__main__':
-    # [Debug API] Dual-mode startup: HTTP server or stdin IPC
-    import os
-    if os.environ.get('API_MODE') == 'http':
-        logger.info("[Startup] API_MODE=http detected, starting HTTP server...")
-        try:
-            from api.server import start_http_server
-            start_http_server()
-        except Exception as e:
-            logger.critical(f"FATAL ERROR starting HTTP server: {e}")
-            import traceback
-            traceback.print_exc(file=sys.stderr)
-            sys.exit(1)
-    else:
-        # Default: stdin/stdout IPC mode
-        try:
-            main_loop()
-        except Exception as e:
-            logger.critical(f"FATAL ERROR in Python Backend: {e}")
-            import traceback
-            traceback.print_exc(file=sys.stderr)
-            sys.exit(1)
+    # The engine talks to the app through stdin/stdout.
+    # Shutdown timing: these lines show how long the engine takes between its input closing, the end of the loop and the end of the process.
+    atexit.register(lambda: logger.info("Engine process is exiting (exit handlers running)."))
+    try:
+        main_loop()
+        logger.info("Command loop ended.")
+    except Exception as e:
+        logger.critical(f"FATAL ERROR in Python Backend: {e}")
+        import traceback
+        traceback.print_exc(file=sys.stderr)
+        sys.exit(1)

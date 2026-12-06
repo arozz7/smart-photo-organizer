@@ -41,7 +41,6 @@ vi.mock('../../../../electron/data/repositories/FaceRepository', () => ({
         getSuspectFaces: vi.fn(() => []),
         countSuspectFaces: vi.fn(() => 0),
         getOrphanedFaces: vi.fn(() => []),
-        countOrphanedFaces: vi.fn(() => 0),
         ignoreFaces: vi.fn(),
         updateFaceEntityType: vi.fn(),
         updateFaceDemographics: vi.fn(),
@@ -108,7 +107,6 @@ describe('BackgroundVerificationService', () => {
         vi.mocked(FaceRepository.getSuspectFaces).mockReturnValue([]);
         vi.mocked(FaceRepository.countSuspectFaces).mockReturnValue(0);
         vi.mocked(FaceRepository.getOrphanedFaces).mockReturnValue([]);
-        vi.mocked(FaceRepository.countOrphanedFaces).mockReturnValue(0);
         vi.mocked(FaceRepository.incrementVerificationAttempts).mockReturnValue(1);
         vi.mocked(FaceRepository.getFacesByPhoto).mockReturnValue([]);
         vi.mocked(AppStateRepository.isAIProcessingActive).mockReturnValue(false);
@@ -431,7 +429,6 @@ describe('BackgroundVerificationService', () => {
             vi.mocked(pythonProvider.verifyFace).mockResolvedValue({ is_face: true, confidence: 0.9 });
             await (service as any).processNextBatch();
             expect(FaceRepository.countSuspectFaces).not.toHaveBeenCalled();
-            expect(FaceRepository.countOrphanedFaces).not.toHaveBeenCalled();
         });
 
         it('exception during processing → attempts incremented', async () => {
@@ -581,7 +578,6 @@ describe('BackgroundVerificationService', () => {
             // Arrange
             const face = createSuspectFace({ id: 42, photo_id: 200 });
             vi.mocked(FaceRepository.getOrphanedFaces).mockReturnValue([face as any]);
-            vi.mocked(FaceRepository.countOrphanedFaces).mockReturnValue(1);
             vi.mocked(pythonProvider.verifyFace).mockResolvedValue({
                 is_face: false,
                 confidence: 0.9,
@@ -601,7 +597,6 @@ describe('BackgroundVerificationService', () => {
             // Arrange
             const face = createSuspectFace({ id: 43, photo_id: 201 });
             vi.mocked(FaceRepository.getOrphanedFaces).mockReturnValue([face as any]);
-            vi.mocked(FaceRepository.countOrphanedFaces).mockReturnValue(1);
             vi.mocked(pythonProvider.verifyFace).mockResolvedValue({
                 is_face: true,
                 confidence: 0.85

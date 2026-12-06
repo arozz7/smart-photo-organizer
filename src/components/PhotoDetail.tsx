@@ -182,8 +182,6 @@ export default function PhotoDetail({ photo, onClose, onNext, onPrev }: PhotoDet
                     tags={tags}
                     newTag={newTag}
                     setNewTag={setNewTag}
-                    isScanning={isScanning}
-                    setIsScanning={setIsScanning}
                     onGoToFolder={handleGoToFolder}
                     onTagsChanged={fetchTags}
                 />

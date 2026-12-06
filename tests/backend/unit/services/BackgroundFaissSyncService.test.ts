@@ -149,3 +149,29 @@ describe('BackgroundFaissSyncService', () => {
         expect(rebuildIndex).not.toHaveBeenCalled();
     });
 });
+
+describe('BackgroundFaissSyncService activity', () => {
+    beforeEach(() => vi.useFakeTimers());
+
+    it('is rebuilding only while a rebuild is in progress', async () => {
+        let finish: (ok: boolean) => void = () => undefined;
+        const { service } = setup({ rebuildIndex: () => new Promise<boolean>(resolve => { finish = resolve; }) });
+        await service.checkOnce();
+        const second = service.checkOnce();
+        await vi.advanceTimersByTimeAsync(0);
+
+        expect(service.getActivity().rebuilding).toBe(true);
+        finish(true);
+        await second;
+
+        expect(service.getActivity()).toEqual({ rebuilding: false, problem: null });
+    });
+
+    it('names a failed rebuild until it is retried', async () => {
+        const { service } = setup({ rebuildIndex: async () => false });
+        await service.checkOnce();
+        await service.checkOnce();
+
+        expect(service.getActivity().problem).toMatch(/trying again/i);
+    });
+});

@@ -1,6 +1,6 @@
 # UI retrofit to the shared guidelines (plan)
 
-Status: **APPROVED 2026-11-29**, each recommendation below as written. No component has been changed.
+Status: **APPROVED 2026-11-29**, each recommendation below as written. Progress: slices 1 (app icon), 2 (tokens, no visible change) 3 (window) and 4 (shell and shared pieces, awaiting the look gate) done 2026-12-05; no component has been changed yet.
 
 The brief is `DESIGN.md`. The rules are the shared UI guidelines v0.3. ClearFrame, the first app to adopt them, is the model for method.
 

@@ -13,7 +13,6 @@ import { captionsRunInScan } from '../core/services/captionTiming';
 import { backgroundIdleGraceMs } from '../core/services/backgroundPolicy';
 import { AppStateRepository } from '../data/repositories/AppStateRepository';
 import { rebuildFaceIndexFromNamedFaces } from '../core/services/FaissIndexService';
-import { toIndexFaces } from '../core/services/faissSync';
 import { hiddenFromReview, withoutHidden, countWithoutHidden } from '../core/services/reviewHiding';
 import { toUngroupableCentroids } from '../core/services/ungroupableCentroids';
 import { clusterUnassignedFaces } from '../core/services/ReviewClustering';
@@ -24,6 +23,7 @@ import { RequestNotAnswered } from '../core/interfaces/RequestNotAnswered';
 import { AnalysisNotSaved } from '../core/services/AnalysisResultSaver';
 import { isEngineUnable } from '../core/services/engineUnable';
 import { aiRuntimeAddress } from '../core/services/aiRuntimeAddress';
+import { clusterMaySuggest, suggestibleOnly } from '../core/services/suggestionEligibility';
 
 const REVIEW_NEEDED_MIN_COHESION = 0.40;
 
@@ -319,11 +319,6 @@ export function registerAIHandlers() {
         return await pythonProvider.sendRequest('save_vector_index', {}, 120000);
     });
 
-    ipcMain.handle('ai:addFacesToVectorIndex', async (_event, { vectors, ids }) => {
-        // The AI backend reads { faces: [{ id, descriptor }] }; it ignores any other shape and still reports success.
-        return await pythonProvider.sendRequest('add_faces_to_vector_index', { faces: toIndexFaces(vectors, ids) }, 180000);
-    });
-
     ipcMain.handle('ai:getUnassignedCount', async () => {
         // Use getFacesNeedingBucketingCount or similar, or just a direct query for speed
         // Logic should match getUnassignedDescriptors but just COUNT(*)
@@ -402,9 +397,18 @@ export function registerAIHandlers() {
                     const clusterCentroids: number[][] = [];
                     const validClusterIndices: number[] = [];
 
+                    // A group of faces turned away from the camera (side views, backs of heads) looks alike to the model and
+                    // would match some person by chance, so it carries no suggestion; the rest use only their forward-facing faces.
+                    const yawById = FaceRepository.getUnassignedYaws();
+                    const yawOf = (id: number) => yawById.get(id);
+
                     processedClusters.forEach((clusterIds: number[], idx: number) => {
+                        if (!clusterMaySuggest(clusterIds, yawOf)) {
+                            logger.debug(`[AI] No suggestion for cluster ${idx} (Size: ${clusterIds.length}): most faces are turned away`);
+                            return;
+                        }
                         // Take sample of faces (up to 20 for better stability)
-                        const sampleIds = clusterIds.slice(0, 20);
+                        const sampleIds = suggestibleOnly(clusterIds, yawOf).slice(0, 20);
                         const descriptors = sampleIds.map(id => faceMap.get(id)).filter((d): d is number[] => !!d);
 
                         if (descriptors.length > 0) {
@@ -550,16 +554,6 @@ export function registerAIHandlers() {
         }
     });
 
-    ipcMain.handle('ai:searchIndex', async (_event, { descriptor, k, threshold }) => {
-        return await pythonProvider.sendRequest('search_index', { descriptor, k, threshold });
-    });
-
-    ipcMain.handle('ai:matchFace', async (_event, { descriptor, options }) => {
-        // Wrap searchFn for the modular Matcher
-        const searchFn = async (d: number[][], k?: number, t?: number) => pythonProvider.searchFaces(d, k, t);
-        return await FaceService.matchFace(descriptor, { ...options, searchFn });
-    });
-
     ipcMain.handle('ai:matchBatch', async (_event, { descriptors, options }) => {
         const searchFn = async (d: number[][], k?: number, t?: number) => pythonProvider.searchFaces(d, k, t, 300000);
         return await FaceService.matchBatch(descriptors, { ...options, searchFn });
@@ -669,16 +663,6 @@ export function registerAIHandlers() {
         } catch (e) {
             logger.error(`[Main] ai:debugCluster failed: ${e}`);
             return { error: String(e) };
-        }
-    });
-
-    // [Phase 56] VLM Face Verification
-    ipcMain.handle('ai:verifyFace', async (_event, { imagePath, box }) => {
-        try {
-            return await pythonProvider.verifyFace(imagePath, box);
-        } catch (e) {
-            logger.error(`[IPC] ai:verifyFace failed: ${e}`);
-            return { is_face: null, confidence: 0, error: String(e) };
         }
     });
 

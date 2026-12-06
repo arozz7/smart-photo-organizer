@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { buttonSecondary } from './buttonStyles';
 
 export interface ActionDropdownItem {
     label: string;
@@ -66,9 +67,9 @@ export const ActionDropdown: React.FC<ActionDropdownProps> = ({
     }, []);
 
     const variantStyles = {
-        default: 'text-gray-300 hover:text-white hover:bg-gray-700/50',
-        primary: 'text-indigo-400 hover:text-indigo-300 hover:bg-indigo-600/10',
-        danger: 'text-red-400 hover:text-red-300 hover:bg-red-600/10',
+        default: 'text-text-primary hover:bg-surface-3',
+        primary: 'text-accent hover:bg-accent-subtle',
+        danger: 'text-danger hover:bg-danger-hover',
     };
 
     return (
@@ -77,7 +78,7 @@ export const ActionDropdown: React.FC<ActionDropdownProps> = ({
             <button
                 ref={buttonRef}
                 onClick={() => setIsOpen(!isOpen)}
-                className="bg-gray-800 hover:bg-gray-700 text-gray-300 border border-gray-600 px-4 py-2 rounded-lg transition-colors flex items-center gap-2 font-medium"
+                className={buttonSecondary}
                 data-testid={`${testId}-trigger`}
                 aria-expanded={isOpen}
                 aria-haspopup="true"
@@ -97,7 +98,7 @@ export const ActionDropdown: React.FC<ActionDropdownProps> = ({
             {/* Dropdown Menu */}
             {isOpen && (
                 <div
-                    className="absolute top-full right-0 mt-1 w-64 bg-gray-800 border border-gray-700 rounded-lg shadow-xl z-50 overflow-hidden ring-1 ring-black ring-opacity-5 animate-in fade-in slide-in-from-top-1 duration-150"
+                    className="absolute top-full right-0 mt-1 w-64 bg-surface-2 border border-border rounded-lg shadow-xl z-overlay overflow-hidden animate-in fade-in slide-in-from-top-1 duration-150"
                     role="menu"
                     data-testid={`${testId}-menu`}
                 >
@@ -107,7 +108,7 @@ export const ActionDropdown: React.FC<ActionDropdownProps> = ({
                             onClick={() => handleItemClick(item)}
                             disabled={item.disabled || item.loading}
                             className={`
-                                w-full text-left px-4 py-2.5 text-sm transition-colors flex items-center gap-3
+                                w-full text-left px-4 py-2.5 text-sm flex items-center gap-3
                                 ${variantStyles[item.variant || 'default']}
                                 ${item.disabled || item.loading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
                             `}
