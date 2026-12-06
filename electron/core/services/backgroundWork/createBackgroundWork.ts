@@ -1,6 +1,9 @@
 import { AppStateRepository } from '../../../data/repositories/AppStateRepository';
 import { CaptionRepository } from '../../../data/repositories/CaptionRepository';
 import { FaceRepository } from '../../../data/repositories/FaceRepository';
+import { AssignedVisibilityRepository } from '../../../data/repositories/AssignedVisibilityRepository';
+import { PictureRepository } from '../../../data/repositories/PictureRepository';
+import { VisibilityRepository } from '../../../data/repositories/VisibilityRepository';
 import { PhotoIdentityRepository } from '../../../data/repositories/PhotoIdentityRepository';
 import { getAISettings } from '../../../store';
 import logger from '../../../logger';
@@ -8,17 +11,21 @@ import type { BackgroundBucketingService } from '../BackgroundBucketingService';
 import type { BackgroundDuplicateCheckerService } from '../BackgroundDuplicateCheckerService';
 import type { BackgroundFaissSyncService } from '../BackgroundFaissSyncService';
 import type { BackgroundPropagationService } from '../BackgroundPropagationService';
-import type { FaceVisibilityService } from '../FaceVisibilityService';
+import type { FaceVisibilityService, VisibilityCounts } from '../FaceVisibilityService';
 import type { RematchService } from '../RematchService';
 import { getBackgroundAiPolicy } from '../BackgroundAiPolicyDeps';
 import { captionsRunInBackground } from '../captionTiming';
 import { NOTHING_TO_GROUP } from '../groupingStatus';
 import { BackgroundWorkService } from './BackgroundWorkService';
-import { cachedCount } from './cachedCount';
-import { backlogSource, groupingSource, periodicSource, policyJobSource, rematchSource, visibilitySource } from './jobSources';
+import { cachedValue, createHeavyGate } from './cachedValue';
+import { backlogSource, type CheckStatus, groupingSource, periodicSource, policyJobSource, rematchSource, visibilitySource } from './jobSources';
 
-/** The counts below take a few hundred milliseconds each on a large library, so they are reused for a minute. */
-const COUNT_MAX_AGE_MS = 60_000;
+/**
+ * The counts below take 0.1 to 1 second each on a large library (about 4 seconds together), on the thread that serves the window.
+ * They are reused for five minutes, and only one is refreshed in a request, so the window never stops for long.
+ */
+const COUNT_MAX_AGE_MS = 5 * 60_000;
+const HEAVY_READ_GAP_MS = 2_000;
 
 const isBusyWithScan = () => AppStateRepository.isScanActive() || AppStateRepository.isAIProcessingActive();
 
@@ -38,7 +45,21 @@ export interface BackgroundServices {
 export function createBackgroundWork(services: BackgroundServices): BackgroundWorkService {
     const captions = getBackgroundAiPolicy('captions');
     const faceCheck = getBackgroundAiPolicy('faceCheck');
-    const faceCheckLeft = cachedCount(() => FaceRepository.countSuspectFaces() + FaceRepository.countOrphanFaces(), COUNT_MAX_AGE_MS);
+    const gate = createHeavyGate(HEAVY_READ_GAP_MS);
+    const heavy = <T>(read: () => T) => cachedValue(read, COUNT_MAX_AGE_MS, Date.now, gate);
+    const faceCheckLeft = heavy(() => FaceRepository.countSuspectFaces() + FaceRepository.countOrphanFaces());
+    /** A check's status from counts that are reused. Until the first count has been made the number left is not known. */
+    const checkStatus = (service: FaceVisibilityService, counts: () => VisibilityCounts) => {
+        const cachedCounts = heavy(counts);
+        return (): CheckStatus => {
+            const known = cachedCounts();
+            const status = service.statusFor(known ?? { candidates: 1, scored: 0, failed: 0 });
+            return known ? status : { ...status, remaining: null };
+        };
+    };
+    const faceVisibilityStatus = checkStatus(services.faceVisibility, () => VisibilityRepository.counts());
+    const assignedVisibilityStatus = checkStatus(services.assignedVisibility, () => AssignedVisibilityRepository.counts());
+    const pictureCheckStatus = checkStatus(services.pictureCheck, () => PictureRepository.counts());
 
     return new BackgroundWorkService([
         policyJobSource({
@@ -55,13 +76,13 @@ export function createBackgroundWork(services: BackgroundServices): BackgroundWo
             mode: () => captions.getSettings().mode,
             isHeldForAway: () => captions.isHeld(),
             isBusyWithScan,
-            remaining: cachedCount(() => CaptionRepository.countPhotosNeedingCaption(), COUNT_MAX_AGE_MS),
+            remaining: heavy(() => CaptionRepository.countPhotosNeedingCaption()),
             featureOn: () => captionsRunInBackground(getAISettings()),
         }),
-        visibilitySource('face-visibility', 'Face visibility check', () => services.faceVisibility.getStatus()),
-        visibilitySource('assigned-visibility', 'Visibility check of named faces', () => services.assignedVisibility.getStatus()),
-        visibilitySource('picture-check', 'Picture check', () => services.pictureCheck.getStatus()),
-        rematchSource(() => services.rematch.getStatus()),
+        visibilitySource('face-visibility', 'Face visibility check', faceVisibilityStatus),
+        visibilitySource('assigned-visibility', 'Visibility check of named faces', assignedVisibilityStatus),
+        visibilitySource('picture-check', 'Picture check', pictureCheckStatus),
+        rematchSource(() => services.rematch.getProgress()),
         periodicSource({
             id: 'duplicates', label: 'Duplicate check',
             isWorking: () => services.duplicates.getActivity().working,
@@ -82,8 +103,8 @@ export function createBackgroundWork(services: BackgroundServices): BackgroundWo
         }),
         backlogSource({
             id: 'file-identity', label: 'File details of older photos',
-            remaining: cachedCount(() => PhotoIdentityRepository.countPhotosNeedingIdentity(), COUNT_MAX_AGE_MS),
+            remaining: heavy(() => PhotoIdentityRepository.countPhotosNeedingIdentity()),
             isBusyWithScan,
         }),
-    ], { warn: message => logger.debug(`[BackgroundWork] ${message}`) });
+    ], { warn: message => logger.warn(`[BackgroundWork] ${message}`) });
 }

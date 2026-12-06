@@ -11,9 +11,12 @@ export interface BackgroundWorkOptions {
     /** How long one job may take to answer before it is shown as unreadable. */
     timeoutMs?: number;
     warn?: (message: string) => void;
+    now?: () => number;
 }
 
 const DEFAULT_TIMEOUT_MS = 2_000;
+/** A job whose status takes longer than this to read is named in the log: reading runs on the thread that serves the window. */
+const SLOW_READ_MS = 250;
 
 /**
  * Collects the status of every background job for the Queues page. Jobs are read at the same time; one that fails or is
@@ -22,10 +25,12 @@ const DEFAULT_TIMEOUT_MS = 2_000;
 export class BackgroundWorkService {
     private readonly timeoutMs: number;
     private readonly warn: (message: string) => void;
+    private readonly now: () => number;
 
     constructor(private readonly sources: readonly JobSource[], options: BackgroundWorkOptions = {}) {
         this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
         this.warn = options.warn ?? (() => undefined);
+        this.now = options.now ?? Date.now;
     }
 
     async getWork(): Promise<JobStatus[]> {
@@ -33,6 +38,7 @@ export class BackgroundWorkService {
     }
 
     private async readOne(source: JobSource): Promise<JobStatus> {
+        const startedAt = this.now();
         try {
             return describeJob(await this.withTimeout(source));
         } catch (error) {
@@ -41,6 +47,9 @@ export class BackgroundWorkService {
                 id: source.id, label: source.label, enabled: true, remaining: null, blocker: null,
                 unableReason: 'Its status could not be read', lastProblem: null, setAside: null, controls: [],
             });
+        } finally {
+            const tookMs = this.now() - startedAt;
+            if (tookMs >= SLOW_READ_MS) this.warn(`The status of ${source.id} took ${tookMs} ms to read.`);
         }
     }
 

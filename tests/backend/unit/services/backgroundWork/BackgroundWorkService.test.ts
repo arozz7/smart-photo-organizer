@@ -50,6 +50,25 @@ describe('BackgroundWorkService', () => {
         expect(order.slice(0, 2)).toEqual(['start a', 'start b']);
     });
 
+    it('warns, naming the slowest job, when a request takes long on the thread that serves the window', async () => {
+        let now = 0;
+        const warn = vi.fn();
+        const slow = source('slow-count', () => { now += 900; return facts('slow-count'); });
+        const service = new BackgroundWorkService([source('quick', () => facts('quick')), slow], { warn, now: () => now });
+
+        await service.getWork();
+
+        expect(warn).toHaveBeenCalledWith(expect.stringContaining('900 ms'));
+        expect(warn).toHaveBeenCalledWith(expect.stringContaining('slow-count'));
+    });
+
+    it('does not warn when the request is quick', async () => {
+        const warn = vi.fn();
+        await new BackgroundWorkService([source('a', () => facts('a'))], { warn, now: () => 0 }).getWork();
+
+        expect(warn).not.toHaveBeenCalled();
+    });
+
     it('works with no jobs at all', async () => {
         expect(await new BackgroundWorkService([]).getWork()).toEqual([]);
     });

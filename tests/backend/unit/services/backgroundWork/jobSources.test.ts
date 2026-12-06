@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { groupingSource, policyJobSource, visibilitySource, rematchSource, backlogSource, periodicSource } from '../../../../../electron/core/services/backgroundWork/jobSources';
-import type { VisibilityStatus } from '../../../../../electron/core/services/FaceVisibilityService';
+import { groupingSource, policyJobSource, visibilitySource, type CheckStatus, rematchSource, backlogSource, periodicSource } from '../../../../../electron/core/services/backgroundWork/jobSources';
 import type { RematchStatus } from '../../../../../electron/core/services/RematchService';
 import { NOTHING_TO_GROUP, type GroupingStatus } from '../../../../../electron/core/services/groupingStatus';
 
@@ -65,10 +64,10 @@ describe('policyJobSource', () => {
 });
 
 describe('visibilitySource', () => {
-    const status = (over: Partial<VisibilityStatus> = {}): VisibilityStatus => ({
+    const status = (over: Partial<CheckStatus> = {}): CheckStatus => ({
         mode: 'away', awayMinutes: 5, state: 'scoring', candidates: 100, scored: 40, failed: 10, remaining: 50, lastError: null, ...over,
     });
-    const read = (over: Partial<VisibilityStatus> = {}) => visibilitySource('picture-check', 'Picture check', () => status(over)).read();
+    const read = (over: Partial<CheckStatus> = {}) => visibilitySource('picture-check', 'Picture check', () => status(over)).read();
 
     it('reports the faces left to score, with the controls the check already has', () => {
         expect(read()).toMatchObject({ id: 'picture-check', enabled: true, remaining: 50, blocker: null, controls: ['mode', 'run-now'] });
@@ -76,6 +75,10 @@ describe('visibilitySource', () => {
 
     it('is off when the mode is off', () => {
         expect(read({ state: 'off' }).enabled).toBe(false);
+    });
+
+    it('does not claim a count it does not have yet', () => {
+        expect(read({ remaining: null }).remaining).toBeNull();
     });
 
     it('has nothing left when it is done', () => {

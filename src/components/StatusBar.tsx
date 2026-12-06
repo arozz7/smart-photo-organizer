@@ -7,7 +7,7 @@ import { isWorking } from '../utils/jobWords';
 import { describeScanProgress, scanPercent } from '../utils/scanProgress';
 
 /** How often the bar asks which background jobs are working (the counts behind it are cached on the main process). */
-const BACKGROUND_POLL_MS = 10_000;
+const BACKGROUND_POLL_MS = 30_000;
 
 export default function StatusBar() {
     const {

@@ -65,7 +65,9 @@ export function policyJobSource(deps: PolicyJobDeps): JobSource {
  * One of the checks that ask the vision model about faces (face visibility, picture check, visibility of assigned faces). They share
  * one service and report the same status; they already have a mode and a "run now".
  */
-export function visibilitySource(id: string, label: string, getStatus: () => VisibilityStatus): JobSource {
+export type CheckStatus = Omit<VisibilityStatus, 'remaining'> & { remaining: number | null };
+
+export function visibilitySource(id: string, label: string, getStatus: () => CheckStatus): JobSource {
     return {
         id,
         label,
