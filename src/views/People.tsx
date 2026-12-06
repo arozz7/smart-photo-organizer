@@ -458,25 +458,25 @@ export default function People() {
     }
 
     return (
-        <div className="flex flex-col h-full bg-gray-950 text-white overflow-hidden">
+        <div className="flex flex-col h-full bg-surface-0 text-text-primary overflow-hidden">
             {/* Header / Tabs */}
-            <div className="flex-none px-4 py-3 border-b border-gray-800 bg-gray-900/50 backdrop-blur-xl z-10">
+            <div className="flex-none px-4 py-3 border-b border-border bg-surface-0/50 backdrop-blur-xl z-10">
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-6">
-                        <h1 className="text-2xl font-bold tracking-tight bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">
+                        <h1 className="text-2xl font-bold tracking-tight bg-gradient-to-r from-accent to-accent bg-clip-text text-transparent">
                             People
                         </h1>
 
-                        <div className="flex space-x-1 bg-gray-800/50 p-1 rounded-lg">
+                        <div className="flex space-x-1 bg-surface-1/50 p-1 rounded-lg">
                             <button
                                 onClick={() => setActiveTab('identified')}
                                 className={`px-4 py-2 rounded-md text-sm font-medium transition-all whitespace-nowrap flex items-center ${activeTab === 'identified'
-                                    ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/30'
-                                    : 'text-gray-400 hover:text-white hover:bg-white/5'
+                                    ? 'bg-accent text-accent-contrast shadow-lg shadow-accent/30'
+                                    : 'text-text-secondary hover:text-text-primary hover:bg-white/5'
                                     }`}
                             >
                                 Identified People
-                                <span className={`ml-2 px-1.5 py-0.5 rounded-full text-[10px] font-bold ${activeTab === 'identified' ? 'bg-indigo-500/20 text-indigo-200' : 'bg-gray-700 text-gray-300'
+                                <span className={`ml-2 px-1.5 py-0.5 rounded-full text-[10px] font-bold ${activeTab === 'identified' ? 'bg-accent-subtle text-accent' : 'bg-surface-2 text-text-secondary'
                                     }`}>
                                     {people.length}
                                 </span>
@@ -485,12 +485,12 @@ export default function People() {
                                 <button
                                     onClick={() => setActiveTab('unnamed')}
                                     className={`px-4 py-2 rounded-md text-sm font-medium transition-all whitespace-nowrap flex items-center ${activeTab === 'unnamed'
-                                        ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/30'
-                                        : 'text-gray-400 hover:text-white hover:bg-white/5'
+                                        ? 'bg-accent text-accent-contrast shadow-lg shadow-accent/30'
+                                        : 'text-text-secondary hover:text-text-primary hover:bg-white/5'
                                         }`}
                                 >
                                     Edge Cases
-                                    <span className={`ml-2 px-1.5 py-0.5 rounded-full text-[10px] font-bold ${activeTab === 'unnamed' ? 'bg-indigo-500/20 text-indigo-200' : 'bg-gray-700 text-gray-300'
+                                    <span className={`ml-2 px-1.5 py-0.5 rounded-full text-[10px] font-bold ${activeTab === 'unnamed' ? 'bg-accent-subtle text-accent' : 'bg-surface-2 text-text-secondary'
                                         }`}>
                                         {unassignedCount}
                                     </span>
@@ -498,12 +498,12 @@ export default function People() {
                                 <button
                                     onClick={() => setActiveTab('discoveries')}
                                     className={`px-4 py-2 rounded-md text-sm font-medium transition-all whitespace-nowrap flex items-center ${activeTab === 'discoveries'
-                                        ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/30'
-                                        : 'text-gray-400 hover:text-white hover:bg-white/5'
+                                        ? 'bg-accent text-accent-contrast shadow-lg shadow-accent/30'
+                                        : 'text-text-secondary hover:text-text-primary hover:bg-white/5'
                                         }`}
                                 >
                                     Discoveries
-                                    <span className={`ml-2 px-1.5 py-0.5 rounded-full text-[10px] font-bold ${activeTab === 'discoveries' ? 'bg-indigo-500/20 text-indigo-200' : 'bg-gray-700 text-gray-300'
+                                    <span className={`ml-2 px-1.5 py-0.5 rounded-full text-[10px] font-bold ${activeTab === 'discoveries' ? 'bg-accent-subtle text-accent' : 'bg-surface-2 text-text-secondary'
                                         }`}>
                                         {totalDiscoveryCount}
                                     </span>
@@ -516,14 +516,14 @@ export default function People() {
                                                 loadClusteredFaces();
                                                 setHasNewFaces(false);
                                             }}
-                                            className={`p-2 rounded-md transition-colors ${hasNewFaces ? 'text-indigo-400 animate-pulse' : 'text-gray-400 hover:text-white hover:bg-white/10'}`}
+                                            className={`p-2 rounded-md transition-colors ${hasNewFaces ? 'text-accent animate-pulse' : 'text-text-secondary hover:text-text-primary hover:bg-white/10'}`}
                                             title={hasNewFaces ? "New faces available (Click to refresh)" : "Refresh"}
                                         >
                                             <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                                                 <path fillRule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v3.292a1 1 0 01-2 0V13.099a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clipRule="evenodd" />
                                             </svg>
                                         </button>
-                                        {hasNewFaces && <span className="text-[10px] text-indigo-400 font-bold uppercase tracking-wider ml-1">New</span>}
+                                        {hasNewFaces && <span className="text-[10px] text-accent font-bold uppercase tracking-wider ml-1">New</span>}
                                     </div>
                                 )}
                             </div>
@@ -536,14 +536,14 @@ export default function People() {
                             onClick={handleStartRecheck}
                             disabled={recheckStatus.active}
                             className={`px-3 py-2 rounded-lg transition-colors flex items-center gap-2 border ${recheckStatus.active
-                                ? 'bg-indigo-600/10 text-indigo-400 border-indigo-500/30'
-                                : 'bg-gray-800/50 hover:bg-gray-700 text-gray-400 border-gray-700'
+                                ? 'bg-accent-subtle text-accent border-accent/30'
+                                : 'bg-surface-1/50 hover:bg-surface-3 text-text-secondary border-border'
                                 }`}
                             title={recheckStatus.active ? "Re-check in progress..." : "Re-check Ignored Faces — Includes faces auto-flagged as false positives by background verification."}
                         >
                             {recheckStatus.active ? (
                                 <>
-                                    <div className="animate-spin h-4 w-4 border-b-2 border-indigo-400 rounded-full" />
+                                    <div className="animate-spin h-4 w-4 border-b-2 border-accent rounded-full" />
                                     <span className="text-xs">
                                         {recheckStatus.total > 0
                                             ? `${recheckStatus.offset}/${recheckStatus.total}`
@@ -571,7 +571,7 @@ export default function People() {
                         <div ref={gridSizes.identified.containerRef}>
                             {loading && people.length === 0 ? (
                                 <div className="flex items-center justify-center h-full p-20">
-                                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-500" />
+                                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-accent" />
                                 </div>
                             ) : people.length === 0 ? (
                                 <EmptyState
@@ -601,7 +601,7 @@ export default function People() {
                     <div className="p-6">
                         {/* New Standard Toolbar */}
                         {discoveryBuckets.length > 0 && (
-                            <div className="mb-6 sticky top-0 z-10 bg-gray-950/80 backdrop-blur-md py-2">
+                            <div className="mb-6 sticky top-0 z-10 bg-surface-0/80 backdrop-blur-md py-2">
                                 <ClusterToolbar
                                     selectedCount={discoveriesController.selectedFaceIds.size}
                                     filteredCount={discoveriesController.filteredClusters.length}
@@ -629,14 +629,14 @@ export default function People() {
                                     />
                                 </ClusterToolbar>
 
-                                <div className="h-6 w-px bg-gray-800 mx-2" />
+                                <div className="h-6 w-px bg-surface-1 mx-2" />
 
-                                <label className="flex items-center gap-2 cursor-pointer text-sm font-medium text-gray-400 hover:text-white transition-colors select-none">
+                                <label className="flex items-center gap-2 cursor-pointer text-sm font-medium text-text-secondary hover:text-text-primary transition-colors select-none">
                                     <input
                                         type="checkbox"
                                         checked={combineDiscoveries}
                                         onChange={(e) => setCombineDiscoveries(e.target.checked)}
-                                        className="rounded border-gray-700 bg-gray-800 text-indigo-500 focus:ring-indigo-500/50"
+                                        className="rounded border-border bg-surface-1 text-accent focus:ring-accent/50"
                                     />
                                     <span>Combine by Name</span>
                                 </label>
@@ -645,7 +645,7 @@ export default function People() {
 
                         {areBucketsLoading || isMergingDiscoveries ? (
                             <div className="flex items-center justify-center h-full p-20">
-                                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-500" />
+                                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-accent" />
                             </div>
                         ) : totalDiscoveryCount === 0 ? (
                             <EmptyState
@@ -720,7 +720,7 @@ export default function People() {
                                         }
                                         onClick={handleBulkNameDiscoveries}
                                     />
-                                    <div className="h-4 w-px bg-gray-700 mx-2" />
+                                    <div className="h-4 w-px bg-surface-2 mx-2" />
                                     <FloatingActionButton
                                         label="Ignore"
                                         icon={
@@ -762,7 +762,7 @@ export default function People() {
 
                                 {/* Standardized Toolbar for Unnamed Faces (using usePeopleCluster's exposed controller props) */}
                                 {clusters.length > 0 && (
-                                    <div className="sticky top-0 z-10 bg-gray-950/80 backdrop-blur-md py-2">
+                                    <div className="sticky top-0 z-10 bg-surface-0/80 backdrop-blur-md py-2">
                                         <ClusterToolbar
                                             selectedCount={selectedFaceIds.size}
                                             onSizeFilterChange={onSizeFilterChange}
@@ -775,14 +775,14 @@ export default function People() {
                                         >
                                             <button
                                                 onClick={() => setShowGroupingModal(true)}
-                                                className="px-3 py-1.5 text-sm bg-gray-800/50 hover:bg-gray-700 text-gray-300 border border-gray-700 rounded-lg transition-colors"
+                                                className="px-3 py-1.5 text-sm bg-surface-1/50 hover:bg-surface-3 text-text-secondary border border-border rounded-lg transition-colors"
                                             >
                                                 Regroup
                                             </button>
                                             <button
                                                 onClick={() => handleAutoAssign()}
                                                 disabled={isAutoAssigning}
-                                                className="px-3 py-1.5 text-sm bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 rounded-lg transition-colors flex items-center gap-2"
+                                                className="px-3 py-1.5 text-sm bg-accent-subtle hover:bg-accent-subtle text-accent border border-accent/30 rounded-lg transition-colors flex items-center gap-2"
                                             >
                                                 Auto-Identify All
                                             </button>
@@ -801,7 +801,7 @@ export default function People() {
 
                                 {isClustering ? (
                                     <div className="flex items-center justify-center h-64">
-                                        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-500" />
+                                        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-accent" />
                                     </div>
                                 ) : (
                                     <>
@@ -830,13 +830,13 @@ export default function People() {
                                         {singles.length > 0 && (
                                             <div className="mt-8">
                                                 <div className="flex items-center justify-between mb-4">
-                                                    <h3 className="text-lg font-medium text-gray-400">
+                                                    <h3 className="text-lg font-medium text-text-secondary">
                                                         Single Faces ({filterByPose(visibleSingleFaces).length}{poseFilterMode !== 'all' ? ` / ${singles.length}` : ''})
                                                     </h3>
                                                     {singles.length > 50 && (
                                                         <button
                                                             onClick={() => handleAutoAssign(singles)}
-                                                            className="text-xs text-indigo-400 hover:text-indigo-300"
+                                                            className="text-xs text-accent"
                                                         >
                                                             Check all singles
                                                         </button>
@@ -847,8 +847,8 @@ export default function People() {
                                                         <div
                                                             key={face.id}
                                                             className={`aspect-square rounded-lg overflow-hidden border cursor-pointer relative group ${selectedFaceIds.has(face.id)
-                                                                ? 'border-indigo-500 ring-2 ring-indigo-500/50'
-                                                                : 'border-gray-800 hover:border-gray-600'
+                                                                ? 'border-accent ring-2 ring-accent/50'
+                                                                : 'border-border hover:border-border-strong'
                                                                 }`}
                                                             onClick={() => toggleFace(face.id)}
                                                         >
@@ -862,16 +862,16 @@ export default function People() {
                                                             />
 
                                                             {selectedFaceIds.has(face.id) && (
-                                                                <div className="absolute inset-0 bg-indigo-500/20 flex items-center justify-center">
-                                                                    <div className="bg-indigo-500 rounded-full p-1">
-                                                                        <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                                <div className="absolute inset-0 bg-accent-subtle flex items-center justify-center">
+                                                                    <div className="bg-accent rounded-full p-1">
+                                                                        <svg className="w-3 h-3 text-text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
                                                                         </svg>
                                                                     </div>
                                                                 </div>
                                                             )}
                                                             <button
-                                                                className="absolute bottom-1 right-1 p-1 bg-black/50 text-white rounded-full opacity-0 group-hover:opacity-100 transition-all hover:bg-indigo-600 z-20 shadow-lg"
+                                                                className="absolute bottom-1 right-1 p-1 bg-black/50 text-white rounded-full opacity-0 group-hover:opacity-100 transition-all hover:bg-accent-hover z-20 shadow-lg"
                                                                 title="View Original Photo"
                                                                 onClick={(e) => {
                                                                     e.stopPropagation();
@@ -886,7 +886,7 @@ export default function People() {
                                                         </div>
                                                     ))}
                                                     {singles.length > 100 && (
-                                                        <div className="flex items-center justify-center bg-gray-800/50 rounded-lg text-xs text-gray-500 aspect-square">
+                                                        <div className="flex items-center justify-center bg-surface-1/50 rounded-lg text-xs text-text-tertiary aspect-square">
                                                             +{singles.length - 100} more
                                                         </div>
                                                     )}
@@ -898,12 +898,12 @@ export default function People() {
 
                                 {/* Ungroupable Link */}
                                 {ungroupableFaces.length > 0 && (
-                                    <div className="mt-8 pt-8 border-t border-gray-800/50 text-center">
+                                    <div className="mt-8 pt-8 border-t border-border/50 text-center">
                                         <button
                                             onClick={() => setActiveEdgeFilter('ungroupable')}
-                                            className="text-sm text-gray-500 hover:text-gray-300 transition-colors flex items-center justify-center gap-2 mx-auto"
+                                            className="text-sm text-text-tertiary hover:text-text-secondary transition-colors flex items-center justify-center gap-2 mx-auto"
                                         >
-                                            <span className="w-2 h-2 rounded-full bg-gray-700"></span>
+                                            <span className="w-2 h-2 rounded-full bg-surface-2"></span>
                                             View {ungroupableFaces.length} ungroupable faces
                                         </button>
                                     </div>
@@ -911,7 +911,7 @@ export default function People() {
 
                                 {/* Empty State */}
                                 {clusters.length === 0 && singles.length === 0 && !isClustering && (
-                                    <div className="text-center py-20 text-gray-500">
+                                    <div className="text-center py-20 text-text-tertiary">
                                         <span className="text-4xl mb-4 block">🎉</span>
                                         <h3 className="text-xl font-medium mb-2">All faces sorted!</h3>
                                         <p className="max-w-md mx-auto">
@@ -919,7 +919,7 @@ export default function People() {
                                             <br />
                                             <button
                                                 onClick={() => setActiveEdgeFilter('ignored')}
-                                                className="text-indigo-400 hover:text-indigo-300 mt-2 underline"
+                                                className="text-accent mt-2 underline"
                                             >
                                                 Review ignored faces
                                             </button>
@@ -940,7 +940,7 @@ export default function People() {
                                         }
                                         onClick={() => handleOpenNaming(Array.from(selectedFaceIds))}
                                     />
-                                    <div className="h-4 w-px bg-gray-700 mx-2" />
+                                    <div className="h-4 w-px bg-surface-2 mx-2" />
                                     <FloatingActionButton
                                         label="Ignore"
                                         icon={
@@ -951,7 +951,7 @@ export default function People() {
                                         onClick={() => handleIgnoreGroup(Array.from(selectedFaceIds))}
                                         variant="danger"
                                     />
-                                    <div className="h-4 w-px bg-gray-700 mx-2" />
+                                    <div className="h-4 w-px bg-surface-2 mx-2" />
                                     <FloatingActionButton
                                         label="Debug"
                                         icon={
@@ -970,7 +970,7 @@ export default function People() {
 
                         {activeEdgeFilter === 'ignored' && (
                             <div className="space-y-4">
-                                <div className="bg-gray-800/30 p-4 rounded-xl border border-gray-700/50">
+                                <div className="bg-surface-1/30 p-4 rounded-xl border border-border/50">
                                     <ClusterToolbar
                                         selectedCount={ignoredCtrl.controller.selectedFaceIds.size}
                                         onSelectAll={ignoredCtrl.controller.selectAll}
@@ -990,8 +990,8 @@ export default function People() {
                                             <button
                                                 onClick={ignoredCtrl.handleClusterToggle}
                                                 className={`px-3 py-1.5 rounded-lg text-sm font-medium border transition-colors flex items-center gap-2 ${ignoredCtrl.isGrouping
-                                                    ? 'bg-indigo-600/20 text-indigo-300 border-indigo-500/50'
-                                                    : 'bg-gray-800 text-gray-300 border-gray-700 hover:bg-gray-700'
+                                                    ? 'bg-accent-subtle text-accent border-accent/50'
+                                                    : 'bg-surface-1 text-text-secondary border-border hover:bg-surface-3'
                                                     }`}
                                             >
                                                 {ignoredCtrl.isGrouping ? 'Disable Groups' : 'Group Similar'}
@@ -1001,7 +1001,7 @@ export default function People() {
                                 </div>
 
                                 {ignoredCtrl.loading && ignoredFaces.length === 0 ? (
-                                    <div className="flex justify-center p-20"><div className="animate-spin h-8 w-8 border-4 border-indigo-500 rounded-full border-t-transparent" /></div>
+                                    <div className="flex justify-center p-20"><div className="animate-spin h-8 w-8 border-4 border-accent rounded-full border-t-transparent" /></div>
                                 ) : (
                                     <>
                                         {ignoredCtrl.isGrouping ? (
@@ -1024,7 +1024,7 @@ export default function People() {
                                         ) : (
                                             <div ref={gridSizes.ignored.containerRef} style={gridSizes.ignored.gridStyle}>
                                                 {ignoredFaces.map(face => (
-                                                    <div key={face.id} className={`aspect-square rounded-lg overflow-hidden border-2 cursor-pointer relative group ${ignoredCtrl.controller.selectedFaceIds.has(face.id) ? 'border-green-500' : 'border-transparent hover:border-gray-700'}`} onClick={() => ignoredCtrl.controller.toggleFace(face.id)}>
+                                                    <div key={face.id} className={`aspect-square rounded-lg overflow-hidden border-2 cursor-pointer relative group ${ignoredCtrl.controller.selectedFaceIds.has(face.id) ? 'border-success' : 'border-transparent hover:border-border'}`} onClick={() => ignoredCtrl.controller.toggleFace(face.id)}>
                                                         <FaceThumbnail
                                                             src={`local-resource://${encodeURIComponent(face.file_path || '')}`}
                                                             fallbackSrc={`local-resource://${encodeURIComponent(face.preview_cache_path || face.file_path || '')}`}
@@ -1033,9 +1033,9 @@ export default function People() {
                                                             useServerCrop={true}
                                                             className="w-full h-full object-cover"
                                                         />
-                                                        {ignoredCtrl.controller.selectedFaceIds.has(face.id) && <div className="absolute inset-0 bg-green-500/20 flex items-center justify-center">✓</div>}
+                                                        {ignoredCtrl.controller.selectedFaceIds.has(face.id) && <div className="absolute inset-0 bg-success/20 flex items-center justify-center">✓</div>}
                                                         <button
-                                                            className="absolute bottom-1 right-1 p-1 bg-black/50 text-white rounded-full opacity-0 group-hover:opacity-100 transition-all hover:bg-indigo-600 z-20 shadow-lg"
+                                                            className="absolute bottom-1 right-1 p-1 bg-black/50 text-white rounded-full opacity-0 group-hover:opacity-100 transition-all hover:bg-accent-hover z-20 shadow-lg"
                                                             title="View Original Photo"
                                                             onClick={(e) => {
                                                                 e.stopPropagation();
@@ -1055,7 +1055,7 @@ export default function People() {
                                 )}
                                 {!ignoredCtrl.isGrouping && ignoredFaces.length < ignoredCtrl.totalCount && (
                                     <div className="flex justify-center mt-8">
-                                        <button onClick={ignoredCtrl.handleLoadMore} className="px-6 py-2 bg-gray-800 hover:bg-gray-700 rounded-full text-sm font-medium transition-colors">Load More ({ignoredCtrl.totalCount - ignoredFaces.length} remaining)</button>
+                                        <button onClick={ignoredCtrl.handleLoadMore} className="px-6 py-2 bg-surface-1 hover:bg-surface-3 rounded-full text-sm font-medium transition-colors">Load More ({ignoredCtrl.totalCount - ignoredFaces.length} remaining)</button>
                                     </div>
                                 )}
                             </div>
@@ -1063,17 +1063,17 @@ export default function People() {
 
                         {activeEdgeFilter === 'background' && (
                             <div className="space-y-4">
-                                <div className="flex justify-between items-center bg-gray-800/30 p-4 rounded-xl border border-gray-700/50">
-                                    <div className="text-sm text-gray-400">{bgCtrl.selectedIds.size} selected</div>
+                                <div className="flex justify-between items-center bg-surface-1/30 p-4 rounded-xl border border-border/50">
+                                    <div className="text-sm text-text-secondary">{bgCtrl.selectedIds.size} selected</div>
                                     <div className="flex gap-2">
-                                        <button onClick={bgCtrl.selectAllLoaded} className="text-xs text-indigo-400 hover:text-indigo-300">Select All Loaded</button>
-                                        <button onClick={bgCtrl.selectNone} className="text-xs text-gray-500 hover:text-gray-400">Deselect</button>
+                                        <button onClick={bgCtrl.selectAllLoaded} className="text-xs text-accent">Select All Loaded</button>
+                                        <button onClick={bgCtrl.selectNone} className="text-xs text-text-tertiary hover:text-text-secondary">Deselect</button>
                                     </div>
                                     {/* Ignore button removed from here, moved to FAB */}
                                 </div>
                                 <div ref={gridSizes.background.containerRef} style={gridSizes.background.gridStyle}>
                                     {backgroundFaces.map(c => (
-                                        <div key={c.faceId} className={`aspect-square rounded-lg overflow-hidden border-2 cursor-pointer relative group ${bgCtrl.selectedIds.has(c.faceId) ? 'border-red-500' : 'border-transparent hover:border-gray-700'}`} onClick={() => bgCtrl.toggleSelection(c.faceId)}>
+                                        <div key={c.faceId} className={`aspect-square rounded-lg overflow-hidden border-2 cursor-pointer relative group ${bgCtrl.selectedIds.has(c.faceId) ? 'border-danger' : 'border-transparent hover:border-border'}`} onClick={() => bgCtrl.toggleSelection(c.faceId)}>
                                             <FaceThumbnail
                                                 src={`local-resource://${encodeURIComponent(c.file_path || '')}`}
                                                 fallbackSrc={`local-resource://${encodeURIComponent(c.preview_cache_path || c.file_path || '')}`}
@@ -1082,10 +1082,10 @@ export default function People() {
                                                 useServerCrop={true}
                                                 className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity"
                                             />
-                                            <div className="absolute top-1 right-1 bg-black/60 backdrop-blur rounded px-1.5 py-0.5 text-[10px] text-gray-300 font-mono">{c.nearestPersonDistance.toFixed(2)}</div>
-                                            {bgCtrl.selectedIds.has(c.faceId) && <div className="absolute inset-0 bg-red-500/20 flex items-center justify-center">✓</div>}
+                                            <div className="absolute top-1 right-1 bg-black/60 backdrop-blur rounded px-1.5 py-0.5 text-[10px] text-white/80 font-mono">{c.nearestPersonDistance.toFixed(2)}</div>
+                                            {bgCtrl.selectedIds.has(c.faceId) && <div className="absolute inset-0 bg-danger/20 flex items-center justify-center">✓</div>}
                                             <button
-                                                className="absolute bottom-1 right-1 p-1 bg-black/50 text-white rounded-full opacity-0 group-hover:opacity-100 transition-all hover:bg-indigo-600 z-20 shadow-lg"
+                                                className="absolute bottom-1 right-1 p-1 bg-black/50 text-white rounded-full opacity-0 group-hover:opacity-100 transition-all hover:bg-accent-hover z-20 shadow-lg"
                                                 title="View Original Photo"
                                                 onClick={(e) => {
                                                     e.stopPropagation();
@@ -1102,7 +1102,7 @@ export default function People() {
                                 </div>
                                 {bgCtrl.hasMore && (
                                     <div className="flex justify-center mt-8">
-                                        <button onClick={bgCtrl.loadMore} className="px-6 py-2 bg-gray-800 hover:bg-gray-700 rounded-full text-sm font-medium transition-colors">Load More</button>
+                                        <button onClick={bgCtrl.loadMore} className="px-6 py-2 bg-surface-1 hover:bg-surface-3 rounded-full text-sm font-medium transition-colors">Load More</button>
                                     </div>
                                 )}
 
@@ -1122,7 +1122,7 @@ export default function People() {
                                                 }
                                                 onClick={handleOpenBackgroundNaming}
                                             />
-                                            <div className="h-4 w-px bg-gray-700 mx-2" />
+                                            <div className="h-4 w-px bg-surface-2 mx-2" />
                                             <FloatingActionButton
                                                 label="Ignore"
                                                 icon={
@@ -1143,21 +1143,21 @@ export default function People() {
 
                         {activeEdgeFilter === 'ungroupable' && (
                             <div className="space-y-4">
-                                <div className="bg-gray-800/30 p-4 rounded-xl border border-gray-700/50 flex justify-between items-center">
+                                <div className="bg-surface-1/30 p-4 rounded-xl border border-border/50 flex justify-between items-center">
                                     <div className="flex gap-4 items-center">
-                                        <span className="text-sm text-gray-400">Faces that could not be clustered ({ungroupableFaces.length})</span>
-                                        <div className="text-sm text-gray-500">{selectedUngroupableIds.size} selected</div>
+                                        <span className="text-sm text-text-secondary">Faces that could not be clustered ({ungroupableFaces.length})</span>
+                                        <div className="text-sm text-text-tertiary">{selectedUngroupableIds.size} selected</div>
                                     </div>
                                     <div className="flex gap-2">
-                                        <button onClick={selectAllLoadedUngroupable} className="text-xs text-indigo-400 hover:text-indigo-300">Select All Loaded</button>
-                                        <button onClick={clearUngroupableSelection} className="text-xs text-gray-500 hover:text-gray-400">Deselect</button>
+                                        <button onClick={selectAllLoadedUngroupable} className="text-xs text-accent">Select All Loaded</button>
+                                        <button onClick={clearUngroupableSelection} className="text-xs text-text-tertiary hover:text-text-secondary">Deselect</button>
                                     </div>
                                 </div>
                                 <div ref={gridSizes.ungroupable.containerRef} style={gridSizes.ungroupable.gridStyle}>
                                     {ungroupableFetched.map(face => (
                                         <div
                                             key={face.id}
-                                            className={`aspect-square rounded-lg overflow-hidden border cursor-pointer relative group transition-colors ${selectedUngroupableIds.has(face.id) ? 'border-indigo-500' : 'border-gray-800 hover:border-gray-600'
+                                            className={`aspect-square rounded-lg overflow-hidden border cursor-pointer relative group transition-colors ${selectedUngroupableIds.has(face.id) ? 'border-accent' : 'border-border hover:border-border-strong'
                                                 }`}
                                             onClick={() => toggleUngroupableSelection(face.id)}
                                         >
@@ -1169,9 +1169,9 @@ export default function People() {
                                                 useServerCrop={true}
                                                 className={`w-full h-full object-cover ${selectedUngroupableIds.has(face.id) ? 'opacity-80' : ''}`}
                                             />
-                                            {selectedUngroupableIds.has(face.id) && <div className="absolute inset-0 bg-indigo-500/20 flex items-center justify-center">✓</div>}
+                                            {selectedUngroupableIds.has(face.id) && <div className="absolute inset-0 bg-accent-subtle flex items-center justify-center">✓</div>}
                                             <button
-                                                className="absolute bottom-1 right-1 p-1 bg-black/50 text-white rounded-full opacity-0 group-hover:opacity-100 transition-all hover:bg-indigo-600 z-20 shadow-lg"
+                                                className="absolute bottom-1 right-1 p-1 bg-black/50 text-white rounded-full opacity-0 group-hover:opacity-100 transition-all hover:bg-accent-hover z-20 shadow-lg"
                                                 title="View Original Photo"
                                                 onClick={(e) => {
                                                     e.stopPropagation();
@@ -1190,7 +1190,7 @@ export default function People() {
                                     <div className="flex justify-center mt-8">
                                         <button
                                             onClick={loadMoreUngroupable}
-                                            className="px-6 py-2 bg-gray-800 hover:bg-gray-700 rounded-full text-sm font-medium transition-colors"
+                                            className="px-6 py-2 bg-surface-1 hover:bg-surface-3 rounded-full text-sm font-medium transition-colors"
                                         >
                                             Load More
                                         </button>
@@ -1212,7 +1212,7 @@ export default function People() {
                                                 }
                                                 onClick={handleOpenUngroupableNaming}
                                             />
-                                            <div className="h-4 w-px bg-gray-700 mx-2" />
+                                            <div className="h-4 w-px bg-surface-2 mx-2" />
                                             <FloatingActionButton
                                                 label="Ignore"
                                                 icon={

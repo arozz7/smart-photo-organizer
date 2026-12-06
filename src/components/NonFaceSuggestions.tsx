@@ -36,7 +36,7 @@ function SuggestionTile({ tile, selected, onToggle, onViewPhoto }: TileProps) {
             data-testid={`nonface-tile-${tile.faceId}`}
             title={details.filter(Boolean).join(', ')}
             onClick={(event) => onToggle(tile.faceId, event.shiftKey)}
-            className={`aspect-square rounded-lg overflow-hidden border-2 cursor-pointer relative group ${selected ? 'border-red-500' : 'border-transparent hover:border-gray-700'}`}
+            className={`aspect-square rounded-lg overflow-hidden border-2 cursor-pointer relative group ${selected ? 'border-danger' : 'border-transparent hover:border-border'}`}
         >
             <FaceThumbnail
                 src={`local-resource://${encodeURIComponent(tile.filePath || '')}`}
@@ -46,12 +46,12 @@ function SuggestionTile({ tile, selected, onToggle, onViewPhoto }: TileProps) {
                 useServerCrop={true}
                 className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity"
             />
-            <div className="absolute top-1 right-1 bg-black/60 backdrop-blur rounded px-1.5 py-0.5 text-[10px] text-gray-300 font-mono">{badge}</div>
-            <div className={`absolute bottom-1 left-1 rounded px-1.5 py-0.5 text-[10px] font-mono backdrop-blur ${pose.turned ? 'bg-amber-500/80 text-black' : 'bg-black/60 text-gray-300'}`}>{pose.text}</div>
-            {tile.quality !== null && <div className="absolute top-1 left-1 bg-black/60 backdrop-blur rounded px-1.5 py-0.5 text-[10px] text-gray-400 font-mono">Q {tile.quality.toFixed(2)}</div>}
-            {selected && <div className="absolute inset-0 bg-red-500/20 flex items-center justify-center">✓</div>}
+            <div className="absolute top-1 right-1 bg-black/60 backdrop-blur rounded px-1.5 py-0.5 text-[10px] text-white/80 font-mono">{badge}</div>
+            <div className={`absolute bottom-1 left-1 rounded px-1.5 py-0.5 text-[10px] font-mono backdrop-blur ${pose.turned ? 'bg-warning/80 text-surface-0' : 'bg-black/60 text-white/80'}`}>{pose.text}</div>
+            {tile.quality !== null && <div className="absolute top-1 left-1 bg-black/60 backdrop-blur rounded px-1.5 py-0.5 text-[10px] text-white/80 font-mono">Q {tile.quality.toFixed(2)}</div>}
+            {selected && <div className="absolute inset-0 bg-danger/20 flex items-center justify-center">✓</div>}
             <button
-                className="absolute bottom-1 right-1 p-1 bg-black/50 text-white rounded-full opacity-0 group-hover:opacity-100 transition-all hover:bg-indigo-600 z-20 shadow-lg"
+                className="absolute bottom-1 right-1 p-1 bg-black/50 text-white rounded-full opacity-0 group-hover:opacity-100 transition-all hover:bg-accent-hover z-20 shadow-lg"
                 title="View Original Photo"
                 onClick={(event) => {
                     event.stopPropagation()
@@ -92,16 +92,16 @@ export default function NonFaceSuggestions({ ctrl, onViewPhoto }: NonFaceSuggest
 
     return (
         <div className="space-y-4">
-            <div className="bg-gray-800/30 p-4 rounded-xl border border-gray-700/50 space-y-3">
-                <div className="flex flex-wrap items-center gap-3 text-sm text-gray-300">
-                    <div className="flex rounded-lg overflow-hidden border border-gray-700" role="group" aria-label="Ranking">
+            <div className="bg-surface-1/30 p-4 rounded-xl border border-border/50 space-y-3">
+                <div className="flex flex-wrap items-center gap-3 text-sm text-text-secondary">
+                    <div className="flex rounded-lg overflow-hidden border border-border" role="group" aria-label="Ranking">
                         {MODES.map(({ mode, label }) => (
                             <button
                                 key={mode}
                                 onClick={() => overview?.mode !== mode && ctrl.setMode(mode)}
                                 disabled={!overview || busy}
                                 aria-pressed={overview?.mode === mode}
-                                className={`px-3 py-1 text-xs font-medium ${overview?.mode === mode ? 'bg-orange-500/20 text-orange-300' : 'bg-gray-900 text-gray-400 hover:text-gray-200'}`}
+                                className={`px-3 py-1 text-xs font-medium ${overview?.mode === mode ? 'bg-warning/20 text-warning' : 'bg-surface-0 text-text-secondary hover:text-text-primary'}`}
                             >
                                 {mode === 'check' && overview ? `${label} (${formatCount(overview.checkSuggestions)})` : label}
                             </button>
@@ -109,13 +109,13 @@ export default function NonFaceSuggestions({ ctrl, onViewPhoto }: NonFaceSuggest
                     </div>
                     {detector && (
                         <>
-                            <label htmlFor="nonface-cutoff" className="text-gray-400">Detector score below</label>
+                            <label htmlFor="nonface-cutoff" className="text-text-secondary">Detector score below</label>
                             <select
                                 id="nonface-cutoff"
                                 value={String(detector.cutoff)}
                                 disabled={busy}
                                 onChange={(event) => ctrl.setCutoff(Number(event.target.value))}
-                                className="bg-gray-900 border border-gray-700 rounded-lg px-2 py-1 text-sm text-gray-200"
+                                className="bg-surface-0 border border-border rounded-lg px-2 py-1 text-sm text-text-primary"
                             >
                                 {!detector.choices.some(choice => choice.cutoff === detector.cutoff) && current && (
                                     <option value={String(detector.cutoff)}>{detector.cutoff.toFixed(2)} ({plural(current.total)})</option>
@@ -128,13 +128,13 @@ export default function NonFaceSuggestions({ ctrl, onViewPhoto }: NonFaceSuggest
                     )}
                     {model && (
                         <>
-                            <label htmlFor="nonface-likelihood" className="text-gray-400">Likely not a face, at least</label>
+                            <label htmlFor="nonface-likelihood" className="text-text-secondary">Likely not a face, at least</label>
                             <select
                                 id="nonface-likelihood"
                                 value={String(model.minLikelihood)}
                                 disabled={busy}
                                 onChange={(event) => ctrl.setLikelihood(Number(event.target.value))}
-                                className="bg-gray-900 border border-gray-700 rounded-lg px-2 py-1 text-sm text-gray-200"
+                                className="bg-surface-0 border border-border rounded-lg px-2 py-1 text-sm text-text-primary"
                             >
                                 {!model.choices.some(choice => choice.likelihood === model.minLikelihood) && current && (
                                     <option value={String(model.minLikelihood)}>{model.minLikelihood}% ({plural(current.total)})</option>
@@ -147,19 +147,19 @@ export default function NonFaceSuggestions({ ctrl, onViewPhoto }: NonFaceSuggest
                     )}
                     {current && <span>{plural(current.total)} are suggested{fromCheck ? '' : ' at this cut-off'}.</span>}
                 </div>
-                {!fromCheck && <div className="flex items-start gap-2 text-sm text-gray-300">
+                {!fromCheck && <div className="flex items-start gap-2 text-sm text-text-secondary">
                     <input
                         id="nonface-hide"
                         type="checkbox"
                         checked={overview?.hideFromReview ?? true}
                         disabled={!overview || busy}
                         onChange={(event) => ctrl.setHideFromReview(event.target.checked)}
-                        className="mt-1 accent-orange-500"
+                        className="mt-1 accent-warning"
                     />
                     <div>
                         <label htmlFor="nonface-hide" className="cursor-pointer">Hide these faces from Review Needed</label>
                         {overview && (
-                            <p className="text-xs text-gray-400">
+                            <p className="text-xs text-text-secondary">
                                 {overview.hideFromReview
                                     ? `${plural(overview.hiddenFromReview)} ${overview.hiddenFromReview === 1 ? 'is' : 'are'} hidden there and reviewed here.`
                                     : `${plural(overview.hideable)} would be hidden there.`}
@@ -169,27 +169,27 @@ export default function NonFaceSuggestions({ ctrl, onViewPhoto }: NonFaceSuggest
                     </div>
                 </div>}
                 {model && (
-                    <p className="text-xs text-gray-400">
+                    <p className="text-xs text-text-secondary">
                         The vision model has looked at {formatCount(model.checked)} of {formatCount(model.candidates)} uncertain faces; more appear here as the check runs
                         (Settings &gt; Database Management &gt; Check Uncertain Faces). The percentage is an estimate from the model's answer and the detector score,
                         fitted on the faces you reviewed; it leans against faces seen from the side, so look at the turned ones twice.
                     </p>
                 )}
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-text-tertiary">
                     {fromCheck
                         ? 'Faces the background check answered "not a face" for, lowest detector score first. It is often wrong about real faces, so they are not hidden from Review Needed and none was changed.'
                         : detector
                             ? 'The detector gives every box a confidence score; low scores are often dark blobs, backs of heads or hair, but also real faces that are turned, looking down, partly covered or blurry.'
                             : 'Faces the model answered "no clear face" for, most likely first. Real faces that are turned, looking down, partly covered or blurry can be in it too.'}
-                    {' '}{current && current.turned > 0 && <span className="text-amber-400">{formatCount(current.turned)} of them are turned 45° or more.</span>}{' '}
+                    {' '}{current && current.turned > 0 && <span className="text-warning">{formatCount(current.turned)} of them are turned 45° or more.</span>}{' '}
                     Check the thumbnails: nothing is ignored until you choose, and Keep tells the app these are faces.
                 </p>
             </div>
 
             {undoBatch && (
-                <div className="flex items-center justify-between bg-indigo-500/10 border border-indigo-500/30 rounded-xl px-4 py-2 text-sm text-indigo-200">
+                <div className="flex items-center justify-between bg-accent-subtle border border-accent/30 rounded-xl px-4 py-2 text-sm text-accent">
                     <span>Ignored {plural(undoBatch.length)}. They are in the Ignored filter too.</span>
-                    <button onClick={ctrl.undoLast} disabled={busy} className="font-medium text-indigo-300 hover:text-white disabled:opacity-50">Undo</button>
+                    <button onClick={ctrl.undoLast} disabled={busy} className="font-medium text-accent hover:text-text-primary disabled:opacity-50">Undo</button>
                 </div>
             )}
 
@@ -201,7 +201,7 @@ export default function NonFaceSuggestions({ ctrl, onViewPhoto }: NonFaceSuggest
             />
 
             {tiles.length === 0 && !ctrl.loading && (
-                <div className="text-center text-sm text-gray-500 py-12">{fromCheck ? 'No suggestions from the background check.' : 'No faces below this cut-off.'}</div>
+                <div className="text-center text-sm text-text-tertiary py-12">{fromCheck ? 'No suggestions from the background check.' : 'No faces below this cut-off.'}</div>
             )}
 
             <div className="grid gap-2 grid-cols-[repeat(auto-fill,minmax(120px,1fr))] select-none">
@@ -216,7 +216,7 @@ export default function NonFaceSuggestions({ ctrl, onViewPhoto }: NonFaceSuggest
 
             <FloatingActionBar selectedCount={selectedIds.size} onClearSelection={ctrl.selectNone}>
                 <FloatingActionButton label="Keep (these are faces)" onClick={ctrl.keepSelected} disabled={busy} variant="success" />
-                <div className="h-4 w-px bg-gray-700" />
+                <div className="h-4 w-px bg-surface-2" />
                 <FloatingActionButton label="Ignore selected" onClick={ctrl.ignoreSelected} disabled={busy} variant="danger" />
             </FloatingActionBar>
             <FloatingBarClearance active={selectedIds.size > 0} />

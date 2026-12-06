@@ -28,7 +28,7 @@ function SuggestionTile({ tile, selected, onToggle, onViewPhoto }: TileProps) {
             data-testid={`picture-tile-${tile.faceId}`}
             title={`${Math.round(tile.likelihood)}% likely only a picture (model answer ${tile.score.toFixed(2)})`}
             onClick={(event) => onToggle(tile.faceId, event.shiftKey)}
-            className={`rounded-lg overflow-hidden border-2 cursor-pointer relative group bg-gray-900 ${selected ? 'border-rose-500' : 'border-transparent hover:border-gray-700'}`}
+            className={`rounded-lg overflow-hidden border-2 cursor-pointer relative group bg-surface-0 ${selected ? 'border-danger' : 'border-transparent hover:border-border'}`}
         >
             <div className="aspect-square relative">
                 <FaceThumbnail
@@ -39,10 +39,10 @@ function SuggestionTile({ tile, selected, onToggle, onViewPhoto }: TileProps) {
                     useServerCrop={true}
                     className="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity"
                 />
-                <div className="absolute top-1 right-1 bg-black/60 backdrop-blur rounded px-1.5 py-0.5 text-[10px] text-gray-200 font-mono">{Math.round(tile.likelihood)}%</div>
-                {selected && <div className="absolute inset-0 bg-rose-500/20 flex items-center justify-center">✓</div>}
+                <div className="absolute top-1 right-1 bg-black/60 backdrop-blur rounded px-1.5 py-0.5 text-[10px] text-white font-mono">{Math.round(tile.likelihood)}%</div>
+                {selected && <div className="absolute inset-0 bg-danger/20 flex items-center justify-center">✓</div>}
                 <button
-                    className="absolute bottom-1 right-1 p-1 bg-black/50 text-white rounded-full opacity-0 group-hover:opacity-100 transition-all hover:bg-indigo-600 z-20 shadow-lg"
+                    className="absolute bottom-1 right-1 p-1 bg-black/50 text-white rounded-full opacity-0 group-hover:opacity-100 transition-all hover:bg-accent-hover z-20 shadow-lg"
                     title="View Original Photo"
                     onClick={(event) => {
                         event.stopPropagation()
@@ -56,9 +56,9 @@ function SuggestionTile({ tile, selected, onToggle, onViewPhoto }: TileProps) {
                 </button>
             </div>
             {tile.personId !== null && (
-                <div className="px-2 py-1 text-[11px] leading-tight text-gray-300">
-                    <div className="font-semibold text-white truncate">{tile.personName ?? `Person ${tile.personId}`}</div>
-                    <div className="text-gray-400">{describeSource(tile.source)}, {tile.confirmed ? 'confirmed' : 'not confirmed'}</div>
+                <div className="px-2 py-1 text-[11px] leading-tight text-text-secondary">
+                    <div className="font-semibold text-text-primary truncate">{tile.personName ?? `Person ${tile.personId}`}</div>
+                    <div className="text-text-secondary">{describeSource(tile.source)}, {tile.confirmed ? 'confirmed' : 'not confirmed'}</div>
                 </div>
             )}
         </div>
@@ -90,16 +90,16 @@ export default function PictureSuggestions({ ctrl, onViewPhoto }: PictureSuggest
 
     return (
         <div className="space-y-4">
-            <div className="bg-gray-800/30 p-4 rounded-xl border border-gray-700/50 space-y-3">
-                <div className="flex flex-wrap items-center gap-3 text-sm text-gray-300">
-                    <div className="flex rounded-lg overflow-hidden border border-gray-700" role="group" aria-label="List">
+            <div className="bg-surface-1/30 p-4 rounded-xl border border-border/50 space-y-3">
+                <div className="flex flex-wrap items-center gap-3 text-sm text-text-secondary">
+                    <div className="flex rounded-lg overflow-hidden border border-border" role="group" aria-label="List">
                         {LISTS.map(({ list, label }) => (
                             <button
                                 key={list}
                                 onClick={() => overview?.list !== list && ctrl.setList(list)}
                                 disabled={!overview || busy}
                                 aria-pressed={overview?.list === list}
-                                className={`px-3 py-1 text-xs font-medium ${overview?.list === list ? 'bg-rose-500/20 text-rose-300' : 'bg-gray-900 text-gray-400 hover:text-gray-200'}`}
+                                className={`px-3 py-1 text-xs font-medium ${overview?.list === list ? 'bg-danger/20 text-danger' : 'bg-surface-0 text-text-secondary hover:text-text-primary'}`}
                             >
                                 {label}{atChosen ? ` (${formatCount(list === 'assigned' ? atChosen.assigned : atChosen.unassigned)})` : ''}
                             </button>
@@ -107,13 +107,13 @@ export default function PictureSuggestions({ ctrl, onViewPhoto }: PictureSuggest
                     </div>
                     {overview && (
                         <>
-                            <label htmlFor="picture-likelihood" className="text-gray-400">Likely a picture, at least</label>
+                            <label htmlFor="picture-likelihood" className="text-text-secondary">Likely a picture, at least</label>
                             <select
                                 id="picture-likelihood"
                                 value={String(overview.minLikelihood)}
                                 disabled={busy}
                                 onChange={(event) => ctrl.setLikelihood(Number(event.target.value))}
-                                className="bg-gray-900 border border-gray-700 rounded-lg px-2 py-1 text-sm text-gray-200"
+                                className="bg-surface-0 border border-border rounded-lg px-2 py-1 text-sm text-text-primary"
                             >
                                 {!overview.choices.some(choice => choice.likelihood === overview.minLikelihood) && (
                                     <option value={String(overview.minLikelihood)}>{overview.minLikelihood}% ({plural(overview.current.total)})</option>
@@ -128,7 +128,7 @@ export default function PictureSuggestions({ ctrl, onViewPhoto }: PictureSuggest
                 </div>
 
                 {overview && (
-                    <p className="text-xs text-gray-400">
+                    <p className="text-xs text-text-secondary">
                         Checked {formatCount(overview.checked)} of {formatCount(overview.candidates)} faces by the vision model
                         ({formatCount(overview.assignedChecked)} of {formatCount(overview.assignedCandidates)} assigned faces; those come first); more appear here as the check runs
                         (Settings &gt; Database Management &gt; Check for Pictures of Faces).
@@ -136,18 +136,18 @@ export default function PictureSuggestions({ ctrl, onViewPhoto }: PictureSuggest
                 )}
 
                 {overview && !assigned && (
-                    <div className="flex items-start gap-2 text-sm text-gray-300">
+                    <div className="flex items-start gap-2 text-sm text-text-secondary">
                         <input
                             id="picture-hide"
                             type="checkbox"
                             checked={overview.hideFromReview}
                             disabled={busy}
                             onChange={(event) => ctrl.setHideFromReview(event.target.checked)}
-                            className="mt-1 accent-rose-500"
+                            className="mt-1 accent-danger"
                         />
                         <div>
                             <label htmlFor="picture-hide" className="cursor-pointer">Hide these faces from Review Needed</label>
-                            <p className="text-xs text-gray-400">
+                            <p className="text-xs text-text-secondary">
                                 {overview.hideFromReview
                                     ? `${plural(overview.hiddenFromReview)} ${overview.hiddenFromReview === 1 ? 'is' : 'are'} hidden there and reviewed here.`
                                     : `${plural(overview.hideable)} would be hidden there.`}
@@ -157,7 +157,7 @@ export default function PictureSuggestions({ ctrl, onViewPhoto }: PictureSuggest
                     </div>
                 )}
 
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-text-tertiary">
                     The vision model finds these faces to be only a picture of a face (a billboard, poster, framed photo, screen, statue, toy or drawing). It can be wrong:
                     real faces on a board, in a mirror or behind glass can look the same, so check each one in its surroundings. Nothing is ignored until you choose; Keep says it is a real face.
                     {assigned && ' Ignoring a face that is assigned to a person is taken out of the person (their centroids and the search index follow); Undo puts it back exactly as it was.'}
@@ -165,9 +165,9 @@ export default function PictureSuggestions({ ctrl, onViewPhoto }: PictureSuggest
             </div>
 
             {undoBatch && (
-                <div className="flex items-center justify-between bg-indigo-500/10 border border-indigo-500/30 rounded-xl px-4 py-2 text-sm text-indigo-200">
+                <div className="flex items-center justify-between bg-accent-subtle border border-accent/30 rounded-xl px-4 py-2 text-sm text-accent">
                     <span>Ignored {plural(undoBatch.length)} as pictures. They are in the Ignored filter too.</span>
-                    <button onClick={ctrl.undoLast} disabled={busy} className="font-medium text-indigo-300 hover:text-white disabled:opacity-50">Undo</button>
+                    <button onClick={ctrl.undoLast} disabled={busy} className="font-medium text-accent hover:text-text-primary disabled:opacity-50">Undo</button>
                 </div>
             )}
 
@@ -179,7 +179,7 @@ export default function PictureSuggestions({ ctrl, onViewPhoto }: PictureSuggest
             />
 
             {tiles.length === 0 && !ctrl.loading && (
-                <div className="text-center text-sm text-gray-500 py-12">No faces reach this likelihood yet.</div>
+                <div className="text-center text-sm text-text-tertiary py-12">No faces reach this likelihood yet.</div>
             )}
 
             <div className="grid gap-2 grid-cols-[repeat(auto-fill,minmax(160px,1fr))] select-none">
@@ -194,7 +194,7 @@ export default function PictureSuggestions({ ctrl, onViewPhoto }: PictureSuggest
 
             <FloatingActionBar selectedCount={selectedIds.size} onClearSelection={ctrl.selectNone}>
                 <FloatingActionButton label="Keep (real face)" onClick={ctrl.keepSelected} disabled={busy} variant="success" />
-                <div className="h-4 w-px bg-gray-700" />
+                <div className="h-4 w-px bg-surface-2" />
                 <FloatingActionButton label={assigned ? 'Remove from person and ignore as picture' : 'Ignore as picture'} onClick={ctrl.ignoreSelected} disabled={busy} variant="danger" />
             </FloatingActionBar>
             <FloatingBarClearance active={selectedIds.size > 0} />

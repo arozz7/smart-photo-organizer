@@ -84,14 +84,14 @@ const FaceThumbnail = React.memo<FaceThumbnailProps & { fallbackSrc?: string }>(
     if (!originalImageWidth) console.warn('[FaceThumbnail] Missing originalWidth for', src);
 
     if (!src || src === 'local-resource://' || src.startsWith('local-resource://?')) {
-        return <div className={`bg-gray-800 flex items-center justify-center ${className || ''}`}><span className="text-gray-600 text-[10px]">No Image</span></div>;
+        return <div className={`bg-surface-1 flex items-center justify-center ${className || ''}`}><span className="text-text-tertiary text-[10px]">No Image</span></div>;
     }
 
     return (
-        <div className={`overflow-hidden relative bg-gray-900 ${className || ''}`} style={{ contentVisibility: 'auto', containIntrinsicSize: '300px' }}>
+        <div className={`overflow-hidden relative bg-surface-0 ${className || ''}`} style={{ contentVisibility: 'auto', containIntrinsicSize: '300px' }}>
             {isLoading && (
-                <div className="absolute inset-0 flex items-center justify-center bg-gray-800 animate-pulse z-10">
-                    <svg className="w-5 h-5 text-gray-600" fill="none" viewBox="0 0 24 24">
+                <div className="absolute inset-0 flex items-center justify-center bg-surface-1 animate-pulse z-10">
+                    <svg className="w-5 h-5 text-text-tertiary" fill="none" viewBox="0 0 24 24">
                         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                     </svg>
                 </div>

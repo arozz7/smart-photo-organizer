@@ -6,14 +6,14 @@ type FilterColor = 'indigo' | 'gray' | 'red' | 'amber' | 'orange' | 'sky' | 'ros
 
 // Written out in full: Tailwind only generates the classes it can read in the source, so `bg-${color}-500/10` produced nothing.
 const ACTIVE_CLASSES: Record<FilterColor, { tab: string; badge: string }> = {
-    indigo: { tab: 'bg-indigo-500/10 text-indigo-400 ring-1 ring-indigo-500/50 shadow-lg shadow-indigo-500/10', badge: 'bg-indigo-500/20 text-indigo-300' },
-    gray: { tab: 'bg-gray-500/10 text-gray-400 ring-1 ring-gray-500/50 shadow-lg shadow-gray-500/10', badge: 'bg-gray-500/20 text-gray-300' },
-    red: { tab: 'bg-red-500/10 text-red-400 ring-1 ring-red-500/50 shadow-lg shadow-red-500/10', badge: 'bg-red-500/20 text-red-300' },
-    amber: { tab: 'bg-amber-500/10 text-amber-400 ring-1 ring-amber-500/50 shadow-lg shadow-amber-500/10', badge: 'bg-amber-500/20 text-amber-300' },
-    orange: { tab: 'bg-orange-500/10 text-orange-400 ring-1 ring-orange-500/50 shadow-lg shadow-orange-500/10', badge: 'bg-orange-500/20 text-orange-300' },
-    sky: { tab: 'bg-sky-500/10 text-sky-400 ring-1 ring-sky-500/50 shadow-lg shadow-sky-500/10', badge: 'bg-sky-500/20 text-sky-300' },
-    rose: { tab: 'bg-rose-500/10 text-rose-400 ring-1 ring-rose-500/50 shadow-lg shadow-rose-500/10', badge: 'bg-rose-500/20 text-rose-300' },
-    violet: { tab: 'bg-violet-500/10 text-violet-400 ring-1 ring-violet-500/50 shadow-lg shadow-violet-500/10', badge: 'bg-violet-500/20 text-violet-300' },
+    indigo: { tab: 'bg-accent-subtle text-accent ring-1 ring-accent/50 shadow-lg shadow-accent/10', badge: 'bg-accent-subtle text-accent' },
+    gray: { tab: 'bg-surface-3/10 text-text-secondary ring-1 ring-border-strong/50 shadow-lg shadow-border/10', badge: 'bg-surface-3/20 text-text-secondary' },
+    red: { tab: 'bg-danger/10 text-danger ring-1 ring-danger/50 shadow-lg shadow-danger/10', badge: 'bg-danger/20 text-danger' },
+    amber: { tab: 'bg-warning/10 text-warning ring-1 ring-warning/50 shadow-lg shadow-warning/10', badge: 'bg-warning/20 text-warning' },
+    orange: { tab: 'bg-warning/10 text-warning ring-1 ring-warning/50 shadow-lg shadow-warning/10', badge: 'bg-warning/20 text-warning' },
+    sky: { tab: 'bg-info/10 text-info ring-1 ring-info/50 shadow-lg shadow-info/10', badge: 'bg-info/20 text-info' },
+    rose: { tab: 'bg-danger/10 text-danger ring-1 ring-danger/50 shadow-lg shadow-danger/10', badge: 'bg-danger/20 text-danger' },
+    violet: { tab: 'bg-accent-subtle text-accent ring-1 ring-accent/50 shadow-lg shadow-accent/10', badge: 'bg-accent-subtle text-accent' },
 }
 
 interface EdgeCaseFiltersProps {
@@ -130,7 +130,7 @@ export default function EdgeCaseFilters({ activeFilter, onFilterChange, counts, 
 
     return (
         <div className="space-y-2">
-            <div className={`flex items-center gap-2 p-1 bg-gray-900/50 backdrop-blur rounded-xl border border-gray-800 ${className}`}>
+            <div className={`flex items-center gap-2 p-1 bg-surface-0/50 backdrop-blur rounded-xl border border-border ${className}`}>
                 {filters.map(filter => {
                     const isActive = activeFilter === filter.id
                     const count = counts[filter.id] || 0
@@ -144,7 +144,7 @@ export default function EdgeCaseFilters({ activeFilter, onFilterChange, counts, 
                                 relative flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-all
                                 ${isActive
                                     ? ACTIVE_CLASSES[filter.color].tab
-                                    : 'text-gray-400 hover:text-white hover:bg-gray-800'
+                                    : 'text-text-secondary hover:text-text-primary hover:bg-surface-2'
                                 }
                             `}
                         >
@@ -154,7 +154,7 @@ export default function EdgeCaseFilters({ activeFilter, onFilterChange, counts, 
                                 px-1.5 py-0.5 rounded-full text-[10px] font-bold min-w-[20px] text-center
                                 ${isActive
                                     ? ACTIVE_CLASSES[filter.color].badge
-                                    : 'bg-gray-800 text-gray-500 group-hover:bg-gray-700'
+                                    : 'bg-surface-1 text-text-tertiary group-hover:bg-surface-3'
                                 }
                             `}>
                                 {count}
@@ -164,19 +164,19 @@ export default function EdgeCaseFilters({ activeFilter, onFilterChange, counts, 
                 })}
             </div>
             {activeFilter === 'unnamed' && hidden > 0 && (
-                <div className="flex items-center justify-between gap-3 bg-orange-500/10 border border-orange-500/30 rounded-xl px-4 py-2 text-sm text-orange-200">
+                <div className="flex items-center justify-between gap-3 bg-warning/10 border border-warning/30 rounded-xl px-4 py-2 text-sm text-warning">
                     <span>
                         {hidden.toLocaleString('en-US')} {hidden === 1 ? 'face is' : 'faces are'} not shown here because {hidden === 1 ? 'it is' : 'they are'} in Not a Face? (faces turned 45° or more are never hidden).
                     </span>
-                    <button onClick={() => onFilterChange('nonface')} className="shrink-0 font-medium text-orange-300 hover:text-white">Review them in Not a Face?</button>
+                    <button onClick={() => onFilterChange('nonface')} className="shrink-0 font-medium text-warning hover:text-text-primary">Review them in Not a Face?</button>
                 </div>
             )}
             {activeFilter === 'unnamed' && hiddenPictures > 0 && (
-                <div className="flex items-center justify-between gap-3 bg-rose-500/10 border border-rose-500/30 rounded-xl px-4 py-2 text-sm text-rose-200">
+                <div className="flex items-center justify-between gap-3 bg-danger/10 border border-danger/30 rounded-xl px-4 py-2 text-sm text-danger">
                     <span>
                         {hiddenPictures.toLocaleString('en-US')} possible {hiddenPictures === 1 ? 'picture is' : 'pictures are'} not shown here because the vision model finds {hiddenPictures === 1 ? 'it' : 'them'} to be only a picture of a face.
                     </span>
-                    <button onClick={() => onFilterChange('pictures')} className="shrink-0 font-medium text-rose-300 hover:text-white">Review them in Pictures?</button>
+                    <button onClick={() => onFilterChange('pictures')} className="shrink-0 font-medium text-danger hover:text-text-primary">Review them in Pictures?</button>
                 </div>
             )}
         </div>

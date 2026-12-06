@@ -237,10 +237,10 @@ export const PersonNameInput: React.FC<PersonNameInputProps> = ({
 
             {/* AI Suggestions Bar */}
             {(suggestions.length > 0 || isThinking) && showSuggestions && aiEnabled && (
-                <div className="flex items-center flex-wrap gap-2 p-2 bg-indigo-500/10 border border-indigo-500/20 rounded-lg animate-in slide-in-from-top-1 fade-in duration-200">
-                    <div className="flex items-center gap-1.5 text-xs text-indigo-300 font-medium mr-1">
+                <div className="flex items-center flex-wrap gap-2 p-2 bg-accent-subtle border border-accent/20 rounded-lg animate-in slide-in-from-top-1 fade-in duration-200">
+                    <div className="flex items-center gap-1.5 text-xs text-accent font-medium mr-1">
                         {isThinking ? (
-                            <Spinner size="sm" className="border-indigo-400 border-t-transparent" />
+                            <Spinner size="sm" className="border-accent border-t-transparent" />
                         ) : (
                             <MagicWandIcon className="w-3.5 h-3.5" />
                         )}
@@ -254,8 +254,8 @@ export const PersonNameInput: React.FC<PersonNameInputProps> = ({
                                 key={s.personId}
                                 onMouseDown={(e) => e.preventDefault()}
                                 onClick={() => handleSuggestionClick(s)}
-                                className={`group flex items-center gap-1.5 px-2.5 py-1 text-white rounded-full text-xs font-medium transition-all transform hover:scale-105 active:scale-95 shadow-lg shadow-indigo-900/20
-                                    ${isFocused ? 'bg-indigo-400 scale-105 ring-2 ring-white/20' : 'bg-indigo-600 hover:bg-indigo-500'}
+                                className={`group flex items-center gap-1.5 px-2.5 py-1 text-accent-contrast rounded-full text-xs font-medium transition-all transform hover:scale-105 active:scale-95 shadow-lg shadow-accent/20
+                                    ${isFocused ? 'bg-accent scale-105 ring-2 ring-white/20' : 'bg-accent hover:bg-accent-hover'}
                                 `}
                                 title={`Matched ${s.count} reference faces`}
                             >
@@ -268,7 +268,7 @@ export const PersonNameInput: React.FC<PersonNameInputProps> = ({
                     })}
 
                     {!isThinking && suggestions.length === 0 && descriptors && descriptors.length > 0 && (
-                        <span className="text-xs text-gray-500 italic">No likely matches found</span>
+                        <span className="text-xs text-text-tertiary italic">No likely matches found</span>
                     )}
                 </div>
             )}
@@ -276,7 +276,7 @@ export const PersonNameInput: React.FC<PersonNameInputProps> = ({
             {/* Input Field */}
             <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <PersonIcon className="h-4 w-4 text-gray-400" />
+                    <PersonIcon className="h-4 w-4 text-text-secondary" />
                 </div>
                 <input
                     ref={inputRef}
@@ -288,14 +288,14 @@ export const PersonNameInput: React.FC<PersonNameInputProps> = ({
                     }}
                     onFocus={() => setShowAutocomplete(filteredPeople.length > 0)}
                     onKeyDown={handleKeyDown}
-                    className="block w-full pl-10 pr-3 py-2 bg-gray-900 border border-gray-700 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm text-white placeholder-gray-500 transition-shadow"
+                    className="block w-full pl-10 pr-3 py-2 bg-surface-0 border border-border rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent text-sm text-text-primary placeholder-text-tertiary transition-shadow"
                     placeholder={placeholder}
                     autoFocus={autoFocus}
                 />
 
                 {/* Autocomplete Dropdown */}
                 {showAutocomplete && filteredPeople.length > 0 && (
-                    <div className="absolute z-50 w-full mt-1 bg-gray-800 border border-gray-700 rounded-lg shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-100">
+                    <div className="absolute z-50 w-full mt-1 bg-surface-1 border border-border rounded-lg shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-100">
                         <ul className="max-h-32 overflow-auto py-1">
                             {filteredPeople.map((person, idx) => {
                                 const globalIndex = aiItemsCount + idx;
@@ -306,13 +306,13 @@ export const PersonNameInput: React.FC<PersonNameInputProps> = ({
                                             onMouseDown={(e) => e.preventDefault()}
                                             onClick={() => handlePersonSelect(person)}
                                             className={`w-full text-left px-4 py-2 flex items-center justify-between group transition-colors
-                                                ${isFocused ? 'bg-indigo-600/30' : 'hover:bg-gray-700'}
+                                                ${isFocused ? 'bg-accent-subtle' : 'hover:bg-surface-3'}
                                             `}
                                         >
-                                            <span className={`text-sm font-medium ${isFocused ? 'text-white' : 'text-gray-200 group-hover:text-white'}`}>
+                                            <span className={`text-sm font-medium ${isFocused ? 'text-text-primary' : 'text-text-primary'}`}>
                                                 {person.name}
                                             </span>
-                                            <span className="text-xs text-gray-500 bg-gray-900 px-2 py-0.5 rounded-full group-hover:text-gray-400">
+                                            <span className="text-xs text-text-tertiary bg-surface-0 px-2 py-0.5 rounded-full group-hover:text-text-secondary">
                                                 {person.face_count} faces
                                             </span>
                                         </button>

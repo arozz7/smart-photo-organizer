@@ -44,7 +44,7 @@ const EraCard = ({ era, onDelete, onRename }: EraCardProps) => {
     };
 
     return (
-        <div className="bg-gray-900 border border-gray-600 rounded-lg p-3 flex items-center gap-3 min-w-[200px]">
+        <div className="bg-surface-0 border border-border-strong rounded-lg p-3 flex items-center gap-3 min-w-[200px]">
             <div className="flex-1">
                 {isEditing ? (
                     <input
@@ -55,18 +55,18 @@ const EraCard = ({ era, onDelete, onRename }: EraCardProps) => {
                         onBlur={handleSave}
                         autoFocus
                         disabled={isSaving}
-                        className="w-full bg-gray-800 border border-indigo-500 rounded px-2 py-1 text-white text-sm focus:outline-none focus:ring-1 focus:ring-indigo-400"
+                        className="w-full bg-surface-1 border border-accent rounded px-2 py-1 text-text-primary text-sm focus:outline-none focus:ring-1 focus:ring-accent"
                     />
                 ) : (
                     <div
-                        className="font-bold text-white cursor-pointer hover:text-indigo-300 transition-colors"
+                        className="font-bold text-text-primary cursor-pointer hover:text-accent transition-colors"
                         onClick={() => setIsEditing(true)}
                         title="Click to rename"
                     >
                         {displayName}
                     </div>
                 )}
-                <div className="text-xs text-gray-400">
+                <div className="text-xs text-text-secondary">
                     {era.face_count} faces
                     {era.start_year && ` • ${era.start_year}-${era.end_year}`}
                 </div>
@@ -76,7 +76,7 @@ const EraCard = ({ era, onDelete, onRename }: EraCardProps) => {
                 <>
                     <button
                         onClick={() => setIsEditing(true)}
-                        className="text-gray-500 hover:text-indigo-400 p-1 rounded hover:bg-gray-800 transition-colors"
+                        className="text-text-tertiary hover:text-accent p-1 rounded hover:bg-surface-2 transition-colors"
                         title="Rename Era"
                     >
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
@@ -85,7 +85,7 @@ const EraCard = ({ era, onDelete, onRename }: EraCardProps) => {
                     </button>
                     <button
                         onClick={onDelete}
-                        className="text-gray-500 hover:text-red-400 p-1 rounded hover:bg-gray-800 transition-colors"
+                        className="text-text-tertiary hover:text-danger p-1 rounded hover:bg-surface-2 transition-colors"
                         title="Delete Era"
                     >
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">

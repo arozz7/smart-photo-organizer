@@ -11,11 +11,6 @@
       "whiteBlack": 3,
       "raw": 0
     },
-    "src/components/AllFacesModal.tsx": {
-      "palette": 40,
-      "whiteBlack": 8,
-      "raw": 0
-    },
     "src/components/BackgroundAiCard.tsx": {
       "palette": 4,
       "whiteBlack": 1,
@@ -41,19 +36,9 @@
       "whiteBlack": 9,
       "raw": 0
     },
-    "src/components/ClusterList.tsx": {
-      "palette": 3,
-      "whiteBlack": 1,
-      "raw": 0
-    },
     "src/components/ClusterRow.tsx": {
-      "palette": 42,
-      "whiteBlack": 5,
-      "raw": 0
-    },
-    "src/components/ClusterToolbar.tsx": {
-      "palette": 40,
-      "whiteBlack": 1,
+      "palette": 0,
+      "whiteBlack": 2,
       "raw": 0
     },
     "src/components/CreativeOperationsBar.tsx": {
@@ -127,23 +112,13 @@
       "raw": 0
     },
     "src/components/DoubtfulFaces.tsx": {
-      "palette": 32,
-      "whiteBlack": 5,
+      "palette": 0,
+      "whiteBlack": 4,
       "raw": 0
     },
     "src/components/DuplicateGroupCard.tsx": {
       "palette": 32,
       "whiteBlack": 3,
-      "raw": 0
-    },
-    "src/components/EdgeCaseFilters.tsx": {
-      "palette": 63,
-      "whiteBlack": 3,
-      "raw": 0
-    },
-    "src/components/EraCard.tsx": {
-      "palette": 13,
-      "whiteBlack": 2,
       "raw": 0
     },
     "src/components/FaceCheckCard.tsx": {
@@ -166,19 +141,9 @@
       "whiteBlack": 4,
       "raw": 0
     },
-    "src/components/FaceThumbnail.tsx": {
-      "palette": 5,
-      "whiteBlack": 0,
-      "raw": 0
-    },
     "src/components/FilterPanel.tsx": {
       "palette": 1,
       "whiteBlack": 0,
-      "raw": 0
-    },
-    "src/components/GroupNamingModal.tsx": {
-      "palette": 15,
-      "whiteBlack": 6,
       "raw": 0
     },
     "src/components/LayerRow.tsx": {
@@ -202,13 +167,8 @@
       "raw": 4
     },
     "src/components/MemoizedFaceItem.tsx": {
-      "palette": 5,
-      "whiteBlack": 7,
-      "raw": 0
-    },
-    "src/components/modals/EditPersonNameModal.tsx": {
-      "palette": 8,
-      "whiteBlack": 3,
+      "palette": 0,
+      "whiteBlack": 6,
       "raw": 0
     },
     "src/components/modals/RenameModal.tsx": {
@@ -222,33 +182,28 @@
       "raw": 0
     },
     "src/components/NonFaceSuggestions.tsx": {
-      "palette": 37,
-      "whiteBlack": 7,
+      "palette": 0,
+      "whiteBlack": 8,
       "raw": 0
     },
     "src/components/OutlierReviewModal.tsx": {
-      "palette": 55,
-      "whiteBlack": 9,
-      "raw": 0
-    },
-    "src/components/ParkedFacesCard.tsx": {
-      "palette": 12,
+      "palette": 0,
       "whiteBlack": 4,
       "raw": 0
     },
     "src/components/PersonCard.tsx": {
-      "palette": 7,
-      "whiteBlack": 4,
+      "palette": 0,
+      "whiteBlack": 1,
       "raw": 0
     },
     "src/components/PersonFaceItem.tsx": {
-      "palette": 11,
-      "whiteBlack": 9,
+      "palette": 0,
+      "whiteBlack": 5,
       "raw": 0
     },
     "src/components/PersonNameInput.tsx": {
-      "palette": 22,
-      "whiteBlack": 7,
+      "palette": 0,
+      "whiteBlack": 3,
       "raw": 0
     },
     "src/components/PhotoDetail.tsx": {
@@ -262,8 +217,8 @@
       "raw": 0
     },
     "src/components/PictureSuggestions.tsx": {
-      "palette": 32,
-      "whiteBlack": 5,
+      "palette": 0,
+      "whiteBlack": 4,
       "raw": 0
     },
     "src/components/PoseFilterToggle.tsx": {
@@ -272,8 +227,8 @@
       "raw": 0
     },
     "src/components/ProfileSuggestions.tsx": {
-      "palette": 52,
-      "whiteBlack": 8,
+      "palette": 0,
+      "whiteBlack": 2,
       "raw": 0
     },
     "src/components/queues/ActivityCard.tsx": {
@@ -492,13 +447,8 @@
       "raw": 0
     },
     "src/views/People.tsx": {
-      "palette": 126,
-      "whiteBlack": 23,
-      "raw": 0
-    },
-    "src/views/PersonDetail.tsx": {
-      "palette": 63,
-      "whiteBlack": 9,
+      "palette": 0,
+      "whiteBlack": 14,
       "raw": 0
     },
     "src/views/Queues.tsx": {
