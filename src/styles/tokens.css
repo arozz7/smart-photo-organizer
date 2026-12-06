@@ -3,7 +3,7 @@
  * Components use the token names only (bg-surface-1, text-text-primary, border-border), never a colour value.
  * The values are checked by tests/frontend/unit/tokens/themeContrast.test.ts; change a value there's a rule for, and the test says if it still passes.
  * The accent is the brand sage: #89977d on Graphite, the darker #555e4e on Sand. See DESIGN.md.
- * Themes are chosen with data-theme on the page root (slice 6 of docs/plans/ui-retrofit-plan.md); until then Graphite applies everywhere.
+ * Themes are chosen with data-theme on the page root (Settings > Appearance, `AppearanceContext`); Graphite applies when none is set.
  */
 :root,
 [data-theme="graphite"] {

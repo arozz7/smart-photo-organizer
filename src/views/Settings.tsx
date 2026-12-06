@@ -7,6 +7,7 @@ import EraGenerationSection from '../components/settings/EraGenerationSection';
 import DatabaseManagementSection from '../components/settings/DatabaseManagementSection';
 import IntegrationsSection from '../components/settings/IntegrationsSection';
 import HealthLogsSection from '../components/settings/HealthLogsSection';
+import AppearanceSection from '../components/settings/AppearanceSection';
 import { useAiSettings } from '../hooks/useAiSettings';
 
 export default function Settings() {
@@ -21,6 +22,8 @@ export default function Settings() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-6xl w-full">
                 {/* Left Column */}
                 <div className="space-y-8">
+                    <AppearanceSection />
+
                     <LibraryStorageSection />
 
                     <AiPerformanceSection

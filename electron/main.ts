@@ -7,6 +7,7 @@ import { startCrashDumps } from './lib/crashDumps';
 import { windowStateLabel } from './utils/windowStateLabel';
 import { EventLoopLagMonitor } from './utils/EventLoopLagMonitor';
 import { timeHandlers } from './utils/slowHandlerLog';
+import { registerAppearanceHandlers } from './ipc/appearanceHandlers';
 import { imageJobs, SHARP_THREADS_PER_JOB } from './services/image/ImageJobTracker';
 import { pythonProvider } from './infrastructure/PythonAIProvider';
 import { registerAIHandlers } from './ipc/aiHandlers';
@@ -280,6 +281,7 @@ app.whenReady().then(async () => {
   registerPictureCheckHandlers();
   registerAssignedCheckHandlers();
   registerDoubtfulHandlers();
+  registerAppearanceHandlers();
   registerBackgroundAiHandlers();
   registerUnscannedHandlers();
   registerPictureHandlers();

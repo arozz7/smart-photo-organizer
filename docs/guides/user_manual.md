@@ -8,6 +8,7 @@ Welcome to the **Smart Photo Organizer**! This guide will help you navigate the 
 
 When you first open the application, you'll need to tell it where to store its data and where your photos are.
 
+0.  **Choose a look (optional):** In **Settings > Appearance** pick **Graphite** (dark), **Sand** (light) or **Follow the system**. It applies at once and is remembered.
 1.  **Select Library Path:** Go to the **Settings** tab. Here you can choose a directory where the application will store its database, preview images, and AI indices. 
     > [!TIP]
     > Choose a drive with plenty of space if you have a large photo library, as preview images can take up significant storage over time.

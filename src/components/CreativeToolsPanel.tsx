@@ -539,7 +539,7 @@ export default function CreativeToolsPanel() {
                 <div className="flex-[2] min-w-[160px] flex flex-col gap-0 rounded-lg border border-border bg-surface-0 overflow-hidden min-h-0">
                     <div className="px-3 pt-3 pb-2 text-xs font-semibold text-text-secondary uppercase tracking-wider flex-shrink-0">Result</div>
                     {state.resultB64 ? (
-                        <div className="flex-1 flex items-center justify-center p-2 min-h-0" style={{ backgroundImage: 'repeating-conic-gradient(#374151 0% 25%, #1f2937 0% 50%)', backgroundSize: '16px 16px' }}>
+                        <div className="flex-1 flex items-center justify-center p-2 min-h-0" style={{ backgroundImage: 'repeating-conic-gradient(var(--surface-3) 0% 25%, var(--surface-2) 0% 50%)', backgroundSize: '16px 16px' }}>
                             <img src={`data:image/png;base64,${state.resultB64}`} alt="Result" className="max-w-full max-h-full object-contain" />
                         </div>
                     ) : (

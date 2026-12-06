@@ -37,11 +37,11 @@ export default function LibraryStatsWidget({ stats }: LibraryStatsWidgetProps) {
 
     const gradient = total > 0
         ? `conic-gradient(
-            #22c55e 0% ${processedEnd}%,
-            #f59e0b ${processedEnd}% ${pendingEnd}%,
-            #ef4444 ${pendingEnd}% 100%
+            var(--success) 0% ${processedEnd}%,
+            var(--warning) ${processedEnd}% ${pendingEnd}%,
+            var(--danger) ${pendingEnd}% 100%
         )`
-        : 'conic-gradient(#374151 0% 100%)';
+        : 'conic-gradient(var(--surface-3) 0% 100%)';
 
     return (
         <div className="bg-surface-1 rounded-lg border border-border p-6">

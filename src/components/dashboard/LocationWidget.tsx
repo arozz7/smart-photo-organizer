@@ -110,26 +110,26 @@ export default function LocationWidget({ clusters }: LocationWidgetProps) {
                     <svg
                         viewBox={`0 0 ${svgWidth} ${svgHeight}`}
                         className="w-full rounded-lg"
-                        style={{ background: 'linear-gradient(180deg, #0f172a 0%, #1e293b 100%)' }}
+                        style={{ background: 'linear-gradient(180deg, var(--surface-0) 0%, var(--surface-1) 100%)' }}
                     >
                         {/* Grid lines */}
                         {[0, 30, 60, 90, 120, 150, 180].map(y => (
-                            <line key={`h${y}`} x1={0} y1={y} x2={svgWidth} y2={y} stroke="#334155" strokeWidth="0.3" strokeDasharray="2,4" />
+                            <line key={`h${y}`} x1={0} y1={y} x2={svgWidth} y2={y} stroke="var(--border)" strokeWidth="0.3" strokeDasharray="2,4" />
                         ))}
                         {[0, 60, 120, 180, 240, 300, 360].map(x => (
-                            <line key={`v${x}`} x1={x} y1={0} x2={x} y2={svgHeight} stroke="#334155" strokeWidth="0.3" strokeDasharray="2,4" />
+                            <line key={`v${x}`} x1={x} y1={0} x2={x} y2={svgHeight} stroke="var(--border)" strokeWidth="0.3" strokeDasharray="2,4" />
                         ))}
 
                         {/* Equator */}
-                        <line x1={0} y1={90} x2={svgWidth} y2={90} stroke="#475569" strokeWidth="0.4" />
+                        <line x1={0} y1={90} x2={svgWidth} y2={90} stroke="var(--border-strong)" strokeWidth="0.4" />
 
                         {/* Landmasses */}
                         {WORLD_PATHS.map((path, i) => (
                             <path
                                 key={i}
                                 d={path}
-                                fill="#1e3a5f"
-                                stroke="#2d5986"
+                                fill="var(--accent-subtle)"
+                                stroke="var(--accent)"
                                 strokeWidth="0.5"
                                 opacity={0.7}
                             />
@@ -187,7 +187,7 @@ export default function LocationWidget({ clusters }: LocationWidgetProps) {
                     <div className="flex items-center justify-between mt-2 px-1">
                         <span className="text-[10px] text-text-tertiary">Fewer photos</span>
                         <div className="h-1.5 w-24 rounded-full mx-2" style={{
-                            background: 'linear-gradient(to right, #3B82F6, #F59E0B)',
+                            background: 'linear-gradient(to right, var(--info), var(--warning))',
                         }} />
                         <span className="text-[10px] text-text-tertiary">More photos</span>
                     </div>

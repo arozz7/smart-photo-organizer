@@ -1,3 +1,4 @@
+import { parseAppearance, type Appearance } from './appearance';
 import { app } from 'electron';
 import path from 'node:path';
 import * as fs from 'node:fs';
@@ -143,6 +144,8 @@ export interface AppConfig {
     sendTo?: Partial<SendToSettings>;
     /** Where the folder and file pickers last succeeded; see pickerFolders.ts. Missing means the OS default. */
     lastPickerFolders?: PickerFolders;
+    /** The look of the app: 'graphite', 'sand' or 'system'; see appearance.ts. Missing means Graphite. */
+    appearance?: string;
 }
 
 // Default Config
@@ -325,6 +328,14 @@ export class ConfigService {
     }
 
     // Legacy Helpers
+    static getAppearance(): Appearance { return parseAppearance(this.getSettings().appearance); }
+
+    static setAppearance(appearance: Appearance) {
+        this.load();
+        this.config.appearance = appearance;
+        this.save();
+    }
+
     static getAISettings(): AISettings { return this.getSettings().aiSettings; }
 
     static setAISettings(settings: Partial<AISettings>) {

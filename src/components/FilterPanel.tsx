@@ -91,7 +91,7 @@ function SliderField({ label, min, max, step, value, onChange, hint, displayValu
                     const v = Number(e.target.value)
                     onChange(v === min ? undefined : v)
                 }}
-                className="w-full h-1.5 bg-surface-2 rounded-lg appearance-none cursor-pointer accent-indigo-500"
+                className="w-full h-1.5 bg-surface-2 rounded-lg appearance-none cursor-pointer accent-accent"
             />
             <div className="flex justify-between text-[10px] text-text-tertiary mt-0.5">
                 <span>{min}</span>

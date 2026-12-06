@@ -29,27 +29,17 @@
     "src/components/CreativeToolsPanel.tsx": {
       "palette": 0,
       "whiteBlack": 1,
-      "raw": 2
+      "raw": 0
     },
     "src/components/dashboard/CollageWidget.tsx": {
       "palette": 0,
       "whiteBlack": 0,
       "raw": 1
     },
-    "src/components/dashboard/LibraryHealthWidget.tsx": {
-      "palette": 0,
-      "whiteBlack": 0,
-      "raw": 4
-    },
-    "src/components/dashboard/LibraryStatsWidget.tsx": {
-      "palette": 0,
-      "whiteBlack": 0,
-      "raw": 4
-    },
     "src/components/dashboard/LocationWidget.tsx": {
       "palette": 0,
       "whiteBlack": 0,
-      "raw": 12
+      "raw": 3
     },
     "src/components/dashboard/ScanEntertainmentWidget.tsx": {
       "palette": 0,
@@ -64,11 +54,6 @@
     "src/components/FaceOverlay.tsx": {
       "palette": 53,
       "whiteBlack": 4,
-      "raw": 0
-    },
-    "src/components/FilterPanel.tsx": {
-      "palette": 1,
-      "whiteBlack": 0,
       "raw": 0
     },
     "src/components/LibraryPhotoPickerModal.tsx": {

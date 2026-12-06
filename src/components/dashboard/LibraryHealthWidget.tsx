@@ -32,9 +32,9 @@ function getScoreColor(score: number): string {
 }
 
 function getScoreRingColor(score: number): string {
-    if (score >= 90) return '#4ade80';
-    if (score >= 70) return '#facc15';
-    return '#f87171';
+    if (score >= 90) return 'var(--success)';
+    if (score >= 70) return 'var(--warning)';
+    return 'var(--danger)';
 }
 
 function formatStageName(stage: string): string {
@@ -102,7 +102,7 @@ export default function LibraryHealthWidget({ health }: LibraryHealthWidgetProps
                 {/* Score ring */}
                 <div className="relative flex-shrink-0">
                     <svg width="72" height="72" viewBox="0 0 72 72" className="-rotate-90">
-                        <circle cx="36" cy="36" r={radius} fill="none" stroke="#374151" strokeWidth="6" />
+                        <circle cx="36" cy="36" r={radius} fill="none" stroke="var(--surface-3)" strokeWidth="6" />
                         <circle
                             cx="36" cy="36" r={radius}
                             fill="none"

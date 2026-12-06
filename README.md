@@ -424,6 +424,8 @@ The app first attempts to extract the embedded JPEG preview from RAW files (fast
 
 All settings are persisted automatically and applied on next launch.
 
+**Appearance:** Settings > Appearance chooses the look of the whole app: **Graphite** (dark, the default), **Sand** (light and warm) or **Follow the system**. The choice applies at once and is remembered; the window opens in the right colour on the next start.
+
 <!-- SCREENSHOT: Settings modal open to AI Configuration tab -->
 
 **Library Storage:**

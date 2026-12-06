@@ -1,4 +1,4 @@
-import { BrowserWindow, screen } from 'electron';
+import { BrowserWindow, nativeTheme, screen } from 'electron';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as fs from 'node:fs/promises';
@@ -6,6 +6,8 @@ import { getWindowBounds, setWindowBounds } from '../store'; // Store uses Confi
 import { pythonProvider } from '../infrastructure/PythonAIProvider';
 import logger from '../logger';
 import { planWindow } from './windowPlacement';
+import { ConfigService } from '../core/services/ConfigService';
+import { firstPaintColor, nativeThemeSource } from '../core/services/appearance';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -76,6 +78,8 @@ export class WindowManager {
         );
 
         const preloadPath = path.join(__dirname, 'preload.mjs');
+        const appearance = ConfigService.getAppearance();
+        nativeTheme.themeSource = nativeThemeSource(appearance);
 
         this.win = new BrowserWindow({
             icon: path.join(VITE_PUBLIC, 'icon.png'),
@@ -86,7 +90,7 @@ export class WindowManager {
             minWidth: plan.minWidth,
             minHeight: plan.minHeight,
             show: false,
-            backgroundColor: '#111827',
+            backgroundColor: firstPaintColor(appearance, nativeTheme.shouldUseDarkColors),
             webPreferences: {
                 preload: preloadPath,
                 webSecurity: false,
