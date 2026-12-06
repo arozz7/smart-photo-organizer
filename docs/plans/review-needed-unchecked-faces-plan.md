@@ -1,0 +1,48 @@
+# Plan: Review Needed groups full of faces that were never checked
+
+**Status:** PROPOSED 2026-12-06, waiting for approval. No code is written before it is approved.
+
+## 1. What the owner saw
+In Review Needed a group of 126 faces with a suggested name (Accept button) shows ears, backs of heads, hands and flowers (0.8.53 screenshot). The owner asked whether grouping is wrong or whether the scan must finish first.
+
+## 2. Measured on the production library (read-only, 2026-12-06)
+| | Faces |
+|---|---|
+| Unassigned and eligible for Review Needed | 105,912 |
+| Turned 45 degrees or more | 22,822 |
+| Already scored by the face check (vision model, `face_visibility`) | 20,128 (19%) |
+| Not yet scored | about 85,800 |
+| Turned and scored | 6,256 of 22,822 |
+| Faces with a suggestion | 2,124 (827 turned) |
+| Pictures check (`picture`) | 136,856 scored: this one is complete |
+| Not a Face? list / Pictures? list / Turned faces tab | 6,506 / 1,782 / 0 |
+
+The face check costs about 0.6 s per face on this machine (`docs/measurements/non-face-and-picture-faces.md`), so the 85,800 unscored faces are about 14 hours of model time. It runs only when the owner is away (default), or when "Run now" is pressed in Settings > Database Management, and it scores the person with most faces first.
+
+## 3. Why the groups look wrong
+- Grouping compares how faces look. Hands, ears and flowers that the detector called faces have no real pose: their yaw reads near zero, so the existing rule (a group of mostly turned faces carries no suggestion, `clusterMaySuggest`) does not catch them, and the group still gets a name from its forward-facing members.
+- The face check is what moves such faces out (into Not a Face?), but 81% of the unassigned faces have not been checked. **So yes, part of this is the scan not being finished; but it will take days of away-time at the default, and until then the groups are shown and offered for Accept as if they were sound.**
+- Separate from this: the Turned faces tab (profile suggestions) shows 0. Not yet investigated (it may only fill when its comparison has run); to be checked in phase 1.
+
+## 4. Proposed changes (small to larger; each a separate commit)
+1. **Say how much of a group was checked (safe, small).** Each group shows "N of M faces checked by the model", and a group where fewer than the set share (default 90%) is checked shows a notice and no one-click Accept All: accepting stays possible per face, or after choosing "Accept anyway". Counts come from one indexed read per page, timed on the real library first.
+2. **Check the faces that matter first.** The face check takes the faces of the largest Review groups and those with a suggestion before the rest, instead of the person with most faces first (which suits the assigned-faces list, not Review). Only the order changes.
+3. **Measure a free pre-filter before spending model time.** On the 20,128 scored unassigned faces, test whether detector score, face size, blur and quality predict a high model answer (no clear face). If a rule gets most of the junk at a low false-positive rate, use it to order the queue (phase 2) and to mark groups, never to hide a face by itself. Report the numbers first; nothing ships on a guess.
+4. **Frontal poses first in Review (optional, tiny).** The Pose button (All, Frontal, Profile) opens on Frontal. View only; nothing is hidden or changed in the library.
+5. **Turned faces tab:** find out why it is 0 and report (no code unless it is a bug).
+
+## 5. Tests first
+- Phase 1: a pure function gives the checked share of a group (empty, partial, complete, unscored faces); the group component shows the notice below the share and no Accept All; per-face accept still works; the read is parameterised and tested against a small real-shape database.
+- Phase 2: the queue order puts faces of large groups and faces with a suggestion first, keeps every face in the queue exactly once, and does not change what is scored.
+- Phase 3: a script, not app code, with its numbers saved in `docs/measurements/`.
+
+## 6. Not included
+Changing how groups are built (clustering settings, the engine), automatic hiding or assigning, deleting anything, a faster model. The face check keeps its own settings (away only by default).
+
+## 7. Risks
+Low for 1, 2 and 4: they read and reorder. The read in phase 1 sits on a page that is polled, so it is timed on the real library before it is used and cached like the other heavy counts (lesson from the 0.8.50 lag).
+
+## 8. Decisions needed
+1. Approve phases 1 to 5 as written, or a subset (recommended: 1, 2, 3 and 5; 4 as the owner prefers).
+2. The checked share below which Accept All is off: 90% proposed.
+3. Meanwhile (no code): the owner can press **Run now** on the face check card (Settings > Database Management) while away, about 14 hours for the rest.
