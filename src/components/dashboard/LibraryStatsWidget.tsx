@@ -14,11 +14,11 @@ interface LibraryStatsWidgetProps {
 
 function StatCard({ label, value, color }: { label: string; value: number | string; color?: string }) {
     return (
-        <div className="bg-gray-900/50 rounded-md p-3 text-center">
-            <div className={`text-xl font-bold ${color || 'text-white'}`}>
+        <div className="bg-surface-0/50 rounded-md p-3 text-center">
+            <div className={`text-xl font-bold ${color || 'text-text-primary'}`}>
                 {typeof value === 'number' ? value.toLocaleString() : value}
             </div>
-            <div className="text-xs text-gray-400 mt-1">{label}</div>
+            <div className="text-xs text-text-secondary mt-1">{label}</div>
         </div>
     );
 }
@@ -44,11 +44,11 @@ export default function LibraryStatsWidget({ stats }: LibraryStatsWidgetProps) {
         : 'conic-gradient(#374151 0% 100%)';
 
     return (
-        <div className="bg-gray-800 rounded-lg border border-gray-700 p-6">
-            <h3 className="text-lg font-semibold text-white mb-4">Library Stats</h3>
+        <div className="bg-surface-1 rounded-lg border border-border p-6">
+            <h3 className="text-lg font-semibold text-text-primary mb-4">Library Stats</h3>
 
             {totalPhotos === 0 ? (
-                <div className="flex flex-col items-center justify-center py-6 text-gray-500">
+                <div className="flex flex-col items-center justify-center py-6 text-text-tertiary">
                     <span className="text-3xl mb-3">📊</span>
                     <p className="text-sm">No photos yet. Start scanning!</p>
                 </div>
@@ -62,10 +62,10 @@ export default function LibraryStatsWidget({ stats }: LibraryStatsWidgetProps) {
                                 style={{ background: gradient }}
                             />
                             {/* Inner circle for donut effect */}
-                            <div className="absolute inset-3 bg-gray-800 rounded-full flex items-center justify-center">
+                            <div className="absolute inset-3 bg-surface-1 rounded-full flex items-center justify-center">
                                 <div className="text-center">
-                                    <div className="text-lg font-bold text-white">{totalPhotos.toLocaleString()}</div>
-                                    <div className="text-[10px] text-gray-400">photos</div>
+                                    <div className="text-lg font-bold text-text-primary">{totalPhotos.toLocaleString()}</div>
+                                    <div className="text-[10px] text-text-secondary">photos</div>
                                 </div>
                             </div>
                         </div>
@@ -74,28 +74,28 @@ export default function LibraryStatsWidget({ stats }: LibraryStatsWidgetProps) {
                     {/* Legend */}
                     <div className="flex justify-center gap-4 mb-4 text-xs">
                         <div className="flex items-center gap-1.5">
-                            <div className="w-2.5 h-2.5 rounded-full bg-green-500" />
-                            <span className="text-gray-300">Processed ({processed.toLocaleString()})</span>
+                            <div className="w-2.5 h-2.5 rounded-full bg-success" />
+                            <span className="text-text-secondary">Processed ({processed.toLocaleString()})</span>
                         </div>
                         {pending > 0 && (
                             <div className="flex items-center gap-1.5">
-                                <div className="w-2.5 h-2.5 rounded-full bg-amber-500" />
-                                <span className="text-gray-300">Pending ({pending})</span>
+                                <div className="w-2.5 h-2.5 rounded-full bg-warning" />
+                                <span className="text-text-secondary">Pending ({pending})</span>
                             </div>
                         )}
                         {errorCount > 0 && (
                             <div className="flex items-center gap-1.5">
-                                <div className="w-2.5 h-2.5 rounded-full bg-red-500" />
-                                <span className="text-gray-300">Errors ({errorCount})</span>
+                                <div className="w-2.5 h-2.5 rounded-full bg-danger" />
+                                <span className="text-text-secondary">Errors ({errorCount})</span>
                             </div>
                         )}
                     </div>
 
                     {/* Stat cards */}
                     <div className="grid grid-cols-3 gap-2">
-                        <StatCard label="People" value={namedPeople} color="text-indigo-400" />
+                        <StatCard label="People" value={namedPeople} color="text-accent" />
                         <StatCard label="Faces" value={totalFaces} />
-                        <StatCard label="Unassigned" value={unassignedFaces} color="text-amber-400" />
+                        <StatCard label="Unassigned" value={unassignedFaces} color="text-warning" />
                     </div>
                 </>
             )}

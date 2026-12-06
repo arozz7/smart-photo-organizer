@@ -26,9 +26,9 @@ interface LibraryHealthWidgetProps {
 }
 
 function getScoreColor(score: number): string {
-    if (score >= 90) return 'text-green-400';
-    if (score >= 70) return 'text-yellow-400';
-    return 'text-red-400';
+    if (score >= 90) return 'text-success';
+    if (score >= 70) return 'text-warning';
+    return 'text-danger';
 }
 
 function getScoreRingColor(score: number): string {
@@ -86,12 +86,12 @@ export default function LibraryHealthWidget({ health }: LibraryHealthWidgetProps
     const dashOffset = circumference - (healthScore / 100) * circumference;
 
     return (
-        <div className="bg-gray-800 rounded-lg border border-gray-700 p-6">
+        <div className="bg-surface-1 rounded-lg border border-border p-6">
             <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-semibold text-white">Library Health</h3>
+                <h3 className="text-lg font-semibold text-text-primary">Library Health</h3>
                 <button
                     onClick={handleExportCsv}
-                    className="p-1.5 rounded-md text-gray-400 hover:text-white hover:bg-gray-700 transition-colors"
+                    className="p-1.5 rounded-md text-text-secondary hover:text-text-primary hover:bg-surface-3 transition-colors"
                     title="Export health report as CSV"
                 >
                     <DownloadIcon className="w-4 h-4" />
@@ -123,12 +123,12 @@ export default function LibraryHealthWidget({ health }: LibraryHealthWidgetProps
                 {/* Summary stats */}
                 <div className="flex-1 space-y-1">
                     <div className="flex justify-between text-sm">
-                        <span className="text-gray-400">Total Errors</span>
-                        <span className="text-gray-200">{totalErrors.toLocaleString()}</span>
+                        <span className="text-text-secondary">Total Errors</span>
+                        <span className="text-text-primary">{totalErrors.toLocaleString()}</span>
                     </div>
                     <div className="flex justify-between text-sm">
-                        <span className="text-gray-400">Last 7 Days</span>
-                        <span className={recentErrorCount > 0 ? 'text-yellow-400' : 'text-green-400'}>
+                        <span className="text-text-secondary">Last 7 Days</span>
+                        <span className={recentErrorCount > 0 ? 'text-warning' : 'text-success'}>
                             {recentErrorCount > 0 ? `+${recentErrorCount}` : 'None'}
                         </span>
                     </div>
@@ -138,48 +138,48 @@ export default function LibraryHealthWidget({ health }: LibraryHealthWidgetProps
             {/* Error breakdown by stage */}
             {errorsByStage.length > 0 && (
                 <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Errors by Stage</label>
+                    <label className="text-xs font-medium text-text-tertiary uppercase tracking-wider">Errors by Stage</label>
                     {errorsByStage.slice(0, 5).map(({ stage, count }) => (
                         <div key={stage} className="flex justify-between text-sm py-0.5">
-                            <span className="text-gray-400 truncate mr-2">{formatStageName(stage)}</span>
-                            <span className="text-gray-300 flex-shrink-0">{count.toLocaleString()}</span>
+                            <span className="text-text-secondary truncate mr-2">{formatStageName(stage)}</span>
+                            <span className="text-text-secondary flex-shrink-0">{count.toLocaleString()}</span>
                         </div>
                     ))}
                     {errorsByStage.length > 5 && (
-                        <p className="text-xs text-gray-500">+{errorsByStage.length - 5} more stages</p>
+                        <p className="text-xs text-text-tertiary">+{errorsByStage.length - 5} more stages</p>
                     )}
                 </div>
             )}
 
             {errorsByStage.length === 0 && totalErrors === 0 && (
-                <p className="text-sm text-green-400">No errors detected. Your library is healthy!</p>
+                <p className="text-sm text-success">No errors detected. Your library is healthy!</p>
             )}
 
             {poseStats && (
-                <div className="mt-4 pt-4 border-t border-gray-700">
-                    <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Face Pose Distribution</label>
+                <div className="mt-4 pt-4 border-t border-border">
+                    <label className="text-xs font-medium text-text-tertiary uppercase tracking-wider">Face Pose Distribution</label>
                     <div className="mt-2 flex rounded overflow-hidden h-3" title={`Frontal: ${poseStats.frontal} · Profile: ${poseStats.profile} · Severe: ${poseStats.severe} · Unknown: ${poseStats.unknown}`}>
                         {poseStats.frontal > 0 && (
-                            <div className="bg-green-500" style={{ width: `${(poseStats.frontal / poseStats.total) * 100}%` }} />
+                            <div className="bg-success" style={{ width: `${(poseStats.frontal / poseStats.total) * 100}%` }} />
                         )}
                         {poseStats.profile > 0 && (
-                            <div className="bg-yellow-400" style={{ width: `${(poseStats.profile / poseStats.total) * 100}%` }} />
+                            <div className="bg-warning" style={{ width: `${(poseStats.profile / poseStats.total) * 100}%` }} />
                         )}
                         {poseStats.severe > 0 && (
-                            <div className="bg-red-400" style={{ width: `${(poseStats.severe / poseStats.total) * 100}%` }} />
+                            <div className="bg-danger" style={{ width: `${(poseStats.severe / poseStats.total) * 100}%` }} />
                         )}
                         {poseStats.unknown > 0 && (
-                            <div className="bg-gray-600" style={{ width: `${(poseStats.unknown / poseStats.total) * 100}%` }} />
+                            <div className="bg-surface-3" style={{ width: `${(poseStats.unknown / poseStats.total) * 100}%` }} />
                         )}
                     </div>
                     <div className="flex gap-3 mt-1.5 flex-wrap">
                         {[
-                            { label: 'Frontal', count: poseStats.frontal, color: 'text-green-400' },
-                            { label: 'Profile', count: poseStats.profile, color: 'text-yellow-400' },
-                            { label: 'Severe', count: poseStats.severe, color: 'text-red-400' },
-                            { label: 'Unknown', count: poseStats.unknown, color: 'text-gray-400' },
+                            { label: 'Frontal', count: poseStats.frontal, color: 'text-success' },
+                            { label: 'Profile', count: poseStats.profile, color: 'text-warning' },
+                            { label: 'Severe', count: poseStats.severe, color: 'text-danger' },
+                            { label: 'Unknown', count: poseStats.unknown, color: 'text-text-secondary' },
                         ].filter(s => s.count > 0).map(({ label, count, color }) => (
-                            <span key={label} className="text-xs text-gray-500">
+                            <span key={label} className="text-xs text-text-tertiary">
                                 <span className={`font-medium ${color}`}>{label}</span> {count.toLocaleString()}
                             </span>
                         ))}

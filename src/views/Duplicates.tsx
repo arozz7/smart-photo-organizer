@@ -121,20 +121,20 @@ export default function Duplicates() {
     ]
 
     return (
-        <div className="h-full flex flex-col bg-gray-900 text-gray-100 overflow-hidden">
+        <div className="h-full flex flex-col bg-surface-0 text-text-primary overflow-hidden">
             {/* Header */}
-            <div className="px-6 pt-6 pb-4 border-b border-gray-700 flex-shrink-0">
+            <div className="px-6 pt-6 pb-4 border-b border-border flex-shrink-0">
                 <div className="flex items-start justify-between">
                     <div>
-                        <h1 className="text-2xl font-bold text-white">Duplicate Photos</h1>
-                        <p className="mt-1 text-sm text-gray-400">
+                        <h1 className="text-2xl font-bold text-text-primary">Duplicate Photos</h1>
+                        <p className="mt-1 text-sm text-text-secondary">
                             Review groups of exact and visually similar photos. Keep the best copy and trash the rest.
                         </p>
                     </div>
                     <button
                         onClick={handleTriggerCheck}
                         disabled={triggering}
-                        className="flex items-center gap-2 px-3 py-1.5 rounded-md text-sm bg-gray-700 hover:bg-gray-600 text-gray-200 transition-colors disabled:opacity-50"
+                        className="flex items-center gap-2 px-3 py-1.5 rounded-md text-sm bg-surface-2 hover:bg-surface-3 text-text-primary transition-colors disabled:opacity-50"
                         title="Re-run duplicate detection now"
                     >
                         <UpdateIcon className={`w-4 h-4 ${triggering ? 'animate-spin' : ''}`} />
@@ -156,21 +156,21 @@ export default function Duplicates() {
             )}
 
             {/* Tabs */}
-            <div className="flex gap-1 px-6 pt-3 pb-0 border-b border-gray-700 flex-shrink-0">
+            <div className="flex gap-1 px-6 pt-3 pb-0 border-b border-border flex-shrink-0">
                 {tabs.map(t => (
                     <button
                         key={t.key}
                         onClick={() => setTab(t.key)}
                         className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
                             tab === t.key
-                                ? 'border-indigo-500 text-indigo-400'
-                                : 'border-transparent text-gray-400 hover:text-gray-200'
+                                ? 'border-accent text-accent'
+                                : 'border-transparent text-text-secondary hover:text-text-primary'
                         }`}
                     >
                         {t.label}
                         {t.count > 0 && (
                             <span className={`ml-2 px-1.5 py-0.5 rounded-full text-xs ${
-                                tab === t.key ? 'bg-indigo-900 text-indigo-300' : 'bg-gray-700 text-gray-400'
+                                tab === t.key ? 'bg-accent-subtle text-accent' : 'bg-surface-2 text-text-secondary'
                             }`}>
                                 {t.count}
                             </span>
@@ -182,7 +182,7 @@ export default function Duplicates() {
             {/* Content */}
             <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
                 {loading && groups.length === 0 ? (
-                    <div className="flex items-center justify-center h-40 text-gray-500">
+                    <div className="flex items-center justify-center h-40 text-text-tertiary">
                         <UpdateIcon className="w-5 h-5 animate-spin mr-2" />
                         Loading…
                     </div>
@@ -203,7 +203,7 @@ export default function Duplicates() {
                                 <button
                                     onClick={() => loadGroups(tab, offset, true)}
                                     disabled={loading}
-                                    className="px-4 py-2 rounded-md text-sm bg-gray-700 hover:bg-gray-600 text-gray-200 disabled:opacity-50"
+                                    className="px-4 py-2 rounded-md text-sm bg-surface-2 hover:bg-surface-3 text-text-primary disabled:opacity-50"
                                 >
                                     {loading ? 'Loading…' : 'Load more'}
                                 </button>
@@ -218,9 +218,9 @@ export default function Duplicates() {
 
 function StatPill({ label, value, color }: { label: string; value: number; color: 'red' | 'yellow' | 'green' }) {
     const colors = {
-        red: 'bg-red-900/40 text-red-300 border-red-800',
-        yellow: 'bg-yellow-900/40 text-yellow-300 border-yellow-800',
-        green: 'bg-green-900/40 text-green-300 border-green-800',
+        red: 'bg-danger/40 text-danger border-danger',
+        yellow: 'bg-warning/40 text-warning border-warning',
+        green: 'bg-success/40 text-success border-success',
     }
     return (
         <div className={`flex items-center gap-2 px-3 py-1 rounded-full border text-xs ${colors[color]}`}>
@@ -239,13 +239,13 @@ function HashingBanner({ needsSha256, needsPhash }: { needsSha256: number; needs
     if (phashActive)  lines.push(`${needsPhash.toLocaleString()} photo${needsPhash !== 1 ? 's' : ''} need pHash`)
 
     return (
-        <div className="mx-6 mt-3 flex items-center gap-3 px-4 py-3 rounded-lg bg-indigo-950/60 border border-indigo-800 text-sm">
-            <UpdateIcon className="w-4 h-4 text-indigo-400 animate-spin flex-shrink-0" />
+        <div className="mx-6 mt-3 flex items-center gap-3 px-4 py-3 rounded-lg bg-accent-subtle border border-accent text-sm">
+            <UpdateIcon className="w-4 h-4 text-accent animate-spin flex-shrink-0" />
             <div className="flex-1 min-w-0">
-                <span className="text-indigo-300 font-medium">Hashing library in background — </span>
-                <span className="text-indigo-400">{lines.join(' · ')}</span>
+                <span className="text-accent font-medium">Hashing library in background — </span>
+                <span className="text-accent">{lines.join(' · ')}</span>
             </div>
-            <span className="text-xs text-indigo-500 flex-shrink-0">Duplicates appear after hashing completes</span>
+            <span className="text-xs text-accent flex-shrink-0">Duplicates appear after hashing completes</span>
         </div>
     )
 }
@@ -254,17 +254,17 @@ function EmptyState({ tab, onTrigger }: { tab: TabStatus; onTrigger: () => void 
     if (tab === 'pending') {
         return (
             <div className="flex flex-col items-center justify-center h-60 text-center gap-4">
-                <MixerHorizontalIcon className="w-12 h-12 text-gray-600" />
+                <MixerHorizontalIcon className="w-12 h-12 text-text-tertiary" />
                 <div>
-                    <p className="text-gray-300 font-medium">No duplicates found yet</p>
-                    <p className="text-gray-500 text-sm mt-1">
+                    <p className="text-text-secondary font-medium">No duplicates found yet</p>
+                    <p className="text-text-tertiary text-sm mt-1">
                         The background checker runs automatically after each scan.<br />
                         You can also trigger it manually.
                     </p>
                 </div>
                 <button
                     onClick={onTrigger}
-                    className="px-4 py-2 rounded-md text-sm bg-indigo-600 hover:bg-indigo-500 text-white"
+                    className="px-4 py-2 rounded-md text-sm bg-accent hover:bg-accent-hover text-accent-contrast"
                 >
                     Run check now
                 </button>
@@ -279,7 +279,7 @@ function EmptyState({ tab, onTrigger }: { tab: TabStatus; onTrigger: () => void 
     }
 
     return (
-        <div className="flex items-center justify-center h-40 text-gray-500 text-sm">
+        <div className="flex items-center justify-center h-40 text-text-tertiary text-sm">
             {messages[tab]}
         </div>
     )

@@ -6,11 +6,6 @@
     "src/components/CreativeOperationsBar.tsx"
   ],
   "files": {
-    "src/components/AdjustmentsPanel.tsx": {
-      "palette": 24,
-      "whiteBlack": 3,
-      "raw": 0
-    },
     "src/components/BeforeAfterSlider.tsx": {
       "palette": 3,
       "whiteBlack": 10,
@@ -37,73 +32,33 @@
       "raw": 2
     },
     "src/components/dashboard/CollageWidget.tsx": {
-      "palette": 18,
-      "whiteBlack": 4,
+      "palette": 0,
+      "whiteBlack": 0,
       "raw": 1
     },
-    "src/components/dashboard/DraggableWidget.tsx": {
-      "palette": 6,
-      "whiteBlack": 2,
-      "raw": 0
-    },
-    "src/components/dashboard/FunFactsWidget.tsx": {
-      "palette": 5,
-      "whiteBlack": 2,
-      "raw": 0
-    },
     "src/components/dashboard/LibraryHealthWidget.tsx": {
-      "palette": 28,
-      "whiteBlack": 2,
+      "palette": 0,
+      "whiteBlack": 0,
       "raw": 4
     },
     "src/components/dashboard/LibraryStatsWidget.tsx": {
-      "palette": 15,
-      "whiteBlack": 3,
+      "palette": 0,
+      "whiteBlack": 0,
       "raw": 4
     },
     "src/components/dashboard/LocationWidget.tsx": {
-      "palette": 10,
-      "whiteBlack": 2,
+      "palette": 0,
+      "whiteBlack": 0,
       "raw": 12
     },
-    "src/components/dashboard/OnThisDayWidget.tsx": {
-      "palette": 9,
-      "whiteBlack": 2,
-      "raw": 0
-    },
-    "src/components/dashboard/PeopleSpotlightWidget.tsx": {
-      "palette": 12,
-      "whiteBlack": 2,
-      "raw": 0
-    },
-    "src/components/dashboard/RecentActivityWidget.tsx": {
-      "palette": 8,
-      "whiteBlack": 2,
-      "raw": 0
-    },
     "src/components/dashboard/ScanEntertainmentWidget.tsx": {
-      "palette": 18,
-      "whiteBlack": 2,
-      "raw": 0
-    },
-    "src/components/dashboard/TimelineWidget.tsx": {
-      "palette": 26,
-      "whiteBlack": 4,
-      "raw": 0
-    },
-    "src/components/dashboard/WidgetCustomizationModal.tsx": {
-      "palette": 27,
-      "whiteBlack": 10,
+      "palette": 0,
+      "whiteBlack": 1,
       "raw": 0
     },
     "src/components/DoubtfulFaces.tsx": {
       "palette": 0,
       "whiteBlack": 4,
-      "raw": 0
-    },
-    "src/components/DuplicateGroupCard.tsx": {
-      "palette": 32,
-      "whiteBlack": 3,
       "raw": 0
     },
     "src/components/FaceOverlay.tsx": {
@@ -206,29 +161,9 @@
       "whiteBlack": 6,
       "raw": 0
     },
-    "src/views/Duplicates.tsx": {
-      "palette": 41,
-      "whiteBlack": 2,
-      "raw": 0
-    },
-    "src/views/EnhanceLab.tsx": {
-      "palette": 29,
-      "whiteBlack": 8,
-      "raw": 0
-    },
-    "src/views/Home.tsx": {
-      "palette": 8,
-      "whiteBlack": 3,
-      "raw": 0
-    },
     "src/views/Library.tsx": {
       "palette": 0,
       "whiteBlack": 7,
-      "raw": 0
-    },
-    "src/views/Locations.tsx": {
-      "palette": 28,
-      "whiteBlack": 4,
       "raw": 0
     },
     "src/views/People.tsx": {
@@ -237,12 +172,7 @@
       "raw": 0
     },
     "src/views/Search.tsx": {
-      "palette": 16,
-      "whiteBlack": 4,
-      "raw": 0
-    },
-    "src/views/Tools.tsx": {
-      "palette": 6,
+      "palette": 0,
       "whiteBlack": 2,
       "raw": 0
     }

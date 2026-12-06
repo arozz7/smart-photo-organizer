@@ -168,9 +168,9 @@ export default function CollageWidget({ photos }: CollageWidgetProps) {
 
     if (photos.length === 0 && collagePhotos.length === 0 && !loading) {
         return (
-            <div className="bg-gray-800/60 backdrop-blur rounded-2xl p-6 border border-gray-700/50">
-                <h3 className="text-white font-semibold mb-3">Photo Collage</h3>
-                <div className="flex items-center justify-center h-40 text-gray-500">
+            <div className="bg-surface-1/60 backdrop-blur rounded-2xl p-6 border border-border/50">
+                <h3 className="text-text-primary font-semibold mb-3">Photo Collage</h3>
+                <div className="flex items-center justify-center h-40 text-text-tertiary">
                     <p className="text-sm">Add more photos to generate collages</p>
                 </div>
             </div>
@@ -178,15 +178,15 @@ export default function CollageWidget({ photos }: CollageWidgetProps) {
     }
 
     return (
-        <div className="bg-gray-800/60 backdrop-blur rounded-2xl p-6 border border-gray-700/50">
+        <div className="bg-surface-1/60 backdrop-blur rounded-2xl p-6 border border-border/50">
             {/* Header */}
             <div className="flex items-center justify-between mb-4">
-                <h3 className="text-white font-semibold">Photo Collage</h3>
+                <h3 className="text-text-primary font-semibold">Photo Collage</h3>
                 <div className="flex items-center gap-2">
                     <select
                         value={mode}
                         onChange={e => handleModeChange(e.target.value as LayoutMode)}
-                        className="bg-gray-700 text-gray-200 text-xs rounded px-2 py-1 border border-gray-600 focus:border-indigo-500 focus:outline-none"
+                        className="bg-surface-2 text-text-primary text-xs rounded px-2 py-1 border border-border-strong focus:border-accent focus:outline-none"
                     >
                         <option value="grid">Grid</option>
                         <option value="feature">Feature</option>
@@ -195,14 +195,14 @@ export default function CollageWidget({ photos }: CollageWidgetProps) {
                     <button
                         onClick={handleRegenerate}
                         disabled={loading}
-                        className="text-xs bg-gray-700 hover:bg-gray-600 text-gray-200 px-3 py-1 rounded border border-gray-600 transition-colors disabled:opacity-50"
+                        className="text-xs bg-surface-2 hover:bg-surface-3 text-text-primary px-3 py-1 rounded border border-border-strong transition-colors disabled:opacity-50"
                     >
                         {loading ? 'Generating...' : 'Regenerate'}
                     </button>
                     <button
                         onClick={handleExport}
                         disabled={!previewUrl || loading}
-                        className="text-xs bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1 rounded transition-colors disabled:opacity-50"
+                        className="text-xs bg-accent hover:bg-accent-hover text-accent-contrast px-3 py-1 rounded transition-colors disabled:opacity-50"
                     >
                         Export PNG
                     </button>
@@ -213,10 +213,10 @@ export default function CollageWidget({ photos }: CollageWidgetProps) {
             <canvas ref={canvasRef} className="hidden" />
 
             {/* Preview */}
-            <div className="relative rounded-xl overflow-hidden bg-gray-900">
+            <div className="relative rounded-xl overflow-hidden bg-surface-0">
                 {loading && !previewUrl && (
                     <div className="flex items-center justify-center h-48">
-                        <div className="w-6 h-6 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
+                        <div className="w-6 h-6 border-2 border-accent border-t-transparent rounded-full animate-spin" />
                     </div>
                 )}
                 {previewUrl && (
@@ -227,8 +227,8 @@ export default function CollageWidget({ photos }: CollageWidgetProps) {
                     />
                 )}
                 {loading && previewUrl && (
-                    <div className="absolute inset-0 bg-black/40 flex items-center justify-center rounded-xl">
-                        <div className="w-6 h-6 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
+                    <div className="absolute inset-0 bg-scrim flex items-center justify-center rounded-xl">
+                        <div className="w-6 h-6 border-2 border-accent border-t-transparent rounded-full animate-spin" />
                     </div>
                 )}
             </div>

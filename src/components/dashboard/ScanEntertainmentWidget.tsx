@@ -48,10 +48,10 @@ export default function ScanEntertainmentWidget({ memories }: ScanEntertainmentW
     const avgTime = scanMetrics ? `${(scanMetrics.total / 1000).toFixed(1)}s/photo` : null;
 
     return (
-        <div className="bg-gray-800 rounded-lg border border-indigo-500/30 p-6 ring-1 ring-indigo-500/20">
+        <div className="bg-surface-1 rounded-lg border border-accent/30 p-6 ring-1 ring-accent/20">
             <div className="flex items-center gap-2 mb-4">
-                <div className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse" />
-                <h3 className="text-lg font-semibold text-white">
+                <div className="w-2 h-2 rounded-full bg-accent animate-pulse" />
+                <h3 className="text-lg font-semibold text-text-primary">
                     {isActive ? 'Scanning in Progress' : 'Scan Complete'}
                 </h3>
             </div>
@@ -60,16 +60,16 @@ export default function ScanEntertainmentWidget({ memories }: ScanEntertainmentW
                 {/* Live Stats */}
                 <div className="space-y-3">
                     <div className="grid grid-cols-2 gap-2">
-                        <StatBadge label="Photos Scanned" value={progress?.done ?? 0} color="text-blue-400" />
-                        <StatBadge label="AI Queue" value={queueSize} color="text-amber-400" />
+                        <StatBadge label="Photos Scanned" value={progress?.done ?? 0} color="text-info" />
+                        <StatBadge label="AI Queue" value={queueSize} color="text-warning" />
                     </div>
 
                     {/* Always present (empty until the file list is known) so the widget keeps its height */}
                     <div className="space-y-1">
-                        <div className="h-1.5 bg-gray-900 rounded-full overflow-hidden" role="progressbar" aria-label="Scan progress" aria-valuemin={0} aria-valuemax={progress?.total ?? 0} aria-valuenow={progress?.done ?? 0}>
-                            <div className="h-full bg-blue-500 transition-all duration-300" style={{ width: `${scanPercent(progress)}%` }} />
+                        <div className="h-1.5 bg-surface-0 rounded-full overflow-hidden" role="progressbar" aria-label="Scan progress" aria-valuemin={0} aria-valuemax={progress?.total ?? 0} aria-valuenow={progress?.done ?? 0}>
+                            <div className="h-full bg-info transition-all duration-300" style={{ width: `${scanPercent(progress)}%` }} />
                         </div>
-                        <p className="text-[10px] text-gray-500 truncate min-h-[1rem]">{isActive && progress ? describeScanProgress(progress, elapsedMs) : ''}</p>
+                        <p className="text-[10px] text-text-tertiary truncate min-h-[1rem]">{isActive && progress ? describeScanProgress(progress, elapsedMs) : ''}</p>
                     </div>
 
                     {/* These rows are always there (with a dash until known): rows that come and go change the widget's height and push every card below it */}
@@ -77,12 +77,12 @@ export default function ScanEntertainmentWidget({ memories }: ScanEntertainmentW
                         <StatBadge
                             label="Faces Found"
                             value={scanMetrics && scanMetrics.scan > 0 ? `${Math.round(scanMetrics.scan)}ms` : '—'}
-                            color="text-green-400"
+                            color="text-success"
                         />
-                        <StatBadge label="Avg Speed" value={avgTime ?? '—'} color="text-purple-400" />
+                        <StatBadge label="Avg Speed" value={avgTime ?? '—'} color="text-accent" />
                     </div>
 
-                    <p className={`text-xs text-gray-400 mt-2 ${isActive ? 'invisible' : ''}`}>
+                    <p className={`text-xs text-text-secondary mt-2 ${isActive ? 'invisible' : ''}`}>
                         Scan finished! This panel will hide shortly.
                     </p>
                 </div>
@@ -90,7 +90,7 @@ export default function ScanEntertainmentWidget({ memories }: ScanEntertainmentW
                 {/* Random Flashback */}
                 <div>
                     {flashbackPhoto ? (
-                        <div className="relative rounded-md overflow-hidden bg-gray-900">
+                        <div className="relative rounded-md overflow-hidden bg-surface-0">
                             <img
                                 src={`local-resource://${encodeURIComponent(flashbackPhoto.preview_cache_path || flashbackPhoto.file_path)}?width=300`}
                                 alt=""
@@ -99,14 +99,14 @@ export default function ScanEntertainmentWidget({ memories }: ScanEntertainmentW
                                 decoding="async"
                             />
                             <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent px-2 py-1.5">
-                                <span className="text-xs text-gray-200">
+                                <span className="text-xs text-text-primary">
                                     Memory from {flashbackPhoto.year}
                                 </span>
                             </div>
                         </div>
                     ) : (
-                        <div className="flex items-center justify-center h-32 bg-gray-900 rounded-md">
-                            <p className="text-xs text-gray-500">Scanning your library...</p>
+                        <div className="flex items-center justify-center h-32 bg-surface-0 rounded-md">
+                            <p className="text-xs text-text-tertiary">Scanning your library...</p>
                         </div>
                     )}
                 </div>
@@ -117,9 +117,9 @@ export default function ScanEntertainmentWidget({ memories }: ScanEntertainmentW
 
 function StatBadge({ label, value, color }: { label: string; value: string | number; color: string }) {
     return (
-        <div className="bg-gray-900/50 rounded-md px-3 py-2">
+        <div className="bg-surface-0/50 rounded-md px-3 py-2">
             <div className={`text-sm font-bold ${color}`}>{value}</div>
-            <div className="text-[10px] text-gray-500">{label}</div>
+            <div className="text-[10px] text-text-tertiary">{label}</div>
         </div>
     );
 }

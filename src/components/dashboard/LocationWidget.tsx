@@ -83,14 +83,14 @@ export default function LocationWidget({ clusters }: LocationWidgetProps) {
     };
 
     return (
-        <div className="bg-gray-800/50 rounded-xl border border-gray-700 p-4">
+        <div className="bg-surface-1/50 rounded-xl border border-border p-4">
             <div className="flex items-center justify-between mb-3">
                 <div>
-                    <h3 className="text-sm font-semibold text-white flex items-center gap-2">
+                    <h3 className="text-sm font-semibold text-text-primary flex items-center gap-2">
                         <span className="text-lg">🌍</span>
                         Photo Locations
                     </h3>
-                    <p className="text-xs text-gray-500 mt-0.5">
+                    <p className="text-xs text-text-tertiary mt-0.5">
                         {clusters.length > 0
                             ? `${totalPhotosWithGps.toLocaleString()} photos across ${clusters.length} locations`
                             : 'Where your photos were taken'
@@ -102,8 +102,8 @@ export default function LocationWidget({ clusters }: LocationWidgetProps) {
             {clusters.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-8 text-center">
                     <span className="text-3xl mb-2 opacity-50">📍</span>
-                    <p className="text-sm text-gray-400">No GPS data found in your library</p>
-                    <p className="text-xs text-gray-600 mt-1">Photos with GPS coordinates will appear here as location dots</p>
+                    <p className="text-sm text-text-secondary">No GPS data found in your library</p>
+                    <p className="text-xs text-text-tertiary mt-1">Photos with GPS coordinates will appear here as location dots</p>
                 </div>
             ) : (
                 <div className="relative">
@@ -169,7 +169,7 @@ export default function LocationWidget({ clusters }: LocationWidgetProps) {
                     {/* Tooltip */}
                     {hoveredCluster && (
                         <div
-                            className="absolute z-20 px-2 py-1 bg-gray-900 border border-gray-600 rounded text-xs text-white shadow-lg pointer-events-none whitespace-nowrap"
+                            className="absolute z-20 px-2 py-1 bg-surface-0 border border-border-strong rounded text-xs text-text-primary shadow-lg pointer-events-none whitespace-nowrap"
                             style={{
                                 left: `${tooltipPos.x}px`,
                                 top: `${tooltipPos.y - 24}px`,
@@ -177,7 +177,7 @@ export default function LocationWidget({ clusters }: LocationWidgetProps) {
                             }}
                         >
                             <span className="font-medium">{hoveredCluster.photoCount} photo{hoveredCluster.photoCount !== 1 ? 's' : ''}</span>
-                            <span className="text-gray-400 ml-1">
+                            <span className="text-text-secondary ml-1">
                                 ({hoveredCluster.lat.toFixed(1)}°, {hoveredCluster.lng.toFixed(1)}°)
                             </span>
                         </div>
@@ -185,11 +185,11 @@ export default function LocationWidget({ clusters }: LocationWidgetProps) {
 
                     {/* Color legend */}
                     <div className="flex items-center justify-between mt-2 px-1">
-                        <span className="text-[10px] text-gray-500">Fewer photos</span>
+                        <span className="text-[10px] text-text-tertiary">Fewer photos</span>
                         <div className="h-1.5 w-24 rounded-full mx-2" style={{
                             background: 'linear-gradient(to right, #3B82F6, #F59E0B)',
                         }} />
-                        <span className="text-[10px] text-gray-500">More photos</span>
+                        <span className="text-[10px] text-text-tertiary">More photos</span>
                     </div>
                 </div>
             )}

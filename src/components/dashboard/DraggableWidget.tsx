@@ -101,13 +101,13 @@ export default function DraggableWidget({ id, children, colSpan, onResize, resiz
                 containerRef.current = node;
             }}
             style={style}
-            className={`${colSpan} relative group ${isDragging ? 'ring-2 ring-indigo-500 rounded-lg' : ''} ${isResizing ? 'ring-2 ring-amber-400 rounded-lg' : ''}`}
+            className={`${colSpan} relative group ${isDragging ? 'ring-2 ring-accent rounded-lg' : ''} ${isResizing ? 'ring-2 ring-warning rounded-lg' : ''}`}
         >
             {/* Drag handle */}
             <button
                 {...attributes}
                 {...listeners}
-                className="absolute top-2 right-2 z-10 p-1.5 rounded-md bg-gray-800/80 text-gray-500 opacity-0 group-hover:opacity-100 hover:text-white hover:bg-gray-700 transition-all cursor-grab active:cursor-grabbing"
+                className="absolute top-2 right-2 z-10 p-1.5 rounded-md bg-surface-1/80 text-text-tertiary opacity-0 group-hover:opacity-100 hover:text-text-primary hover:bg-surface-3 transition-all cursor-grab active:cursor-grabbing"
                 aria-label={`Drag to reorder ${id} widget`}
                 title="Drag to reorder"
             >
@@ -123,7 +123,7 @@ export default function DraggableWidget({ id, children, colSpan, onResize, resiz
                     className="absolute bottom-1 right-1 z-10 w-4 h-4 opacity-0 group-hover:opacity-100 cursor-se-resize transition-opacity"
                     title="Drag to resize"
                 >
-                    <svg viewBox="0 0 16 16" fill="none" className="w-full h-full text-gray-500 hover:text-white transition-colors">
+                    <svg viewBox="0 0 16 16" fill="none" className="w-full h-full text-text-tertiary hover:text-text-primary transition-colors">
                         <path d="M14 2L2 14M14 6L6 14M14 10L10 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
                     </svg>
                 </div>

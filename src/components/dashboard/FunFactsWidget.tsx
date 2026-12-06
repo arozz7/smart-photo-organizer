@@ -12,12 +12,12 @@ interface FunFactsWidgetProps {
 
 export default function FunFactsWidget({ fact, onRefresh }: FunFactsWidgetProps) {
     return (
-        <div className="bg-gray-800 rounded-lg border border-gray-700 p-6">
+        <div className="bg-surface-1 rounded-lg border border-border p-6">
             <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-semibold text-white">Fun Fact</h3>
+                <h3 className="text-lg font-semibold text-text-primary">Fun Fact</h3>
                 <button
                     onClick={onRefresh}
-                    className="p-1.5 rounded-md text-gray-400 hover:text-white hover:bg-gray-700 transition-colors"
+                    className="p-1.5 rounded-md text-text-secondary hover:text-text-primary hover:bg-surface-3 transition-colors"
                     title="Show another fact"
                 >
                     <ReloadIcon className="w-4 h-4" />
@@ -26,7 +26,7 @@ export default function FunFactsWidget({ fact, onRefresh }: FunFactsWidgetProps)
 
             <div className="flex items-center gap-3 min-h-[48px]">
                 <span className="text-2xl flex-shrink-0">💡</span>
-                <p className="text-sm text-gray-300 leading-relaxed">
+                <p className="text-sm text-text-secondary leading-relaxed">
                     {fact?.text || 'Loading...'}
                 </p>
             </div>
