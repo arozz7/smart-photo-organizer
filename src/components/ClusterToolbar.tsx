@@ -120,7 +120,7 @@ export function ClusterToolbarButton({
     const variants = {
         default: 'bg-surface-1/50 hover:bg-surface-3 text-text-secondary border-border',
         primary: 'bg-accent-subtle hover:bg-accent-subtle text-accent border-accent/30',
-        danger: 'bg-danger/20 hover:bg-danger/30 text-danger border-danger/30'
+        danger: 'bg-danger/20 hover:bg-danger/15 text-danger border-danger/30'
     };
 
     return (

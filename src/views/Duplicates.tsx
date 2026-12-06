@@ -218,9 +218,9 @@ export default function Duplicates() {
 
 function StatPill({ label, value, color }: { label: string; value: number; color: 'red' | 'yellow' | 'green' }) {
     const colors = {
-        red: 'bg-danger/40 text-danger border-danger',
-        yellow: 'bg-warning/40 text-warning border-warning',
-        green: 'bg-success/40 text-success border-success',
+        red: 'bg-danger/10 text-danger border-danger',
+        yellow: 'bg-warning/10 text-warning border-warning',
+        green: 'bg-success/10 text-success border-success',
     }
     return (
         <div className={`flex items-center gap-2 px-3 py-1 rounded-full border text-xs ${colors[color]}`}>

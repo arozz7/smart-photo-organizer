@@ -39,7 +39,7 @@ export function QueueStatusBar() {
                 {isCoolingDown && (
                     <button
                         onClick={skipCooldown}
-                        className="px-3 py-1 bg-warning/50 text-warning text-sm rounded hover:bg-warning/50 border border-warning/50"
+                        className="px-3 py-1 bg-warning/10 text-warning text-sm rounded hover:bg-warning/15 border border-warning/50"
                     >
                         Skip Wait
                     </button>
@@ -67,7 +67,7 @@ export function QueueStatusBar() {
                                 }
                             })
                         }}
-                        className="px-4 py-2 rounded font-medium transition-colors border bg-danger/50 hover:bg-danger text-danger border-danger"
+                        className="px-4 py-2 rounded font-medium transition-colors border bg-danger/10 hover:bg-danger/15 text-danger border-danger"
                     >
                         Clear
                     </button>

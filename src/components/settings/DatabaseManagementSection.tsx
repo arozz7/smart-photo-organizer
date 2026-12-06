@@ -33,7 +33,7 @@ export default function DatabaseManagementSection() {
                             disabled={clearing}
                             className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${clearing
                                 ? 'bg-surface-3 cursor-not-allowed opacity-50'
-                                : 'bg-danger hover:bg-danger/90 text-surface-0'
+                                : 'bg-danger/10 hover:bg-danger/15 text-danger border border-danger'
                                 }`}
                         >
                             {clearing ? 'Clearing...' : 'Clear Tags'}
@@ -58,7 +58,7 @@ export default function DatabaseManagementSection() {
                     </div>
 
                     {message && (
-                        <div className={`p-3 rounded text-sm ${message.includes('Success') ? 'bg-success/50 text-success' : 'bg-danger/50 text-danger'}`}>
+                        <div className={`p-3 rounded text-sm ${message.includes('Success') ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'}`}>
                             {message}
                         </div>
                     )}
@@ -76,7 +76,7 @@ export default function DatabaseManagementSection() {
                             </button>
                             <button
                                 onClick={() => setShowResetConfirm(true)}
-                                className="px-4 py-2 rounded-md text-sm font-medium bg-danger/80 hover:bg-danger text-danger border border-danger"
+                                className="px-4 py-2 rounded-md text-sm font-medium bg-danger/10 hover:bg-danger/15 text-danger border border-danger"
                             >
                                 Factory Reset
                             </button>

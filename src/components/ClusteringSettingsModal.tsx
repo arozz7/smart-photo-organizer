@@ -187,7 +187,7 @@ const ClusteringSettingsModal: React.FC<ClusteringSettingsModalProps> = ({ open,
                                     }
                                 }}
                                 disabled={loading}
-                                className="w-full px-4 py-2 bg-danger/10 hover:bg-danger/20 border border-danger/30 text-danger rounded text-xs font-medium transition-colors flex items-center justify-center gap-2"
+                                className="w-full px-4 py-2 bg-danger/10 hover:bg-danger/15 border border-danger/30 text-danger rounded text-xs font-medium transition-colors flex items-center justify-center gap-2"
                             >
                                 {loading && <div className="animate-spin h-3 w-3 border-2 border-current border-t-transparent rounded-full" />}
                                 Rebuild Face Search Index

@@ -198,7 +198,7 @@ const ClusterRow = memo(({
                             <ActionTooltip label="Accept (A)">
                                 <button
                                     onClick={() => onNameGroup(faceIds, suggestion.personName || suggestion.person.name, true)}
-                                    className="p-1.5 text-success hover:bg-success/10 rounded-lg transition-colors"
+                                    className="p-1.5 text-success hover:bg-success/15 rounded-lg transition-colors"
                                 >
                                     <CheckIcon className="w-5 h-5" />
                                 </button>

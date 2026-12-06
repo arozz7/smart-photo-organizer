@@ -182,7 +182,7 @@ export default function AllFacesModal({ isOpen, onClose, personId, personName, o
                         <button
                             onClick={() => setShowUnconfirmedOnly(!showUnconfirmedOnly)}
                             className={`px-3 py-1.5 text-sm font-medium rounded-lg transition-colors border ${showUnconfirmedOnly
-                                ? 'text-warning bg-warning/30 border-warning/50 hover:bg-warning/50'
+                                ? 'text-warning bg-warning/10 border-warning/50 hover:bg-warning/15'
                                 : 'text-text-secondary bg-surface-2/50 border-border-strong hover:bg-surface-3'
                                 }`}
                         >

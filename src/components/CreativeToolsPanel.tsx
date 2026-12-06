@@ -418,13 +418,13 @@ export default function CreativeToolsPanel() {
 
             {/* Error banner */}
             {state.error && (
-                <div className="px-4 py-2 rounded-md bg-danger/50 border border-danger text-danger text-sm flex-shrink-0">
+                <div className="px-4 py-2 rounded-md bg-danger/10 border border-danger text-danger text-sm flex-shrink-0">
                     {state.error}
                 </div>
             )}
 
             {state.capabilities && !state.capabilities.model_ready && (
-                <div className="px-4 py-2.5 rounded-md bg-warning/40 border border-warning text-warning text-sm flex-shrink-0">
+                <div className="px-4 py-2.5 rounded-md bg-warning/10 border border-warning text-warning text-sm flex-shrink-0">
                     {state.capabilities.transformers_compatible === false
                         ? <span>SAM 3 requires transformers 5.0 dev — run: <code className="bg-black/30 px-1 rounded font-mono text-warning text-xs select-all">{state.capabilities.install_hint ?? 'pip install git+https://github.com/huggingface/transformers.git'}</code></span>
                         : !state.capabilities.model_file_present
@@ -529,7 +529,7 @@ export default function CreativeToolsPanel() {
                                 <button onClick={unionAllMasks} className="px-2.5 py-1 rounded-md text-xs bg-surface-2 text-accent hover:bg-surface-3 transition-colors" title="Merge all instances into a single mask">Union All</button>
                             )}
                             {canEdit && (
-                                <button onClick={enterEditMask} className="px-2.5 py-1 rounded-md text-xs bg-surface-2 text-warning hover:bg-warning/40 hover:text-warning transition-colors" title="Paint or erase the mask pixel-by-pixel">✏ Edit Mask</button>
+                                <button onClick={enterEditMask} className="px-2.5 py-1 rounded-md text-xs bg-surface-2 text-warning hover:bg-warning/15 hover:text-warning transition-colors" title="Paint or erase the mask pixel-by-pixel">✏ Edit Mask</button>
                             )}
                         </div>
                     )}

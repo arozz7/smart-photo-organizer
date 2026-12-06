@@ -205,7 +205,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ open, onOpenChange }) => 
                                         <h3 className="text-lg font-semibold text-info">Detection & Recognition</h3>
                                         <button
                                             onClick={() => setDownloaderOpen(true)}
-                                            className="flex items-center gap-2 px-3 py-1 bg-info/20 hover:bg-info/30 text-info rounded text-xs transition-colors font-medium border border-info/30"
+                                            className="flex items-center gap-2 px-3 py-1 bg-info/20 hover:bg-info/15 text-info rounded text-xs transition-colors font-medium border border-info/30"
                                         >
                                             <DownloadIcon className="w-3 h-3" />
                                             Manage Models
@@ -421,7 +421,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ open, onOpenChange }) => 
                                                     <label className="text-sm font-medium text-text-secondary">Max Tagging Tokens</label>
                                                     <InfoTooltip text="Maximum length of the generated description/tags. 100 is usually enough for concise tags." />
                                                 </div>
-                                                <span className="text-xs text-info font-mono bg-info/30 px-2 py-0.5 rounded border border-info/20">{settings.vlmMaxTokens}</span>
+                                                <span className="text-xs text-info font-mono bg-info/10 px-2 py-0.5 rounded border border-info/20">{settings.vlmMaxTokens}</span>
                                             </div>
                                             <input
                                                 type="number"
@@ -498,7 +498,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ open, onOpenChange }) => 
                                     <div className="border-t border-border pt-6 mt-2">
                                         <button
                                             onClick={handleReset}
-                                            className="w-full px-4 py-3 bg-surface-1 border border-border-strong hover:bg-danger/30 hover:border-danger hover:text-danger rounded text-sm transition text-text-secondary"
+                                            className="w-full px-4 py-3 bg-surface-1 border border-border-strong hover:bg-danger/15 hover:border-danger hover:text-danger rounded text-sm transition text-text-secondary"
                                         >
                                             Reset All Settings to Defaults
                                         </button>
@@ -560,7 +560,7 @@ const SettingSlider: React.FC<{
                     <label className="text-sm font-medium text-text-secondary">{label}</label>
                     <InfoTooltip text={tooltip} />
                 </div>
-                <span className="text-xs text-info font-mono bg-info/30 px-2 py-0.5 rounded border border-info/20">
+                <span className="text-xs text-info font-mono bg-info/10 px-2 py-0.5 rounded border border-info/20">
                     {step % 1 === 0 ? safeValue.toFixed(0) : safeValue.toFixed(2)}
                 </span>
             </div>

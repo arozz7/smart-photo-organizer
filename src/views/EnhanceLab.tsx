@@ -183,13 +183,13 @@ export default function EnhanceLab() {
                     </button>
 
                     {error && (
-                        <div className="bg-danger/50 border border-danger/50 text-danger p-3 rounded text-xs">
+                        <div className="bg-danger/10 border border-danger/50 text-danger p-3 rounded text-xs">
                             {error}
                             {(error.includes('not found') || error.includes('Model')) && (
                                 <button
                                     onClick={handleDownloadModel}
                                     disabled={modelLoading}
-                                    className="mt-2 w-full bg-danger hover:bg-danger/90 py-1 rounded text-surface-0 flex items-center justify-center gap-2"
+                                    className="mt-2 w-full bg-danger/10 hover:bg-danger/15 border border-danger text-danger py-1 rounded flex items-center justify-center gap-2"
                                 >
                                     {modelLoading ? <RotateCwIcon className="animate-spin" /> : <DownloadIcon />}
                                     Download Model Weights

@@ -206,7 +206,7 @@ export default function OutlierReviewModal({
                                     <span className="text-2xl">🔍</span>
                                     {isAuditMode ? 'Audit Confirmed Faces' : 'Potentially Misassigned Faces'}
                                     {isAuditMode && (
-                                        <span className="px-2 py-0.5 text-xs font-bold text-warning bg-warning/80 rounded uppercase tracking-wider">
+                                        <span className="px-2 py-0.5 text-xs font-bold text-warning bg-warning/10 rounded uppercase tracking-wider">
                                             Audit Mode
                                         </span>
                                     )}
@@ -237,7 +237,7 @@ export default function OutlierReviewModal({
                                     <button
                                         onClick={() => setShowUnconfirmedOnly(!showUnconfirmedOnly)}
                                         className={`px-3 py-1.5 text-sm font-medium rounded-lg transition-colors border ${showUnconfirmedOnly
-                                            ? 'text-warning bg-warning/30 border-warning/50 hover:bg-warning/50'
+                                            ? 'text-warning bg-warning/10 border-warning/50 hover:bg-warning/15'
                                             : 'text-text-secondary bg-surface-1/50 border-border hover:bg-surface-2'
                                             }`}
                                     >

@@ -95,7 +95,7 @@ export default function PreviewManager() {
                 <button
                     disabled={loading}
                     onClick={() => handleCleanup(0)}
-                    className="px-3 py-1.5 rounded text-xs font-medium bg-danger/40 hover:bg-danger/60 text-danger border border-danger/50 transition-colors"
+                    className="px-3 py-1.5 rounded text-xs font-medium bg-danger/10 hover:bg-danger/15 text-danger border border-danger/50 transition-colors"
                 >
                     Clear All
                 </button>

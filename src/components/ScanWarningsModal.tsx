@@ -41,7 +41,7 @@ function RepairProgress({ state, onRetry }: RepairProgressProps) {
 
     if (state.status === 'unrepairable') {
         return (
-            <span className="inline-flex items-center gap-1 text-xs text-warning bg-warning/30 border border-warning/40 rounded px-2 py-0.5">
+            <span className="inline-flex items-center gap-1 text-xs text-warning bg-warning/10 border border-warning/40 rounded px-2 py-0.5">
                 🚫 Unrepairable
             </span>
         )
@@ -163,7 +163,7 @@ function RepairRowActions({
             )}
             <button
                 onClick={() => onOpenFile(err.file_path)}
-                className="p-1.5 text-info hover:bg-info/20 rounded"
+                className="p-1.5 text-info hover:bg-info/15 rounded"
                 title="Show in Folder"
             >
                 📂
@@ -179,7 +179,7 @@ function RepairRowActions({
             <button
                 onClick={() => onDelete(err.id, true)}
                 disabled={deleting === err.id || isActive}
-                className="p-1.5 text-danger hover:bg-danger/20 rounded disabled:opacity-30"
+                className="p-1.5 text-danger hover:bg-danger/15 rounded disabled:opacity-30"
                 title="Delete File Permanently"
             >
                 🗑️

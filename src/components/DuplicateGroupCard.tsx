@@ -101,8 +101,8 @@ export default function DuplicateGroupCard({ group, onResolved }: Props) {
     }
 
     const typeBadge = group.type === 'exact'
-        ? <span className="px-2 py-0.5 rounded text-xs font-semibold bg-danger/60 text-danger border border-danger">Exact</span>
-        : <span className="px-2 py-0.5 rounded text-xs font-semibold bg-warning/60 text-warning border border-warning">Similar</span>
+        ? <span className="px-2 py-0.5 rounded text-xs font-semibold bg-danger/10 text-danger border border-danger">Exact</span>
+        : <span className="px-2 py-0.5 rounded text-xs font-semibold bg-warning/10 text-warning border border-warning">Similar</span>
 
     return (
         <div className="bg-surface-1 border border-border rounded-lg overflow-hidden">

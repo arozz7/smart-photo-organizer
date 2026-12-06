@@ -147,7 +147,7 @@ export function FaceDataHealthCard() {
                         </button>
                         <button
                             onClick={stop}
-                            className="px-3 py-2 bg-danger/40 hover:bg-danger/60 text-danger rounded-lg text-sm font-medium border border-danger/50"
+                            className="px-3 py-2 bg-danger/10 hover:bg-danger/15 text-danger rounded-lg text-sm font-medium border border-danger/50"
                         >
                             Cancel
                         </button>

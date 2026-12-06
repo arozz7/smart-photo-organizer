@@ -69,7 +69,7 @@ function SuggestionRow({ row, selected, busy, onToggle, onAssignTo, onViewPhoto 
                         <button
                             onClick={() => onAssignTo(row.faceId, row.also!.personId)}
                             disabled={busy}
-                            className="px-2 py-0.5 text-xs rounded bg-warning/20 hover:bg-warning/30 text-warning disabled:opacity-50"
+                            className="px-2 py-0.5 text-xs rounded bg-warning/20 hover:bg-warning/15 text-warning disabled:opacity-50"
                         >
                             It&apos;s {row.also.name}
                         </button>

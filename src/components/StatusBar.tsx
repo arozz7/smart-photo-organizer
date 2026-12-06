@@ -106,8 +106,8 @@ export default function StatusBar() {
                     onClick={() => setIsPaused(!isPaused)}
                     aria-label={isPaused ? 'Resume AI processing' : 'Pause AI processing'}
                     className={`px-3 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider flex items-center gap-2 border ${isPaused
-                        ? 'bg-warning/10 text-warning border-warning/30 hover:bg-warning/20'
-                        : 'bg-success/10 text-success border-success/30 hover:bg-success/20'
+                        ? 'bg-warning/10 text-warning border-warning/30 hover:bg-warning/15'
+                        : 'bg-success/10 text-success border-success/30 hover:bg-success/15'
                         }`}
                 >
                     {isPaused ? (

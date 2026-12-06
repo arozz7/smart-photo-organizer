@@ -392,7 +392,7 @@ export default function Library() {
                         scanErrors.length > 0 && (
                             <button
                                 onClick={() => setShowErrors(true)}
-                                className="flex items-center gap-1.5 px-2 py-1 bg-danger/50 hover:bg-danger/80 border border-danger/50 rounded transition-colors text-danger"
+                                className="flex items-center gap-1.5 px-2 py-1 bg-danger/10 hover:bg-danger/15 border border-danger/50 rounded transition-colors text-danger"
                                 title={`${scanErrors.length} scanning errors`}
                             >
                                 <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">

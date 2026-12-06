@@ -79,7 +79,7 @@ export default function FactoryResetModal({ onClose }: FactoryResetModalProps) {
                         <button
                             onClick={handleFactoryReset}
                             disabled={resetInput !== 'RESET'}
-                            className="px-4 py-2 rounded bg-danger hover:bg-danger/90 text-surface-0 disabled:opacity-50 disabled:cursor-not-allowed font-bold"
+                            className="px-4 py-2 rounded bg-danger/10 hover:bg-danger/15 text-danger border border-danger disabled:opacity-50 disabled:cursor-not-allowed font-bold"
                         >
                             Confirm Reset
                         </button>

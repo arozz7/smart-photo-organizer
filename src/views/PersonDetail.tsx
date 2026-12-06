@@ -171,7 +171,7 @@ const PersonDetail = () => {
                         </div>
                         <button
                             onClick={dismissAllAlerts}
-                            className="text-xs text-danger/60 hover:text-danger px-2 py-1 rounded hover:bg-danger/30 transition-colors"
+                            className="text-xs text-danger/60 hover:text-danger px-2 py-1 rounded hover:bg-danger/15 transition-colors"
                         >
                             Dismiss All
                         </button>
@@ -184,7 +184,7 @@ const PersonDetail = () => {
                                 </p>
                                 <button
                                     onClick={() => dismissAlert(alert.id)}
-                                    className="ml-2 p-1 text-danger/60 hover:text-danger hover:bg-danger/30 rounded transition-colors shrink-0"
+                                    className="ml-2 p-1 text-danger/60 hover:text-danger hover:bg-danger/15 rounded transition-colors shrink-0"
                                     title="Dismiss"
                                 >
                                     <XIcon className="w-4 h-4" />
@@ -225,7 +225,7 @@ const PersonDetail = () => {
                         {person.cover_face_id ? (
                             <button
                                 onClick={onUnpinCover}
-                                className="p-2 text-warning hover:bg-warning/10 rounded-lg transition-colors"
+                                className="p-2 text-warning hover:bg-warning/15 rounded-lg transition-colors"
                                 title="Unpin Cover Photo (Revert to Auto)"
                             >
                                 <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">

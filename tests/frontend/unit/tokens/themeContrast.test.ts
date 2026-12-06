@@ -80,6 +80,13 @@ describe.each(['graphite', 'sand'])('%s theme', theme => {
         for (const share of [0.06, 0.1]) expect(contrast(color('danger'), mix(panel, color('danger'), share))).toBeGreaterThanOrEqual(4.5);
     });
 
+    it.each(['surface-0', 'surface-1'])('keeps every status colour readable as text on its own 10 percent tint (rest) and 15 percent tint (hover) over %s', surface => {
+        // Not over surface-2: on Sand its beige leaves no room for a visible tint that stays readable, so raised cards use a border and text only.
+        for (const status of STATUSES) {
+            for (const share of [0.1, 0.15]) expect(contrast(color(status), mix(color(surface), color(status), share)), `${status} at ${share} on ${surface}`).toBeGreaterThanOrEqual(4.5);
+        }
+    });
+
     it.each(SURFACES)('keeps control outlines (border-strong) visible, 3:1, on %s', surface => {
         expect(ratio('border-strong', surface)).toBeGreaterThanOrEqual(3);
     });

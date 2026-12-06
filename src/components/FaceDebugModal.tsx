@@ -223,7 +223,7 @@ const FaceDebugModal: React.FC<FaceDebugModalProps> = ({ isOpen, onClose, faceId
                                     <button
                                         onClick={loadSuggestions}
                                         disabled={loadingSuggestions}
-                                        className="px-3 py-1.5 bg-success/20 hover:bg-success/30 text-success border border-success/30 rounded text-xs transition-colors disabled:opacity-50"
+                                        className="px-3 py-1.5 bg-success/20 hover:bg-success/15 text-success border border-success/30 rounded text-xs transition-colors disabled:opacity-50"
                                     >
                                         {loadingSuggestions ? 'Checking...' : 'Check Named Persons'}
                                     </button>
@@ -336,7 +336,7 @@ const FaceDebugModal: React.FC<FaceDebugModalProps> = ({ isOpen, onClose, faceId
                                     <button
                                         onClick={runDebugCluster}
                                         disabled={loading || loadingSuggestions}
-                                        className="px-3 py-1.5 bg-warning/20 hover:bg-warning/30 text-warning border border-warning/30 rounded text-xs transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                        className="px-3 py-1.5 bg-warning/20 hover:bg-warning/15 text-warning border border-warning/30 rounded text-xs transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                                     >
                                         {loading ? 'Running...' : 'Run DBSCAN Debug'}
                                     </button>
@@ -443,7 +443,7 @@ const FaceDebugModal: React.FC<FaceDebugModalProps> = ({ isOpen, onClose, faceId
                             <button
                                 onClick={loadSuggestions}
                                 disabled={loadingSuggestions || loading}
-                                className="px-3 py-1.5 bg-success/20 hover:bg-success/30 text-success border border-success/30 rounded text-xs transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="px-3 py-1.5 bg-success/20 hover:bg-success/15 text-success border border-success/30 rounded text-xs transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                                 {loadingSuggestions ? 'Checking...' : (hasSearched ? 'Check Again' : 'Check Named Persons')}
                             </button>

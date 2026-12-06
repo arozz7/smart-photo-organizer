@@ -78,7 +78,7 @@ export default function ScanErrorsModal({ onClose }: ScanErrorsModalProps) {
                             retryErrors()
                             onClose()
                         }}
-                        className="px-4 py-2 bg-danger hover:bg-danger/90 text-surface-0 rounded text-sm transition-colors font-medium flex items-center gap-2"
+                        className="px-4 py-2 bg-danger/10 hover:bg-danger/15 text-danger border border-danger rounded text-sm transition-colors font-medium flex items-center gap-2"
                     >
                         <RefreshCwIcon className="h-4 w-4" />
                         Retry All

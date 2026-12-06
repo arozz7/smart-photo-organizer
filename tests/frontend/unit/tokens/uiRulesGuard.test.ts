@@ -35,6 +35,12 @@ describe('interface rules', () => {
         expect(rule).toMatch(/outline:\s*2px solid var\(--accent\)\s*!important/);
         expect(index).not.toMatch(/@layer base\s*[{]\s*\*:focus-visible/);
     });
+    it('never puts a status colour as text on a strong fill of the same colour (red on red)', () => {
+        const strong = String.raw`(?:/(?:[3-9]\d|100))?(?![\w/-])`;
+        const clash = new RegExp(String.raw`bg-(danger|warning|success|info)${strong}[^\n]*\btext-\1\b|\btext-(danger|warning|success|info)\b[^\n]*bg-\2${strong}`);
+        expect(filesMatching(clash)).toEqual([]);
+    });
+
     it('uses lucide for icons, not the old Radix icon set', () => {
         expect(filesMatching(/@radix-ui\/react-icons/)).toEqual([]);
         expect(index).toMatch(/svg\.lucide:not\(\[class\*="w-"\]\)/);

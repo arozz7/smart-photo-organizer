@@ -4,9 +4,9 @@ import { SearchIndexStatus } from './SearchIndexStatus'
 import { SoftwareStatus } from './SoftwareStatus'
 
 const MODES = {
-    GPU: { symbol: '✓', color: 'bg-success text-success border-success' },
+    GPU: { symbol: '✓', color: 'bg-success/10 text-success border-success' },
     CPU: { symbol: '', color: 'bg-surface-2 text-text-primary border-border-strong' },
-    SAFE_MODE: { symbol: '!', color: 'bg-warning text-warning border-warning' },
+    SAFE_MODE: { symbol: '!', color: 'bg-warning/10 text-warning border-warning' },
     UNKNOWN: { symbol: '', color: 'bg-surface-2 text-text-secondary border-border-strong' },
 }
 

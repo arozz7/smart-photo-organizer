@@ -292,7 +292,7 @@ export default function Compose() {
                         )}
 
                         {state.error && (
-                            <div className="absolute bottom-4 left-4 right-4 px-3 py-2 rounded-md bg-danger/80 border border-danger text-danger text-sm">
+                            <div className="absolute bottom-4 left-4 right-4 px-3 py-2 rounded-md bg-danger/10 border border-danger text-danger text-sm">
                                 {state.error}
                             </div>
                         )}

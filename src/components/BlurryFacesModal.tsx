@@ -518,7 +518,7 @@ const BlurryFacesModal: React.FC<BlurryFacesModalProps> = ({ open, onOpenChange,
                                                             setPotentialMatches(prev => prev.filter(pm => !ids.includes(pm.faceId)));
                                                             if (potentialMatches.length - ids.length <= 0) setShowMatchModal(false);
                                                         }}
-                                                        className="text-xs bg-danger/50 hover:bg-danger text-danger px-3 py-1.5 rounded flex items-center gap-2 transition-colors"
+                                                        className="text-xs bg-danger/10 hover:bg-danger/15 text-danger px-3 py-1.5 rounded flex items-center gap-2 transition-colors"
                                                     >
                                                         <Trash2Icon /> Ignore All
                                                     </button>
@@ -553,7 +553,7 @@ const BlurryFacesModal: React.FC<BlurryFacesModalProps> = ({ open, onOpenChange,
                                                             </div>
                                                             <button
                                                                 onClick={() => confirmMatch(pm.faceId, pm.match.personName)}
-                                                                className="p-1.5 bg-success/20 hover:bg-success/90 text-success hover:text-text-primary rounded transition-colors"
+                                                                className="p-1.5 bg-success/20 hover:bg-success/15 text-success hover:text-text-primary rounded transition-colors"
                                                                 title="Confirm Match"
                                                             >
                                                                 <CheckIcon className="w-4 h-4" />
