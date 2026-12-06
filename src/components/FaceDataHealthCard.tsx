@@ -32,7 +32,7 @@ function ProgressBar({ label, percent }: { label: string; percent: number }) {
             <span className="w-24 text-sm text-text-secondary truncate">{label}</span>
             <div className="flex-1 bg-surface-2 rounded-full h-2.5 relative">
                 <div
-                    className={`h-2.5 rounded-full transition-all duration-500 ${barColor}`}
+                    className={`h-2.5 rounded-full transition duration-500 ${barColor}`}
                     style={{ width: `${Math.min(percent, 100)}%` }}
                 />
             </div>
@@ -176,7 +176,7 @@ export function FaceDataHealthCard() {
                     </div>
                     <div className="w-full bg-surface-2 rounded-full h-2">
                         <div
-                            className="bg-accent h-2 rounded-full transition-all duration-300"
+                            className="bg-accent h-2 rounded-full transition duration-300"
                             style={{ width: `${status.percentage}%` }}
                         />
                     </div>

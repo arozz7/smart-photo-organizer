@@ -74,7 +74,7 @@ const GroupNamingModal: React.FC<GroupNamingModalProps> = ({ open, onOpenChange,
                             {faces.map(face => (
                                 <div
                                     key={face.id}
-                                    className={`relative aspect-square rounded-lg overflow-hidden cursor-pointer border-2 transition-all ${selectedIds.has(face.id) ? 'border-accent ring-2 ring-accent/30' : 'border-border opacity-50 grayscale'}`}
+                                    className={`relative aspect-square rounded-lg overflow-hidden cursor-pointer border-2 transition ${selectedIds.has(face.id) ? 'border-accent ring-2 ring-accent/30' : 'border-border opacity-50 grayscale'}`}
                                     onClick={() => toggleSelection(face.id)}
                                 >
                                     <FaceThumbnail

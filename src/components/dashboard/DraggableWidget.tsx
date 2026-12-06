@@ -107,7 +107,7 @@ export default function DraggableWidget({ id, children, colSpan, onResize, resiz
             <button
                 {...attributes}
                 {...listeners}
-                className="absolute top-2 right-2 z-10 p-1.5 rounded-md bg-surface-1/80 text-text-tertiary opacity-0 group-hover:opacity-100 hover:text-text-primary hover:bg-surface-3 transition-all cursor-grab active:cursor-grabbing"
+                className="absolute top-2 right-2 z-10 p-1.5 rounded-md bg-surface-1/80 text-text-tertiary opacity-0 group-hover:opacity-100 hover:text-text-primary hover:bg-surface-3 transition cursor-grab active:cursor-grabbing"
                 aria-label={`Drag to reorder ${id} widget`}
                 title="Drag to reorder"
             >

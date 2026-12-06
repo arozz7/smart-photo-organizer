@@ -185,11 +185,11 @@ export default function LocationWidget({ clusters }: LocationWidgetProps) {
 
                     {/* Color legend */}
                     <div className="flex items-center justify-between mt-2 px-1">
-                        <span className="text-[10px] text-text-tertiary">Fewer photos</span>
+                        <span className="text-[11px] text-text-tertiary">Fewer photos</span>
                         <div className="h-1.5 w-24 rounded-full mx-2" style={{
                             background: 'linear-gradient(to right, var(--info), var(--warning))',
                         }} />
-                        <span className="text-[10px] text-text-tertiary">More photos</span>
+                        <span className="text-[11px] text-text-tertiary">More photos</span>
                     </div>
                 </div>
             )}

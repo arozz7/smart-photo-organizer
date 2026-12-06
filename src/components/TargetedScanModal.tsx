@@ -248,13 +248,13 @@ const TargetedScanModal: React.FC<TargetedScanModalProps> = ({ isOpen, onClose, 
                             <div className="flex p-1 bg-surface-1 rounded-lg">
                                 <button
                                     onClick={() => setMode('quick')}
-                                    className={`flex-1 py-1.5 text-sm font-medium rounded-md transition-all ${mode === 'quick' ? 'bg-accent text-accent-contrast shadow-lg' : 'text-text-secondary hover:text-text-primary'}`}
+                                    className={`flex-1 py-1.5 text-sm font-medium rounded-md transition ${mode === 'quick' ? 'bg-accent text-accent-contrast shadow-lg' : 'text-text-secondary hover:text-text-primary'}`}
                                 >
                                     Quick (Vector Match)
                                 </button>
                                 <button
                                     onClick={() => setMode('deep')}
-                                    className={`flex-1 py-1.5 text-sm font-medium rounded-md transition-all ${mode === 'deep' ? 'bg-accent text-accent-contrast shadow-lg' : 'text-text-secondary hover:text-text-primary'}`}
+                                    className={`flex-1 py-1.5 text-sm font-medium rounded-md transition ${mode === 'deep' ? 'bg-accent text-accent-contrast shadow-lg' : 'text-text-secondary hover:text-text-primary'}`}
                                 >
                                     Deep (Photo Re-detect)
                                 </button>
@@ -279,13 +279,13 @@ const TargetedScanModal: React.FC<TargetedScanModalProps> = ({ isOpen, onClose, 
                             <div className="flex p-1 bg-surface-1 rounded-lg">
                                 <button
                                     onClick={() => setScope('all')}
-                                    className={`flex-1 py-1.5 text-sm font-medium rounded-md transition-all ${scope === 'all' ? 'bg-accent text-accent-contrast shadow-lg' : 'text-text-secondary hover:text-text-primary'}`}
+                                    className={`flex-1 py-1.5 text-sm font-medium rounded-md transition ${scope === 'all' ? 'bg-accent text-accent-contrast shadow-lg' : 'text-text-secondary hover:text-text-primary'}`}
                                 >
                                     Entire Library
                                 </button>
                                 <button
                                     onClick={() => setScope('folder')}
-                                    className={`flex-1 py-1.5 text-sm font-medium rounded-md transition-all ${scope === 'folder' ? 'bg-accent text-accent-contrast shadow-lg' : 'text-text-secondary hover:text-text-primary'}`}
+                                    className={`flex-1 py-1.5 text-sm font-medium rounded-md transition ${scope === 'folder' ? 'bg-accent text-accent-contrast shadow-lg' : 'text-text-secondary hover:text-text-primary'}`}
                                 >
                                     Select Folder
                                 </button>
@@ -346,7 +346,7 @@ const TargetedScanModal: React.FC<TargetedScanModalProps> = ({ isOpen, onClose, 
                         <button
                             onClick={handleStart}
                             disabled={loadingCount || count === 0}
-                            className="px-6 py-2 bg-accent hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed rounded-lg text-sm font-bold text-accent-contrast transition-all shadow-lg shadow-accent/40"
+                            className="px-6 py-2 bg-accent hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed rounded-lg text-sm font-bold text-accent-contrast transition shadow-lg shadow-accent/40"
                         >
                             {mode === 'quick' ? 'Associate Faces' : 'Start Scan'}
                         </button>

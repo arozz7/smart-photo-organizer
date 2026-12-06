@@ -37,7 +37,7 @@ function Section({ title, children, defaultOpen = false }: SectionProps) {
 }
 
 function Hint({ text }: { text: string }) {
-    return <p className="text-[10px] text-text-tertiary leading-tight">{text}</p>
+    return <p className="text-[11px] text-text-tertiary leading-tight">{text}</p>
 }
 
 function SelectField({ label, value, options, onChange, hint }: {
@@ -93,7 +93,7 @@ function SliderField({ label, min, max, step, value, onChange, hint, displayValu
                 }}
                 className="w-full h-1.5 bg-surface-2 rounded-lg appearance-none cursor-pointer accent-accent"
             />
-            <div className="flex justify-between text-[10px] text-text-tertiary mt-0.5">
+            <div className="flex justify-between text-[11px] text-text-tertiary mt-0.5">
                 <span>{min}</span>
                 <span>{max}</span>
             </div>

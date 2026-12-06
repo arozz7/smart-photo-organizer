@@ -290,13 +290,13 @@ export default function OutlierReviewModal({
                                                         useServerCrop={true}
                                                         className="w-full h-full object-cover"
                                                     />
-                                                    <div className="absolute top-1 right-1 bg-black/70 px-1.5 py-0.5 rounded text-[10px] font-mono z-10">
+                                                    <div className="absolute top-1 right-1 bg-black/70 px-1.5 py-0.5 rounded text-[11px] font-mono z-10">
                                                         <span className={distanceInfo.color}>
                                                             {(outlier.distance * 100).toFixed(0)}%
                                                         </span>
                                                     </div>
                                                     {outlier.is_confirmed && (
-                                                        <div className="absolute top-1 left-1 bg-success/80 px-1 py-0.5 rounded text-[8px] font-bold text-text-primary z-10">✓</div>
+                                                        <div className="absolute top-1 left-1 bg-success/80 px-1 py-0.5 rounded text-[11px] font-bold text-text-primary z-10">✓</div>
                                                     )}
                                                     <div className="absolute bottom-6 right-1 hidden group-hover:block z-20">
                                                         <button
@@ -317,7 +317,7 @@ export default function OutlierReviewModal({
                                                         </div>
                                                     )}
                                                     <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 to-transparent px-1 py-0.5">
-                                                        <div className={`text-[10px] font-medium ${distanceInfo.color}`}>
+                                                        <div className={`text-[11px] font-medium ${distanceInfo.color}`}>
                                                             {distanceInfo.label}
                                                         </div>
                                                     </div>

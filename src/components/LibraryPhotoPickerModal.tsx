@@ -154,7 +154,7 @@ export default function LibraryPhotoPickerModal({ open, onSelect, onClose }: Pro
                                 {/* Hover overlay */}
                                 {hoveredId === photo.id && (
                                     <div className="absolute inset-0 bg-accent-subtle flex items-end">
-                                        <span className="w-full text-[10px] text-white bg-black/60 px-1 py-0.5 truncate">
+                                        <span className="w-full text-[11px] text-white bg-black/60 px-1 py-0.5 truncate">
                                             {fileName(photo.file_path)}
                                         </span>
                                     </div>

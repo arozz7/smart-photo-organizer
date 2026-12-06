@@ -13,7 +13,7 @@ interface FaceItemProps {
 const FaceItem = ({ face, isSelected, onToggle, onPreview }: FaceItemProps) => {
     return (
         <div
-            className={`relative group w-full h-full rounded-md overflow-hidden cursor-pointer border-2 transition-all ${isSelected ? 'border-danger opacity-100 ring-2 ring-danger/50' : 'border-transparent opacity-80 hover:opacity-100'}`}
+            className={`relative group w-full h-full rounded-md overflow-hidden cursor-pointer border-2 transition ${isSelected ? 'border-danger opacity-100 ring-2 ring-danger/50' : 'border-transparent opacity-80 hover:opacity-100'}`}
             onClick={() => onToggle(face.id)}
         >
             <FaceThumbnail
@@ -27,12 +27,12 @@ const FaceItem = ({ face, isSelected, onToggle, onPreview }: FaceItemProps) => {
                 className="w-full h-full object-cover"
             />
 
-            <div className="absolute top-0 right-0 bg-black/60 text-white text-[10px] px-1 rounded-bl backdrop-blur-sm">
+            <div className="absolute top-0 right-0 bg-black/60 text-white text-[11px] px-1 rounded-bl backdrop-blur-sm">
                 {face.blur_score?.toFixed(1)}
             </div>
 
             {face.person_name && (
-                <div className="absolute bottom-0 left-0 right-0 bg-black/70 text-white text-[10px] px-1 py-0.5 truncate text-center backdrop-blur-sm">
+                <div className="absolute bottom-0 left-0 right-0 bg-black/70 text-white text-[11px] px-1 py-0.5 truncate text-center backdrop-blur-sm">
                     {face.person_name}
                 </div>
             )}

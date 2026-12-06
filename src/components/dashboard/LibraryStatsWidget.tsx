@@ -65,7 +65,7 @@ export default function LibraryStatsWidget({ stats }: LibraryStatsWidgetProps) {
                             <div className="absolute inset-3 bg-surface-1 rounded-full flex items-center justify-center">
                                 <div className="text-center">
                                     <div className="text-lg font-bold text-text-primary">{totalPhotos.toLocaleString()}</div>
-                                    <div className="text-[10px] text-text-secondary">photos</div>
+                                    <div className="text-[11px] text-text-secondary">photos</div>
                                 </div>
                             </div>
                         </div>

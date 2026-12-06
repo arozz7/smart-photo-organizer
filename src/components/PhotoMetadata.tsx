@@ -50,7 +50,7 @@ export function PhotoMetadata({ photo, metadata, tags, newTag, setNewTag, onGoTo
                     <p className="text-text-secondary text-xs break-all leading-relaxed">{photo.file_path}</p>
                     <button
                         onClick={onGoToFolder}
-                        className="text-accent text-[10px] font-bold flex items-center gap-1 mt-1 transition-colors self-start"
+                        className="text-accent text-[11px] font-bold flex items-center gap-1 mt-1 transition-colors self-start"
                     >
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />

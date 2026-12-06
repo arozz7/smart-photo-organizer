@@ -67,9 +67,9 @@ export default function ScanEntertainmentWidget({ memories }: ScanEntertainmentW
                     {/* Always present (empty until the file list is known) so the widget keeps its height */}
                     <div className="space-y-1">
                         <div className="h-1.5 bg-surface-0 rounded-full overflow-hidden" role="progressbar" aria-label="Scan progress" aria-valuemin={0} aria-valuemax={progress?.total ?? 0} aria-valuenow={progress?.done ?? 0}>
-                            <div className="h-full bg-info transition-all duration-300" style={{ width: `${scanPercent(progress)}%` }} />
+                            <div className="h-full bg-info transition duration-300" style={{ width: `${scanPercent(progress)}%` }} />
                         </div>
-                        <p className="text-[10px] text-text-tertiary truncate min-h-[1rem]">{isActive && progress ? describeScanProgress(progress, elapsedMs) : ''}</p>
+                        <p className="text-[11px] text-text-tertiary truncate min-h-[1rem]">{isActive && progress ? describeScanProgress(progress, elapsedMs) : ''}</p>
                     </div>
 
                     {/* These rows are always there (with a dash until known): rows that come and go change the widget's height and push every card below it */}
@@ -119,7 +119,7 @@ function StatBadge({ label, value, color }: { label: string; value: string | num
     return (
         <div className="bg-surface-0/50 rounded-md px-3 py-2">
             <div className={`text-sm font-bold ${color}`}>{value}</div>
-            <div className="text-[10px] text-text-tertiary">{label}</div>
+            <div className="text-[11px] text-text-tertiary">{label}</div>
         </div>
     );
 }

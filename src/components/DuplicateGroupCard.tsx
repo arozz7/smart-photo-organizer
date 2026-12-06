@@ -134,7 +134,7 @@ export default function DuplicateGroupCard({ group, onResolved }: Props) {
                     return (
                         <div
                             key={photo.id}
-                            className={`flex-shrink-0 flex flex-col gap-1 cursor-pointer rounded-lg overflow-hidden border-2 transition-all ${
+                            className={`flex-shrink-0 flex flex-col gap-1 cursor-pointer rounded-lg overflow-hidden border-2 transition ${
                                 isKept
                                     ? 'border-accent shadow-lg shadow-accent/50'
                                     : 'border-border hover:border-border-strong opacity-60'
@@ -169,7 +169,7 @@ export default function DuplicateGroupCard({ group, onResolved }: Props) {
                                     }
                                 </div>
                                 {isSuggested && (
-                                    <div className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-surface-0/80 text-text-secondary">
+                                    <div className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded text-[11px] font-semibold bg-surface-0/80 text-text-secondary">
                                         Best
                                     </div>
                                 )}

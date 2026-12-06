@@ -42,10 +42,10 @@ function SuggestionRow({ row, selected, busy, onToggle, onAssignTo, onViewPhoto 
                 className={`w-28 h-28 shrink-0 rounded-lg overflow-hidden border-2 cursor-pointer relative group ${selected ? 'border-success' : 'border-transparent hover:border-border-strong'}`}
             >
                 <Thumb tile={row.tile} className="w-full h-full object-cover" />
-                <div className="absolute bottom-1 left-1 rounded px-1.5 py-0.5 text-[10px] font-mono bg-warning/80 text-surface-0">{pose.text}</div>
+                <div className="absolute bottom-1 left-1 rounded px-1.5 py-0.5 text-[11px] font-mono bg-warning/80 text-surface-0">{pose.text}</div>
                 {selected && <div className="absolute inset-0 bg-success/20 flex items-center justify-center">✓</div>}
                 <button
-                    className="absolute bottom-1 right-1 p-1 bg-black/50 text-white rounded-full opacity-0 group-hover:opacity-100 transition-all hover:bg-accent-hover z-20 shadow-lg"
+                    className="absolute bottom-1 right-1 p-1 bg-black/50 text-white rounded-full opacity-0 group-hover:opacity-100 transition hover:bg-accent-hover z-20 shadow-lg"
                     title="View Original Photo"
                     onClick={(event) => {
                         event.stopPropagation()

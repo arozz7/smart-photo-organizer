@@ -33,7 +33,7 @@ export function GpuProtectionSettings() {
                         className="w-full bg-surface-0 border border-border rounded px-3 py-2 text-text-primary focus:border-accent focus:outline-none"
                         placeholder="0 (Unlimited)"
                     />
-                    <p className="text-[10px] text-text-tertiary mt-1">Set to 0 for continuous.</p>
+                    <p className="text-[11px] text-text-tertiary mt-1">Set to 0 for continuous.</p>
                 </div>
                 <div>
                     <label className="block text-xs text-text-secondary mb-1">Cooldown (Seconds)</label>

@@ -329,8 +329,8 @@ const BlurryFacesModal: React.FC<BlurryFacesModalProps> = ({ open, onOpenChange,
                                 <div className="flex flex-col gap-2 items-end">
                                     {!personId && (
                                         <div className="flex bg-surface-1 rounded-lg p-1 border border-border">
-                                            <button onClick={() => setScope('unnamed')} className={`px-3 py-1 rounded text-xs font-medium transition-all ${scope === 'unnamed' ? 'bg-accent text-accent-contrast shadow' : 'text-text-secondary hover:text-text-primary'}`}>Unnamed Only</button>
-                                            <button onClick={() => setScope('all')} className={`px-3 py-1 rounded text-xs font-medium transition-all ${scope === 'all' ? 'bg-accent text-accent-contrast shadow' : 'text-text-secondary hover:text-text-primary'}`}>All Faces</button>
+                                            <button onClick={() => setScope('unnamed')} className={`px-3 py-1 rounded text-xs font-medium transition ${scope === 'unnamed' ? 'bg-accent text-accent-contrast shadow' : 'text-text-secondary hover:text-text-primary'}`}>Unnamed Only</button>
+                                            <button onClick={() => setScope('all')} className={`px-3 py-1 rounded text-xs font-medium transition ${scope === 'all' ? 'bg-accent text-accent-contrast shadow' : 'text-text-secondary hover:text-text-primary'}`}>All Faces</button>
                                         </div>
                                     )}
                                 </div>
@@ -548,10 +548,10 @@ const BlurryFacesModal: React.FC<BlurryFacesModalProps> = ({ open, onOpenChange,
                                                                 />
                                                             </div>
                                                             <div className="flex-1 min-w-0">
-                                                                <div className="text-text-tertiary text-[10px] tabular-nums">
+                                                                <div className="text-text-tertiary text-[11px] tabular-nums">
                                                                     Conf: {pm.match.similarity.toFixed(2)}
                                                                 </div>
-                                                                <div className="text-text-tertiary text-[10px] truncate" title={face.file_path}>
+                                                                <div className="text-text-tertiary text-[11px] truncate" title={face.file_path}>
                                                                     {face.file_path?.split(/[/\\]/).pop()}
                                                                 </div>
                                                             </div>

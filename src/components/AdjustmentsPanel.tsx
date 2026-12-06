@@ -96,7 +96,7 @@ export default function AdjustmentsPanel({
         <div className="flex flex-col gap-0 rounded-lg border border-border bg-surface-0 overflow-hidden w-full h-full">
             {/* Header */}
             <div className="flex items-center gap-1.5 px-3 pt-2.5 pb-1.5">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-text-secondary flex-1">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-text-secondary flex-1">
                     Adjustments
                 </span>
                 {hasMask && (
@@ -105,7 +105,7 @@ export default function AdjustmentsPanel({
                             <button
                                 key={s}
                                 onClick={() => onScopeChange(s)}
-                                className={`px-1.5 py-0.5 text-[9px] font-medium transition-colors ${
+                                className={`px-1.5 py-0.5 text-[11px] font-medium transition-colors ${
                                     scope === s ? 'bg-accent text-accent-contrast' : 'bg-surface-1 text-text-secondary hover:text-text-primary'
                                 }`}
                             >
@@ -118,7 +118,7 @@ export default function AdjustmentsPanel({
                     onClick={resetAll}
                     disabled={!hasAnyChange}
                     title="Reset all adjustments"
-                    className="text-[10px] text-text-tertiary hover:text-text-secondary disabled:opacity-30 disabled:cursor-not-allowed transition-colors px-1"
+                    className="text-[11px] text-text-tertiary hover:text-text-secondary disabled:opacity-30 disabled:cursor-not-allowed transition-colors px-1"
                 >
                     ↺
                 </button>
@@ -143,7 +143,7 @@ export default function AdjustmentsPanel({
                                 onClick={() => setParam(def.key, def.default)}
                                 disabled={isDefault}
                                 title={`${def.label}: click to reset`}
-                                className={`text-[10px] w-9 text-right shrink-0 leading-none transition-colors disabled:cursor-default ${
+                                className={`text-[11px] w-9 text-right shrink-0 leading-none transition-colors disabled:cursor-default ${
                                     isDefault ? 'text-text-tertiary' : 'text-accent'
                                 }`}
                             >
@@ -162,7 +162,7 @@ export default function AdjustmentsPanel({
                                 aria-label={`${def.label}: ${displayVal}`}
                             />
 
-                            <span className={`text-[10px] w-10 text-right tabular-nums shrink-0 ${
+                            <span className={`text-[11px] w-10 text-right tabular-nums shrink-0 ${
                                 isDefault ? 'text-text-tertiary' : 'text-text-secondary'
                             }`}>
                                 {displayVal}
@@ -175,7 +175,7 @@ export default function AdjustmentsPanel({
             {/* Footer */}
             <div className="px-3 pb-2.5 flex items-center gap-2">
                 {autoApply ? (
-                    <span className={`text-[10px] ml-auto transition-opacity ${busy ? 'text-accent opacity-100' : 'opacity-0'}`}>
+                    <span className={`text-[11px] ml-auto transition-opacity ${busy ? 'text-accent opacity-100' : 'opacity-0'}`}>
                         Applying…
                     </span>
                 ) : (
@@ -183,14 +183,14 @@ export default function AdjustmentsPanel({
                         <button
                             onClick={handleApply}
                             disabled={!canApply}
-                            className="flex-1 py-1 rounded text-[10px] font-medium bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed text-accent-contrast transition-colors"
+                            className="flex-1 py-1 rounded text-[11px] font-medium bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed text-accent-contrast transition-colors"
                         >
                             {busy ? 'Applying…' : 'Apply'}
                         </button>
                         <button
                             onClick={resetAll}
                             disabled={!hasAnyChange}
-                            className="px-2 py-1 rounded text-[10px] text-text-secondary hover:text-text-primary bg-surface-2 hover:bg-surface-3 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                            className="px-2 py-1 rounded text-[11px] text-text-secondary hover:text-text-primary bg-surface-2 hover:bg-surface-3 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                         >
                             Reset
                         </button>
@@ -199,7 +199,7 @@ export default function AdjustmentsPanel({
             </div>
 
             {!imageB64 && (
-                <p className="text-[10px] text-text-tertiary text-center pb-2">Load an image to adjust</p>
+                <p className="text-[11px] text-text-tertiary text-center pb-2">Load an image to adjust</p>
             )}
         </div>
     )

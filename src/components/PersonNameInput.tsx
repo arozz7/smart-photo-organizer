@@ -254,13 +254,13 @@ export const PersonNameInput: React.FC<PersonNameInputProps> = ({
                                 key={s.personId}
                                 onMouseDown={(e) => e.preventDefault()}
                                 onClick={() => handleSuggestionClick(s)}
-                                className={`group flex items-center gap-1.5 px-2.5 py-1 text-accent-contrast rounded-full text-xs font-medium transition-all transform hover:scale-105 active:scale-95 shadow-lg shadow-accent/20
+                                className={`group flex items-center gap-1.5 px-2.5 py-1 text-accent-contrast rounded-full text-xs font-medium transition transform hover:scale-105 active:scale-95 shadow-lg shadow-accent/20
                                     ${isFocused ? 'bg-accent scale-105 ring-2 ring-white/20' : 'bg-accent hover:bg-accent-hover'}
                                 `}
                                 title={`Matched ${s.count} reference faces`}
                             >
                                 {s.personName}
-                                <span className="bg-black/20 px-1.5 rounded text-[10px] tabular-nums group-hover:bg-black/30">
+                                <span className="bg-black/20 px-1.5 rounded text-[11px] tabular-nums group-hover:bg-black/30">
                                     {Math.round(s.similarity * 100)}%
                                 </span>
                             </button>

@@ -48,10 +48,19 @@
   .z-tooltip    { z-index: var(--z-tooltip); }
 }
 
-@layer base {
-  *:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
+/* Not in a layer and !important, so a class that removes the outline (outline-none) cannot take the keyboard focus ring away. */
+*:focus-visible {
+  outline: 2px solid var(--accent) !important;
+  outline-offset: 2px;
+}
+
+/* Reduced motion: nothing moves for show; spinners keep turning because they say that work is going on. */
+@media (prefers-reduced-motion: reduce) {
+  *:not(.animate-spin), *:not(.animate-spin)::before, *:not(.animate-spin)::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 

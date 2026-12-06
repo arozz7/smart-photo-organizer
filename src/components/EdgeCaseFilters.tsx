@@ -141,7 +141,7 @@ export default function EdgeCaseFilters({ activeFilter, onFilterChange, counts, 
                             onClick={() => onFilterChange(filter.id)}
                             title={filter.title}
                             className={`
-                                relative flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-all
+                                relative flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition
                                 ${isActive
                                     ? ACTIVE_CLASSES[filter.color].tab
                                     : 'text-text-secondary hover:text-text-primary hover:bg-surface-2'
@@ -151,7 +151,7 @@ export default function EdgeCaseFilters({ activeFilter, onFilterChange, counts, 
                             {filter.icon}
                             <span>{filter.label}</span>
                             <span className={`
-                                px-1.5 py-0.5 rounded-full text-[10px] font-bold min-w-[20px] text-center
+                                px-1.5 py-0.5 rounded-full text-[11px] font-bold min-w-[20px] text-center
                                 ${isActive
                                     ? ACTIVE_CLASSES[filter.color].badge
                                     : 'bg-surface-1 text-text-tertiary group-hover:bg-surface-3'

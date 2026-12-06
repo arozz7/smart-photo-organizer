@@ -86,7 +86,7 @@ export function RematchCard() {
             {status?.running && (
                 <div className="mb-3">
                     <div className="h-2 bg-surface-3 rounded overflow-hidden">
-                        <div className="h-full bg-accent transition-all" style={{ width: `${percent}%` }} />
+                        <div className="h-full bg-accent transition" style={{ width: `${percent}%` }} />
                     </div>
                     <p className="text-sm text-accent mt-1">
                         {status.checked.toLocaleString()} of {status.total.toLocaleString()} faces checked, {status.matched.toLocaleString()} matched so far.

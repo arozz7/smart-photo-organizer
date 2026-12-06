@@ -96,7 +96,7 @@ export function FaceOverlay({
                 <div className="flex gap-1">
                     <button
                         onClick={() => setShowFaceBoxes(!showFaceBoxes)}
-                        className={`text-[10px] px-2 py-0.5 rounded border transition-colors ${showFaceBoxes ? 'bg-indigo-900/30 text-indigo-300 border-indigo-500/30' : 'bg-gray-800 text-gray-400 border-gray-700'}`}
+                        className={`text-[11px] px-2 py-0.5 rounded border transition-colors ${showFaceBoxes ? 'bg-indigo-900/30 text-indigo-300 border-indigo-500/30' : 'bg-gray-800 text-gray-400 border-gray-700'}`}
                         title={showFaceBoxes ? 'Hide all face boxes' : 'Show face boxes'}
                     >
                         {showFaceBoxes ? 'Boxes' : 'No Boxes'}
@@ -104,7 +104,7 @@ export function FaceOverlay({
                     {showFaceBoxes && (
                         <button
                             onClick={() => setShowUnnamedFaces(!showUnnamedFaces)}
-                            className={`text-[10px] px-2 py-0.5 rounded border transition-colors ${showUnnamedFaces ? 'bg-indigo-900/30 text-indigo-300 border-indigo-500/30' : 'bg-gray-800 text-gray-400 border-gray-700'}`}
+                            className={`text-[11px] px-2 py-0.5 rounded border transition-colors ${showUnnamedFaces ? 'bg-indigo-900/30 text-indigo-300 border-indigo-500/30' : 'bg-gray-800 text-gray-400 border-gray-700'}`}
                             title={showUnnamedFaces ? 'Hide unnamed face boxes' : 'Show all face boxes'}
                         >
                             {showUnnamedFaces ? 'Show All' : 'Named Only'}
@@ -177,7 +177,7 @@ export function FaceOverlay({
                                                 onClick={() => onPersonClick(group.id)}
                                                 className="px-2 py-1 bg-purple-900/50 text-purple-200 text-xs rounded-full border border-purple-700/50 hover:bg-purple-800/50 transition-colors flex items-center gap-1"
                                             >
-                                                <span className="text-xs">👤</span> {group.name} {group.faceIds.length > 1 && <span className="opacity-50 text-[10px]">x{group.faceIds.length}</span>}
+                                                <span className="text-xs">👤</span> {group.name} {group.faceIds.length > 1 && <span className="opacity-50 text-[11px]">x{group.faceIds.length}</span>}
                                             </button>
                                             <div className="hidden group-hover:block absolute bottom-full left-1/2 -translate-x-1/2 pb-1 z-overlay">
                                                 <div className="flex items-center gap-1 bg-gray-900 border border-gray-700 p-1.5 rounded-lg shadow-xl whitespace-nowrap relative">

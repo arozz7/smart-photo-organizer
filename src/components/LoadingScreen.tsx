@@ -58,7 +58,7 @@ export default function LoadingScreen({ onReady }: { onReady: () => void }) {
 
                 <div className="w-full bg-surface-1 rounded-full h-2 overflow-hidden border border-border">
                     <div
-                        className="bg-accent h-full transition-all duration-300 ease-out"
+                        className="bg-accent h-full transition duration-300 ease-out"
                         style={{ width: `${progress}%` }}
                     />
                 </div>
@@ -68,7 +68,7 @@ export default function LoadingScreen({ onReady }: { onReady: () => void }) {
                 </p>
             </div>
 
-            <div className="absolute bottom-4 text-text-tertiary text-[10px]">
+            <div className="absolute bottom-4 text-text-tertiary text-[11px]">
                 {appVersion}
             </div>
         </div>

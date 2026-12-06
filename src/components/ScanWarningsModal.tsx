@@ -85,7 +85,7 @@ function RepairProgress({ state, onRetry }: RepairProgressProps) {
             {!isTerminal && (
                 <div className="h-1 bg-surface-2 rounded-full overflow-hidden">
                     <div
-                        className="h-full bg-accent rounded-full transition-all duration-300"
+                        className="h-full bg-accent rounded-full transition duration-300"
                         style={{ width: `${state.percent ?? 0}%` }}
                     />
                 </div>
@@ -439,14 +439,14 @@ export default function ScanWarningsModal({ isOpen, onClose }: ScanWarningsModal
                                         <tr key={err.id} className="hover:bg-surface-2/30 transition-colors group">
                                             <td className="p-3 max-w-[200px] truncate text-text-secondary" title={err.file_path}>
                                                 <div className="font-mono text-xs opacity-70 mb-1">{err.file_path.split(/[/\\]/).pop()}</div>
-                                                <div className="text-[10px] text-text-tertiary truncate">{err.file_path}</div>
+                                                <div className="text-[11px] text-text-tertiary truncate">{err.file_path}</div>
                                             </td>
                                             <td className="p-3 text-danger break-words max-w-[300px]">
                                                 {err.error_message}
                                             </td>
                                             <td className="p-3 text-text-secondary whitespace-nowrap">
                                                 {err.stage}
-                                                <div className="text-[10px] opacity-50">{new Date(err.timestamp).toLocaleString()}</div>
+                                                <div className="text-[11px] opacity-50">{new Date(err.timestamp).toLocaleString()}</div>
                                             </td>
                                             <td className="p-3 text-right whitespace-nowrap">
                                                 <RepairRowActions

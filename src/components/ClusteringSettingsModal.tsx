@@ -83,7 +83,7 @@ const ClusteringSettingsModal: React.FC<ClusteringSettingsModalProps> = ({ open,
                                 </Slider.Track>
                                 <Slider.Thumb className="block w-4 h-4 bg-text-primary rounded-full shadow hover:bg-accent-subtle focus:outline-none focus:ring-2 focus:ring-accent/50" />
                             </Slider.Root>
-                            <div className="flex justify-between text-[10px] text-text-tertiary uppercase tracking-wider font-semibold">
+                            <div className="flex justify-between text-[11px] text-text-tertiary uppercase tracking-wider font-semibold">
                                 <span>Loose (More Groups)</span>
                                 <span>Strict (Fewer Groups)</span>
                             </div>
@@ -108,11 +108,11 @@ const ClusteringSettingsModal: React.FC<ClusteringSettingsModalProps> = ({ open,
                                 </Slider.Track>
                                 <Slider.Thumb className="block w-4 h-4 bg-text-primary rounded-full shadow hover:bg-accent-subtle focus:outline-none focus:ring-2 focus:ring-accent/50" />
                             </Slider.Root>
-                            <div className="flex justify-between text-[10px] text-text-tertiary uppercase tracking-wider font-semibold">
+                            <div className="flex justify-between text-[11px] text-text-tertiary uppercase tracking-wider font-semibold">
                                 <span>Strict (Purer Groups)</span>
                                 <span>Loose (Larger Groups)</span>
                             </div>
-                            <p className="text-[10px] text-text-tertiary">Breaks up chain-linked clusters where members are too spread out to be the same person</p>
+                            <p className="text-[11px] text-text-tertiary">Breaks up chain-linked clusters where members are too spread out to be the same person</p>
                         </div>
 
                         {/* Advanced Options */}
@@ -129,7 +129,7 @@ const ClusteringSettingsModal: React.FC<ClusteringSettingsModalProps> = ({ open,
                                 />
                                 <div>
                                     <span className="text-sm text-text-secondary group-hover:text-text-primary transition-colors">Exclude Background Noise</span>
-                                    <p className="text-[10px] text-text-tertiary">Skip faces that appear infrequently and don't match anyone</p>
+                                    <p className="text-[11px] text-text-tertiary">Skip faces that appear infrequently and don't match anyone</p>
                                 </div>
                             </label>
 
@@ -143,7 +143,7 @@ const ClusteringSettingsModal: React.FC<ClusteringSettingsModalProps> = ({ open,
                                 />
                                 <div>
                                     <span className="text-sm text-text-secondary group-hover:text-text-primary transition-colors">Group by AI Suggestion</span>
-                                    <p className="text-[10px] text-text-tertiary">Merge clusters that suggest the same named person</p>
+                                    <p className="text-[11px] text-text-tertiary">Merge clusters that suggest the same named person</p>
                                 </div>
                             </label>
                         </div>
@@ -192,7 +192,7 @@ const ClusteringSettingsModal: React.FC<ClusteringSettingsModalProps> = ({ open,
                                 {loading && <div className="animate-spin h-3 w-3 border-2 border-current border-t-transparent rounded-full" />}
                                 Rebuild Face Search Index
                             </button>
-                            <p className="text-[10px] text-text-tertiary mt-1 text-center">Use this if search returns 0 matches incorrectly.</p>
+                            <p className="text-[11px] text-text-tertiary mt-1 text-center">Use this if search returns 0 matches incorrectly.</p>
                         </div>
                     </div>
 

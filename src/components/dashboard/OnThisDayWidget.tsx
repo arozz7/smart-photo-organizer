@@ -63,7 +63,7 @@ export default function OnThisDayWidget({ memories }: OnThisDayWidgetProps) {
                                     <button
                                         key={photo.id}
                                         onClick={() => viewPhoto(photo.id)}
-                                        className="flex-shrink-0 w-24 h-24 rounded-md overflow-hidden bg-surface-0 hover:ring-2 hover:ring-accent transition-all group cursor-pointer"
+                                        className="flex-shrink-0 w-24 h-24 rounded-md overflow-hidden bg-surface-0 hover:ring-2 hover:ring-accent transition group cursor-pointer"
                                     >
                                         <img
                                             src={`local-resource://${encodeURIComponent(imgPath)}?width=200`}

@@ -470,13 +470,13 @@ export default function People() {
                         <div className="flex space-x-1 bg-surface-1/50 p-1 rounded-lg">
                             <button
                                 onClick={() => setActiveTab('identified')}
-                                className={`px-4 py-2 rounded-md text-sm font-medium transition-all whitespace-nowrap flex items-center ${activeTab === 'identified'
+                                className={`px-4 py-2 rounded-md text-sm font-medium transition whitespace-nowrap flex items-center ${activeTab === 'identified'
                                     ? 'bg-accent text-accent-contrast shadow-lg shadow-accent/30'
                                     : 'text-text-secondary hover:text-text-primary hover:bg-white/5'
                                     }`}
                             >
                                 Identified People
-                                <span className={`ml-2 px-1.5 py-0.5 rounded-full text-[10px] font-bold ${activeTab === 'identified' ? 'bg-accent-subtle text-accent' : 'bg-surface-2 text-text-secondary'
+                                <span className={`ml-2 px-1.5 py-0.5 rounded-full text-[11px] font-bold ${activeTab === 'identified' ? 'bg-accent-subtle text-accent' : 'bg-surface-2 text-text-secondary'
                                     }`}>
                                     {people.length}
                                 </span>
@@ -484,26 +484,26 @@ export default function People() {
                             <div className="flex items-center gap-2">
                                 <button
                                     onClick={() => setActiveTab('unnamed')}
-                                    className={`px-4 py-2 rounded-md text-sm font-medium transition-all whitespace-nowrap flex items-center ${activeTab === 'unnamed'
+                                    className={`px-4 py-2 rounded-md text-sm font-medium transition whitespace-nowrap flex items-center ${activeTab === 'unnamed'
                                         ? 'bg-accent text-accent-contrast shadow-lg shadow-accent/30'
                                         : 'text-text-secondary hover:text-text-primary hover:bg-white/5'
                                         }`}
                                 >
                                     Edge Cases
-                                    <span className={`ml-2 px-1.5 py-0.5 rounded-full text-[10px] font-bold ${activeTab === 'unnamed' ? 'bg-accent-subtle text-accent' : 'bg-surface-2 text-text-secondary'
+                                    <span className={`ml-2 px-1.5 py-0.5 rounded-full text-[11px] font-bold ${activeTab === 'unnamed' ? 'bg-accent-subtle text-accent' : 'bg-surface-2 text-text-secondary'
                                         }`}>
                                         {unassignedCount}
                                     </span>
                                 </button>
                                 <button
                                     onClick={() => setActiveTab('discoveries')}
-                                    className={`px-4 py-2 rounded-md text-sm font-medium transition-all whitespace-nowrap flex items-center ${activeTab === 'discoveries'
+                                    className={`px-4 py-2 rounded-md text-sm font-medium transition whitespace-nowrap flex items-center ${activeTab === 'discoveries'
                                         ? 'bg-accent text-accent-contrast shadow-lg shadow-accent/30'
                                         : 'text-text-secondary hover:text-text-primary hover:bg-white/5'
                                         }`}
                                 >
                                     Discoveries
-                                    <span className={`ml-2 px-1.5 py-0.5 rounded-full text-[10px] font-bold ${activeTab === 'discoveries' ? 'bg-accent-subtle text-accent' : 'bg-surface-2 text-text-secondary'
+                                    <span className={`ml-2 px-1.5 py-0.5 rounded-full text-[11px] font-bold ${activeTab === 'discoveries' ? 'bg-accent-subtle text-accent' : 'bg-surface-2 text-text-secondary'
                                         }`}>
                                         {totalDiscoveryCount}
                                     </span>
@@ -523,7 +523,7 @@ export default function People() {
                                                 <path fillRule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v3.292a1 1 0 01-2 0V13.099a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clipRule="evenodd" />
                                             </svg>
                                         </button>
-                                        {hasNewFaces && <span className="text-[10px] text-accent font-bold uppercase tracking-wider ml-1">New</span>}
+                                        {hasNewFaces && <span className="text-[11px] text-accent font-bold uppercase tracking-wider ml-1">New</span>}
                                     </div>
                                 )}
                             </div>
@@ -871,7 +871,7 @@ export default function People() {
                                                                 </div>
                                                             )}
                                                             <button
-                                                                className="absolute bottom-1 right-1 p-1 bg-black/50 text-white rounded-full opacity-0 group-hover:opacity-100 transition-all hover:bg-accent-hover z-20 shadow-lg"
+                                                                className="absolute bottom-1 right-1 p-1 bg-black/50 text-white rounded-full opacity-0 group-hover:opacity-100 transition hover:bg-accent-hover z-20 shadow-lg"
                                                                 title="View Original Photo"
                                                                 onClick={(e) => {
                                                                     e.stopPropagation();
@@ -1035,7 +1035,7 @@ export default function People() {
                                                         />
                                                         {ignoredCtrl.controller.selectedFaceIds.has(face.id) && <div className="absolute inset-0 bg-success/20 flex items-center justify-center">✓</div>}
                                                         <button
-                                                            className="absolute bottom-1 right-1 p-1 bg-black/50 text-white rounded-full opacity-0 group-hover:opacity-100 transition-all hover:bg-accent-hover z-20 shadow-lg"
+                                                            className="absolute bottom-1 right-1 p-1 bg-black/50 text-white rounded-full opacity-0 group-hover:opacity-100 transition hover:bg-accent-hover z-20 shadow-lg"
                                                             title="View Original Photo"
                                                             onClick={(e) => {
                                                                 e.stopPropagation();
@@ -1082,10 +1082,10 @@ export default function People() {
                                                 useServerCrop={true}
                                                 className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity"
                                             />
-                                            <div className="absolute top-1 right-1 bg-black/60 backdrop-blur rounded px-1.5 py-0.5 text-[10px] text-white/80 font-mono">{c.nearestPersonDistance.toFixed(2)}</div>
+                                            <div className="absolute top-1 right-1 bg-black/60 backdrop-blur rounded px-1.5 py-0.5 text-[11px] text-white/80 font-mono">{c.nearestPersonDistance.toFixed(2)}</div>
                                             {bgCtrl.selectedIds.has(c.faceId) && <div className="absolute inset-0 bg-danger/20 flex items-center justify-center">✓</div>}
                                             <button
-                                                className="absolute bottom-1 right-1 p-1 bg-black/50 text-white rounded-full opacity-0 group-hover:opacity-100 transition-all hover:bg-accent-hover z-20 shadow-lg"
+                                                className="absolute bottom-1 right-1 p-1 bg-black/50 text-white rounded-full opacity-0 group-hover:opacity-100 transition hover:bg-accent-hover z-20 shadow-lg"
                                                 title="View Original Photo"
                                                 onClick={(e) => {
                                                     e.stopPropagation();
@@ -1171,7 +1171,7 @@ export default function People() {
                                             />
                                             {selectedUngroupableIds.has(face.id) && <div className="absolute inset-0 bg-accent-subtle flex items-center justify-center">✓</div>}
                                             <button
-                                                className="absolute bottom-1 right-1 p-1 bg-black/50 text-white rounded-full opacity-0 group-hover:opacity-100 transition-all hover:bg-accent-hover z-20 shadow-lg"
+                                                className="absolute bottom-1 right-1 p-1 bg-black/50 text-white rounded-full opacity-0 group-hover:opacity-100 transition hover:bg-accent-hover z-20 shadow-lg"
                                                 title="View Original Photo"
                                                 onClick={(e) => {
                                                     e.stopPropagation();

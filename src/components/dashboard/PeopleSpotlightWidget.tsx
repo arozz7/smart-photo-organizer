@@ -52,7 +52,7 @@ export default function PeopleSpotlightWidget({ people }: PeopleSpotlightWidgetP
                             onClick={() => navigate(`/person/${person.id}`)}
                             className="flex-shrink-0 group cursor-pointer text-center"
                         >
-                            <div className="w-16 h-16 rounded-full overflow-hidden bg-surface-0 ring-2 ring-border group-hover:ring-accent transition-all">
+                            <div className="w-16 h-16 rounded-full overflow-hidden bg-surface-0 ring-2 ring-border group-hover:ring-accent transition">
                                 {person.cover_path ? (
                                     <FaceThumbnail
                                         src={`local-resource://${encodeURIComponent(person.cover_path)}`}
@@ -70,7 +70,7 @@ export default function PeopleSpotlightWidget({ people }: PeopleSpotlightWidgetP
                             </div>
                             <div className="mt-1.5 max-w-[72px]">
                                 <div className="text-xs text-text-primary truncate font-medium">{person.name}</div>
-                                <div className="text-[10px] text-text-tertiary">{person.face_count}</div>
+                                <div className="text-[11px] text-text-tertiary">{person.face_count}</div>
                             </div>
                         </button>
                     );

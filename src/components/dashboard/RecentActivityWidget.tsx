@@ -46,7 +46,7 @@ export default function RecentActivityWidget({ photos }: RecentActivityWidgetPro
                         <button
                             key={photo.id}
                             onClick={() => viewPhoto(photo.id)}
-                            className="aspect-square rounded-md overflow-hidden bg-surface-0 hover:ring-2 hover:ring-accent transition-all group cursor-pointer"
+                            className="aspect-square rounded-md overflow-hidden bg-surface-0 hover:ring-2 hover:ring-accent transition group cursor-pointer"
                             style={{ animationDelay: `${index * 50}ms` }}
                         >
                             <img

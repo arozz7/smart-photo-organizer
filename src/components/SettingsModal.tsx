@@ -483,7 +483,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ open, onOpenChange }) => 
 
                                             <button
                                                 onClick={handleAuditLowConfidence}
-                                                className="w-full px-4 py-2 bg-accent-subtle border border-accent/30 hover:bg-accent-subtle hover:border-accent/50 rounded text-sm transition-all text-accent font-medium"
+                                                className="w-full px-4 py-2 bg-accent-subtle border border-accent/30 hover:bg-accent-subtle hover:border-accent/50 rounded text-sm transition text-accent font-medium"
                                             >
                                                 Audit Low Confidence Faces
                                             </button>
@@ -498,7 +498,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ open, onOpenChange }) => 
                                     <div className="border-t border-border pt-6 mt-2">
                                         <button
                                             onClick={handleReset}
-                                            className="w-full px-4 py-3 bg-surface-1 border border-border-strong hover:bg-danger/30 hover:border-danger hover:text-danger rounded text-sm transition-all text-text-secondary"
+                                            className="w-full px-4 py-3 bg-surface-1 border border-border-strong hover:bg-danger/30 hover:border-danger hover:text-danger rounded text-sm transition text-text-secondary"
                                         >
                                             Reset All Settings to Defaults
                                         </button>
@@ -534,7 +534,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ open, onOpenChange }) => 
 const TabTrigger: React.FC<{ value: string, children: React.ReactNode }> = ({ value, children }) => (
     <Tabs.Trigger
         value={value}
-        className="px-1 py-3 text-sm font-medium text-text-secondary hover:text-text-primary border-b-2 border-transparent data-[state=active]:text-info data-[state=active]:border-info transition-all outline-none"
+        className="px-1 py-3 text-sm font-medium text-text-secondary hover:text-text-primary border-b-2 border-transparent data-[state=active]:text-info data-[state=active]:border-info transition outline-none"
     >
         {children}
     </Tabs.Trigger>

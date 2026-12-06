@@ -144,19 +144,19 @@ export default function ModelDownloader({ open, onOpenChange }: { open: boolean,
                             (status?.models ? Object.entries(status.models) : [])
                                 .sort(([a], [b]) => a.includes('Runtime') ? -1 : b.includes('Runtime') ? 1 : 0)
                                 .map(([name, info]) => (
-                                    <div key={name} className={`p-3 rounded border flex flex-col gap-2 transition-all hover:border-border-strong ${name.includes('Runtime') ? 'bg-accent-subtle border-accent/30' : 'bg-surface-0/50 border-border/50'
+                                    <div key={name} className={`p-3 rounded border flex flex-col gap-2 transition hover:border-border-strong ${name.includes('Runtime') ? 'bg-accent-subtle border-accent/30' : 'bg-surface-0/50 border-border/50'
                                         }`}>
                                         <div className="flex justify-between items-center">
                                             <div className="flex flex-col">
                                                 <div className="flex items-center gap-2">
                                                     <span className="font-medium text-text-primary">{name}</span>
-                                                    {name.includes('Runtime') && <span className="text-[10px] bg-accent text-accent-contrast px-1.5 rounded-full font-bold">REQUIRED FOR GPU</span>}
+                                                    {name.includes('Runtime') && <span className="text-[11px] bg-accent text-accent-contrast px-1.5 rounded-full font-bold">REQUIRED FOR GPU</span>}
                                                 </div>
-                                                <span className="text-[10px] text-text-tertiary truncate max-w-[250px]">{info.url}</span>
+                                                <span className="text-[11px] text-text-tertiary truncate max-w-[250px]">{info.url}</span>
                                                 {name.includes('Runtime') && (
                                                     <button
                                                         onClick={handleEditRuntimeUrl}
-                                                        className="ml-2 text-[10px] text-accent underline flex items-center gap-1"
+                                                        className="ml-2 text-[11px] text-accent underline flex items-center gap-1"
                                                     >
                                                         <Pencil1Icon className="w-3 h-3" />
                                                         Edit Link
@@ -202,12 +202,12 @@ export default function ModelDownloader({ open, onOpenChange }: { open: boolean,
                                                         <div className="bg-accent h-1.5 rounded-full w-full animate-pulse"></div>
                                                     ) : (
                                                         <div
-                                                            className="bg-info h-1.5 rounded-full transition-all duration-300"
+                                                            className="bg-info h-1.5 rounded-full transition duration-300"
                                                             style={{ width: `${progress?.percent || 0}%` }}
                                                         ></div>
                                                     )}
                                                 </div>
-                                                <div className="flex justify-between text-[10px] text-text-tertiary">
+                                                <div className="flex justify-between text-[11px] text-text-tertiary">
                                                     {progress?.status === 'extracting' ? (
                                                         <span className="text-accent font-semibold animate-pulse">Extracting files... (This may take a minute)</span>
                                                     ) : (

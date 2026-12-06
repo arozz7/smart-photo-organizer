@@ -139,7 +139,7 @@ const ClusterRow = memo(({
     return (
         <div
             className={`
-                bg-surface-0/40 rounded-xl overflow-hidden border transition-all duration-200
+                bg-surface-0/40 rounded-xl overflow-hidden border transition duration-200
                 ${isFocused
                     ? 'border-accent ring-1 ring-accent/50 shadow-lg shadow-accent/10 scale-[1.002]'
                     : 'border-border hover:border-border'
@@ -181,7 +181,7 @@ const ClusterRow = memo(({
                                             onNameGroup(faceIds, nameToUse, true);
                                         }
                                     }}
-                                    className="ml-2 px-2 py-0.5 bg-success hover:bg-success/90 text-surface-0 text-[10px] font-bold uppercase tracking-wider rounded transition-colors shadow-sm"
+                                    className="ml-2 px-2 py-0.5 bg-success hover:bg-success/90 text-surface-0 text-[11px] font-bold uppercase tracking-wider rounded transition-colors shadow-sm"
                                 >
                                     Accept
                                 </button>
@@ -278,7 +278,7 @@ const ClusterRow = memo(({
 
                             {/* View Full Photo Button */}
                             <button
-                                className="absolute bottom-1 right-1 p-1 bg-black/50 text-white rounded-full opacity-0 group-hover:opacity-100 transition-all hover:bg-accent-hover z-20 shadow-lg"
+                                className="absolute bottom-1 right-1 p-1 bg-black/50 text-white rounded-full opacity-0 group-hover:opacity-100 transition hover:bg-accent-hover z-20 shadow-lg"
                                 title="View Original Photo"
                                 onClick={(e) => {
                                     e.stopPropagation();

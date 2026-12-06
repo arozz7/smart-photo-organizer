@@ -67,7 +67,7 @@ const PersonFaceItem = memo(({ face, isSelected, toggleSelection, isCover, onSet
                     <div className="absolute top-2 right-2 flex flex-col gap-1 items-end z-10 pointer-events-none">
                         {/* Low Recognition Confidence (Review Tier) */}
                         {face.match_distance !== undefined && face.match_distance > 0.4 && !face.is_confirmed && (
-                            <div className="bg-warning/90 text-text-primary text-[10px] font-bold px-1.5 py-0.5 rounded" title={`Weak Match (${Math.round((1 / (1 + face.match_distance)) * 100)}%)`}>
+                            <div className="bg-warning/90 text-text-primary text-[11px] font-bold px-1.5 py-0.5 rounded" title={`Weak Match (${Math.round((1 / (1 + face.match_distance)) * 100)}%)`}>
                                 ?
                             </div>
                         )}

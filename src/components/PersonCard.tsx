@@ -20,7 +20,7 @@ export default function PersonCard({ person, onClick }: { person: any, onClick: 
             role="button"
             tabIndex={0}
             aria-label={ariaLabel}
-            className="bg-surface-1 rounded-xl overflow-hidden cursor-pointer hover:ring-2 hover:ring-accent transition-all group relative focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+            className="bg-surface-1 rounded-xl overflow-hidden cursor-pointer hover:ring-2 hover:ring-accent transition group relative focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
         >
             <div className="aspect-square bg-surface-0 overflow-hidden relative">
                 {person.cover_path ? (

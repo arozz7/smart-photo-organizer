@@ -45,7 +45,7 @@ export function FaceCheckCard({ title, description, noun, channelPrefix }: FaceC
             {status && status.candidates > 0 && (
                 <div className="mb-3">
                     <div className="h-2 bg-surface-3 rounded overflow-hidden">
-                        <div className="h-full bg-accent transition-all" style={{ width: `${percent}%` }} />
+                        <div className="h-full bg-accent transition" style={{ width: `${percent}%` }} />
                     </div>
                     <p className="text-sm text-accent mt-1">
                         {checked.toLocaleString()} of {status.candidates.toLocaleString()} {noun}s checked

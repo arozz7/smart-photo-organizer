@@ -98,7 +98,7 @@ export default function TimelineWidget({ data }: TimelineWidgetProps) {
                                     <div className="flex-1 h-5 bg-surface-2/50 rounded overflow-hidden">
                                         {count > 0 && (
                                             <div
-                                                className={`h-full rounded transition-all ${isCurrent ? 'bg-accent' : 'bg-info group-hover:bg-info/90'}`}
+                                                className={`h-full rounded transition ${isCurrent ? 'bg-accent' : 'bg-info group-hover:bg-info/90'}`}
                                                 style={{ width: `${Math.max(pct, 2)}%` }}
                                             />
                                         )}
@@ -137,7 +137,7 @@ export default function TimelineWidget({ data }: TimelineWidgetProps) {
                             </span>
                             <div className="flex-1 h-5 bg-surface-2/50 rounded overflow-hidden">
                                 <div
-                                    className={`h-full rounded transition-all ${isCurrent ? 'bg-accent' : 'bg-info group-hover:bg-info/90'}`}
+                                    className={`h-full rounded transition ${isCurrent ? 'bg-accent' : 'bg-info group-hover:bg-info/90'}`}
                                     style={{ width: `${Math.max(pct, 2)}%` }}
                                 />
                             </div>

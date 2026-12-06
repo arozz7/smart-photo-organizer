@@ -84,7 +84,7 @@ const FaceThumbnail = React.memo<FaceThumbnailProps & { fallbackSrc?: string }>(
     if (!originalImageWidth) console.warn('[FaceThumbnail] Missing originalWidth for', src);
 
     if (!src || src === 'local-resource://' || src.startsWith('local-resource://?')) {
-        return <div className={`bg-surface-1 flex items-center justify-center ${className || ''}`}><span className="text-text-tertiary text-[10px]">No Image</span></div>;
+        return <div className={`bg-surface-1 flex items-center justify-center ${className || ''}`}><span className="text-text-tertiary text-[11px]">No Image</span></div>;
     }
 
     return (
