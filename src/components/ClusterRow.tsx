@@ -1,4 +1,4 @@
-import { BanIcon, CheckIcon, EyeIcon, XIcon } from 'lucide-react'
+import { BanIcon, CheckIcon, EyeIcon, Trash2Icon, XIcon } from 'lucide-react'
 import { useState, useEffect, memo } from 'react'
 import { liveClusterSuggestion, storedClusterSuggestion, suggestionBasis } from '../utils/clusterSuggestion'
 import { spreadSample } from '../../electron/core/services/suggestionAgreement'
@@ -25,6 +25,8 @@ interface ClusterRowProps {
     fetchFacesByIds: (ids: number[]) => Promise<Face[]>
     onNameGroup: (ids: number[], name: string, confirm?: boolean) => Promise<void>
     onIgnoreGroup: (ids: number[]) => void
+    /** Remove: not a face. Left out where the group's faces cannot be removed (e.g. discoveries). */
+    onRemoveGroup?: (ids: number[]) => void
     onUngroup: (index: number) => void
     onOpenNaming: (ids: number[]) => void
     isFocused?: boolean
@@ -44,6 +46,7 @@ const ClusterRow = memo(({
     fetchFacesByIds,
     onNameGroup,
     onIgnoreGroup,
+    onRemoveGroup,
     onUngroup,
     onOpenNaming,
     isFocused,
@@ -249,6 +252,18 @@ const ClusterRow = memo(({
                             <BanIcon className="w-5 h-5" />
                         </button>
                     </ActionTooltip>
+
+                    {onRemoveGroup && (
+                        <ActionTooltip label="Remove: not a face">
+                            <button
+                                onClick={() => onRemoveGroup(faceIds)}
+                                aria-label="Remove: not a face"
+                                className="p-1.5 text-text-tertiary hover:text-danger hover:bg-danger/10 rounded-lg transition-colors"
+                            >
+                                <Trash2Icon className="w-5 h-5" />
+                            </button>
+                        </ActionTooltip>
+                    )}
                 </div>
             </div>
 

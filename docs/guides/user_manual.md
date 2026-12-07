@@ -160,6 +160,9 @@ Controls how internally consistent a group must be to survive. This catches "cha
 #### Pose buttons (Review Needed)
 The **All Poses / Frontal (up to 30°) / Profile (over 45°)** buttons above the groups narrow every group, and the Single Faces list, to faces of that head turn. A group then reads "N of M faces", and a group with no face of that turn is hidden. Select, Accept, Name and Ignore (and the A, N and X keys) act only on the faces you see. Under **Profile** the suggested name still comes from the whole group (its forward-facing faces), so Accept gives that name to the turned faces shown; Undo works as always. Faces between 30° and 45° show only under All Poses.
 
+#### Remove: not a face (Review Needed and Edge Cases)
+**Ignore** hides a face but keeps its data. **Remove: not a face** (the bin icon on a group, **Remove Selected** above the groups, **Remove** in the selection bar) deletes the data of the faces for good; only the place of the box in the photo is kept, so a later scan does not find the same hand, flower or pattern again. The same button is in **People > Edge Cases > Not a Face?**, **Pictures?** (faces in Review Needed) and **Doubtful faces**. It asks first and says how many faces it will remove. **It cannot be undone**, so use Ignore for faces you might want back. A face that belongs to a person is never removed from Review Needed or Not a Face?; in Doubtful faces it is first taken out of its person and then removed.
+
 #### Advanced Options
 
 | Option | Description |

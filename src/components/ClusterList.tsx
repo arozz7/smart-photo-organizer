@@ -13,6 +13,7 @@ interface ClusterListProps {
     fetchFacesByIds: (ids: number[]) => Promise<Face[]>
     handleNameGroup: (ids: number[], name: string, confirm?: boolean) => Promise<void>
     handleIgnoreGroup: (ids: number[]) => void
+    handleRemoveGroup?: (ids: number[]) => void
     handleUngroup: (index: number) => void
     handleOpenNaming: (ids: number[]) => Promise<void>
     // Progressive Loading
@@ -28,7 +29,7 @@ interface ClusterListProps {
 }
 
 const ClusterList = memo(({
-    clusters, selectedFaceIds, toggleFace, toggleGroup, fetchFacesByIds, handleNameGroup, handleIgnoreGroup, handleUngroup, handleOpenNaming,
+    clusters, selectedFaceIds, toggleFace, toggleGroup, fetchFacesByIds, handleNameGroup, handleIgnoreGroup, handleRemoveGroup, handleUngroup, handleOpenNaming,
     hasMoreGroups, remainingGroupCount, onLoadMore, totalGroupCount,
     focusedIndex, onFocus, onSuggestionFound
 }: ClusterListProps) => {
@@ -50,6 +51,7 @@ const ClusterList = memo(({
                 fetchFacesByIds={fetchFacesByIds}
                 onNameGroup={handleNameGroup}
                 onIgnoreGroup={handleIgnoreGroup}
+                onRemoveGroup={handleRemoveGroup}
                 onUngroup={handleUngroup}
                 onOpenNaming={handleOpenNaming}
                 isFocused={focusedIndex === (cluster.originalIndex ?? index)}
@@ -57,7 +59,7 @@ const ClusterList = memo(({
                 onSuggestionFound={onSuggestionFound}
             />
         );
-    }, [clusters, selectedFaceIds, toggleFace, toggleGroup, fetchFacesByIds, handleNameGroup, handleIgnoreGroup, handleUngroup, handleOpenNaming, focusedIndex, onFocus, onSuggestionFound]);
+    }, [clusters, selectedFaceIds, toggleFace, toggleGroup, fetchFacesByIds, handleNameGroup, handleIgnoreGroup, handleRemoveGroup, handleUngroup, handleOpenNaming, focusedIndex, onFocus, onSuggestionFound]);
 
     // Use memo for style to prevent re-renders on every parent render
     const style = useMemo(() => ({ height: '100%', width: '100%' }), []);

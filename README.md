@@ -147,6 +147,10 @@ Settings > Database Management has **Face Verification**, **Captions and Smart T
 
 In the background the vision model is asked about uncertain detections and about faces that matched nobody. It is often wrong about real faces, so a "not a face" answer **never ignores a face**: it is listed under **People > Edge Cases > Not a Face? > Background check**, where you choose **Ignore** (can be undone) or **Keep**. Until you decide, the face stays as it was, and it is not asked about again. A box that holds several people may still be split into one face each.
 
+#### Remove: not a face
+
+**Ignore** only hides a face: its record and its 512-number description stay. **Remove: not a face** deletes that data for good and keeps only where the box is in the photo, so a rescan does not find the same hand or flower again. It is in Review Needed (a group, **Remove Selected**, the **Remove** button of the selection bar) and in the Edge Cases tabs **Not a Face?**, **Pictures?** (the Review Needed list) and **Doubtful faces**. It always asks first, naming the number of faces, and it **cannot be undone**; use Ignore when in doubt. Faces that belong to a person are never removed from Review Needed or Not a Face?; in Doubtful faces they are first taken out of their person (as "Not a face") and then removed.
+
 #### Doubtful Faces
 
 Animals, objects, hands and pictures of faces can end up under a named person. **People > Edge Cases > Doubtful faces** lists faces already assigned to a person where the vision model finds no clear face, the most doubtful first, each cropped to the face. A background check (Settings > Database Management > Check Assigned Faces) scores them, the person with the most faces first, and only when the app is otherwise idle. Nothing changes until you choose: **Keep** (a real face), **Back to suggestions** (out of the person, into Review Needed), or **Not a face** (ignore). The last change can be undone.

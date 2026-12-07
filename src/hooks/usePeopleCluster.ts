@@ -2,6 +2,7 @@ import { useState, useCallback } from 'react'
 import { usePeople } from '../context/PeopleContext'
 // import { useAI } from '../context/AIContext' // Unused
 import { useAlert } from '../context/AlertContext'
+import { removalMessage, removeFaces } from '../utils/removeFaces'
 import { useToast } from '../context/ToastContext'
 import { Face } from '../types'
 import { useClusterController } from './useClusterController'
@@ -251,6 +252,33 @@ export function usePeopleCluster() {
         })
     }, [showConfirm, addToast, controller.removeFacesFromSelection])
 
+    /** Remove: the boxes are not faces. Their data is deleted for good (only the place of the box is kept so a rescan does not find them again). */
+    const handleRemoveFaces = useCallback((ids: number[]) => {
+        if (ids.length === 0) return
+        const count = `${ids.length} ${ids.length === 1 ? 'face' : 'faces'}`
+        showConfirm({
+            title: 'Remove: not a face',
+            description: `Remove ${count}? Their data is deleted for good and this cannot be undone. Use Ignore instead if you might want them back.`,
+            confirmLabel: 'Remove',
+            variant: 'danger',
+            onConfirm: async () => {
+                const result = await removeFaces(ids)
+                if (!result.success) {
+                    addToast({ type: 'error', description: `Could not remove the faces: ${result.error ?? 'unknown error'}` })
+                    return
+                }
+
+                const idsSet = new Set(ids)
+                setClusters(prev => prev.map(c => ({ ...c, faces: c.faces.filter(id => !idsSet.has(id)) })).filter(c => c.faces.length > 0))
+                setSingles(prev => prev.filter(id => !idsSet.has(id)))
+                setTotalFaces(prev => prev - ids.length)
+                controller.removeFacesFromSelection(ids)
+                setUngroupableFaces(prev => (prev.length === 0 ? prev : prev.filter(id => !idsSet.has(id))))
+                addToast({ type: 'success', description: removalMessage(result) })
+            }
+        })
+    }, [showConfirm, addToast, controller.removeFacesFromSelection])
+
     const handleUngroup = useCallback((clusterIndex: number) => {
         // Warning: This index is likely from `filteredClusters`. 
         // We need to find the correct cluster in the main list or handle it via ID.
@@ -344,6 +372,7 @@ export function usePeopleCluster() {
         handleConfirmName,
         handleOpenNaming,
         handleIgnoreGroup,
+        handleRemoveFaces,
         handleUngroup,
         handleIgnoreAllGroups,
         handleSuggestionFound,

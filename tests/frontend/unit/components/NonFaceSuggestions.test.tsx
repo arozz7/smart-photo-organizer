@@ -1,7 +1,7 @@
 /**
  * @vitest-environment happy-dom
  */
-import { render, screen, fireEvent, within } from '@testing-library/react';
+import { render, screen, fireEvent, within, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 import NonFaceSuggestions from '../../../../src/components/NonFaceSuggestions';
 import { describePose } from '../../../../src/utils/nonFacePose';
@@ -43,7 +43,7 @@ function makeCtrl(extra: Record<string, unknown> = {}) {
         overview: overview(), tiles: [tile(1), tile(2, { yaw: 62 }), tile(3, { yaw: null })], total: 3846, hasMore: false,
         loading: false, busy: false, selectedIds: new Set<number>(), undoBatch: null as number[] | null,
         loadMore: vi.fn(), loadMoreAndSelect: vi.fn(), toggle: vi.fn(), selectAllLoaded: vi.fn(), selectNone: vi.fn(),
-        ignoreSelected: vi.fn(), keepSelected: vi.fn(), undoLast: vi.fn(), setCutoff: vi.fn(), setMode: vi.fn(), setLikelihood: vi.fn(), setHideFromReview: vi.fn(), ...extra,
+        ignoreSelected: vi.fn(), removeSelected: vi.fn(), keepSelected: vi.fn(), undoLast: vi.fn(), setCutoff: vi.fn(), setMode: vi.fn(), setLikelihood: vi.fn(), setHideFromReview: vi.fn(), ...extra,
     };
 }
 
@@ -194,6 +194,17 @@ describe('NonFaceSuggestions', () => {
 
         expect(ctrl.ignoreSelected).toHaveBeenCalled();
         expect(ctrl.keepSelected).toHaveBeenCalled();
+    });
+
+    it('removes the selected faces only after asking, naming how many', async () => {
+        const { ctrl } = setup({ selectedIds: new Set([1, 2]) });
+
+        fireEvent.click(screen.getByText('Remove: not a face'));
+        expect(ctrl.removeSelected).not.toHaveBeenCalled();
+        expect(screen.getByText(/Remove 2 faces\?/)).toBeTruthy();
+        fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+
+        await waitFor(() => expect(ctrl.removeSelected).toHaveBeenCalledTimes(1));
     });
 
     it('offers to undo the last ignore', () => {

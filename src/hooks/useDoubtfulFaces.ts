@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { usePeople } from '../context/PeopleContext'
 import { useToast } from '../context/ToastContext'
 import { useListSelection } from './useListSelection'
+import { removalMessage, removeFaces } from '../utils/removeFaces'
 
 /** Faces loaded per page of the Doubtful faces list. */
 export const PAGE_SIZE = 100
@@ -186,6 +187,29 @@ export function useDoubtfulFaces({ enabled, onReviewChanged }: { enabled: boolea
     const ignoreSelected = useCallback(() => changeSelected('ignore'), [changeSelected])
     const unassignSelected = useCallback(() => changeSelected('unassign'), [changeSelected])
 
+    /** Removes the selected faces for good: first out of their person (as "Not a face", which keeps the search index right), then deleted. */
+    const removeSelected = useCallback(async () => {
+        if (selectedIds.size === 0 || busy) return
+        setBusy(true)
+        const ignored = await call('doubtful:ignore', { faceIds: [...selectedIds] })
+        if (!ignored.success || !ignored.changedIds) {
+            fail('take the selected faces out of their person', ignored.error)
+            setBusy(false)
+            return
+        }
+        const result = await removeFaces(ignored.changedIds)
+        removeFromList(ignored.changedIds)
+        setSelectedIds(new Set())
+        if (result.success) addToast({ type: 'success', description: removalMessage(result) })
+        else {
+            setUndoBatch(ignored.changedIds.length > 0 ? { kind: 'ignore', faceIds: ignored.changedIds } : null)
+            fail('remove the faces; they were ignored as not faces instead', result.error)
+        }
+        void refreshOverview()
+        refreshQueue()
+        setBusy(false)
+    }, [selectedIds, busy, removeFromList, addToast, fail, refreshOverview, refreshQueue, setSelectedIds])
+
     const keepSelected = useCallback(async () => {
         if (selectedIds.size === 0 || busy) return
         setBusy(true)
@@ -271,6 +295,7 @@ export function useDoubtfulFaces({ enabled, onReviewChanged }: { enabled: boolea
         ignoreSelected,
         unassignSelected,
         keepSelected,
+        removeSelected,
         undoLast,
         setPerson,
         setMinScore,

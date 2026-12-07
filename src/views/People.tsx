@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useRef, useLayoutEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { BanIcon, CheckIcon, EyeIcon, RefreshCwIcon, SearchIcon, UserIcon } from 'lucide-react'
+import { BanIcon, CheckIcon, EyeIcon, RefreshCwIcon, SearchIcon, Trash2Icon, UserIcon } from 'lucide-react'
 import { EmptyState } from '../components/ui/EmptyState'
 import { usePeopleGridSize } from '../hooks/usePeopleGridSize'
 import { usePeople } from '../context/PeopleContext'
@@ -72,6 +72,7 @@ export default function People() {
         handleAutoAssign,
         handleNameGroup,
         handleIgnoreGroup,
+        handleRemoveFaces,
         handleUngroup,
         handleConfirmName,
         handleOpenNaming,
@@ -800,6 +801,13 @@ export default function People() {
                                                     variant="danger"
                                                 />
                                             )}
+                                            {selectedFaceIds.size > 0 && (
+                                                <ClusterToolbarButton
+                                                    label="Remove Selected"
+                                                    onClick={() => handleRemoveFaces(Array.from(selectedFaceIds))}
+                                                    variant="danger"
+                                                />
+                                            )}
                                             <PoseFilterToggle mode={poseFilterMode} onModeChange={changePoseMode} />
                                         </ClusterToolbar>
                                     </div>
@@ -820,6 +828,7 @@ export default function People() {
                                             handleNameGroup={handleNameGroup}
                                             handleUngroup={handleUngroup}
                                             handleIgnoreGroup={handleIgnoreGroup}
+                                            handleRemoveGroup={handleRemoveFaces}
                                             handleOpenNaming={handleOpenNaming}
                                             onSuggestionFound={handleSuggestionFound}
                                             // Progressive Loading
@@ -946,6 +955,12 @@ export default function People() {
                                             <BanIcon className="w-4 h-4" />
                                         }
                                         onClick={() => handleIgnoreGroup(Array.from(selectedFaceIds))}
+                                        variant="danger"
+                                    />
+                                    <FloatingActionButton
+                                        label="Remove"
+                                        icon={<Trash2Icon className="w-4 h-4" />}
+                                        onClick={() => handleRemoveFaces(Array.from(selectedFaceIds))}
                                         variant="danger"
                                     />
                                     <div className="h-4 w-px bg-surface-2 mx-2" />

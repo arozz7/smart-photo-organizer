@@ -1,5 +1,6 @@
 import { EyeIcon } from 'lucide-react'
 import FaceThumbnail from './FaceThumbnail'
+import RemoveFacesButton from './RemoveFacesButton'
 import { FloatingActionBar, FloatingActionButton } from './FloatingActionBar'
 import { FloatingBarClearance, LoadMoreControls, SelectionToolbar } from './SelectionControls'
 import { useSelectionShortcuts } from '../hooks/useSelectionShortcuts'
@@ -186,6 +187,8 @@ export default function DoubtfulFaces({ ctrl, onViewPhoto }: DoubtfulFacesProps)
                 <FloatingActionButton label="Back to suggestions" onClick={ctrl.unassignSelected} disabled={busy} variant="primary" />
                 <div className="h-4 w-px bg-surface-2" />
                 <FloatingActionButton label="Not a face (ignore)" onClick={ctrl.ignoreSelected} disabled={busy} variant="danger" />
+                <div className="h-4 w-px bg-surface-2" />
+                <RemoveFacesButton count={selectedIds.size} onRemove={ctrl.removeSelected} disabled={busy} note="They are taken out of their person first." />
             </FloatingActionBar>
             <FloatingBarClearance active={selectedIds.size > 0} />
         </div>

@@ -1,5 +1,6 @@
 import { EyeIcon } from 'lucide-react'
 import FaceThumbnail from './FaceThumbnail'
+import RemoveFacesButton from './RemoveFacesButton'
 import { FloatingActionBar, FloatingActionButton } from './FloatingActionBar'
 import { FloatingBarClearance, LoadMoreControls, SelectionToolbar } from './SelectionControls'
 import { useSelectionShortcuts } from '../hooks/useSelectionShortcuts'
@@ -194,6 +195,12 @@ export default function PictureSuggestions({ ctrl, onViewPhoto }: PictureSuggest
                 <FloatingActionButton label="Keep (real face)" onClick={ctrl.keepSelected} disabled={busy} variant="success" />
                 <div className="h-4 w-px bg-surface-2" />
                 <FloatingActionButton label={assigned ? 'Remove from person and ignore as picture' : 'Ignore as picture'} onClick={ctrl.ignoreSelected} disabled={busy} variant="danger" />
+                {!assigned && (
+                    <>
+                        <div className="h-4 w-px bg-surface-2" />
+                        <RemoveFacesButton count={selectedIds.size} onRemove={ctrl.removeSelected} disabled={busy} />
+                    </>
+                )}
             </FloatingActionBar>
             <FloatingBarClearance active={selectedIds.size > 0} />
         </div>

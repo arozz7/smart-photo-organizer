@@ -1,7 +1,7 @@
 /**
  * @vitest-environment happy-dom
  */
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 import DoubtfulFaces from '../../../../src/components/DoubtfulFaces';
 
@@ -28,7 +28,7 @@ function makeCtrl(extra: Record<string, unknown> = {}) {
         overview: overview(), tiles: [tile(1), tile(2), tile(3)], personId: null as number | null, total: 640, hasMore: false, loading: false, busy: false,
         selectedIds: new Set<number>(), undoBatch: null as { kind: 'ignore' | 'unassign'; faceIds: number[] } | null,
         loadMore: vi.fn(), loadMoreAndSelect: vi.fn(), toggle: vi.fn(), selectAllLoaded: vi.fn(), selectNone: vi.fn(),
-        ignoreSelected: vi.fn(), unassignSelected: vi.fn(), keepSelected: vi.fn(), undoLast: vi.fn(), setPerson: vi.fn(), setMinScore: vi.fn(), setTurn: vi.fn(), ...extra,
+        ignoreSelected: vi.fn(), removeSelected: vi.fn(), unassignSelected: vi.fn(), keepSelected: vi.fn(), undoLast: vi.fn(), setPerson: vi.fn(), setMinScore: vi.fn(), setTurn: vi.fn(), ...extra,
     };
 }
 
@@ -139,6 +139,17 @@ describe('DoubtfulFaces', () => {
         expect(ctrl.keepSelected).toHaveBeenCalledTimes(1);
         expect(ctrl.unassignSelected).toHaveBeenCalledTimes(1);
         expect(ctrl.ignoreSelected).toHaveBeenCalledTimes(1);
+    });
+
+    it('removes the selected faces only after asking, and says they leave their person first', async () => {
+        const { ctrl } = setup({ selectedIds: new Set([1, 2]) });
+
+        fireEvent.click(screen.getByText('Remove: not a face'));
+        expect(ctrl.removeSelected).not.toHaveBeenCalled();
+        expect(screen.getByText(/taken out of their person first/)).toBeTruthy();
+        fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+
+        await waitFor(() => expect(ctrl.removeSelected).toHaveBeenCalledTimes(1));
     });
 
     it('has no action bar while nothing is selected', () => {
