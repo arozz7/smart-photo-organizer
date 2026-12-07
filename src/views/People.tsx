@@ -14,6 +14,9 @@ import { useBackgroundFaces } from '../hooks/useBackgroundFaces'
 import { useFetchedFaces } from '../hooks/useFetchedFaces'
 import EdgeCaseFilters from '../components/EdgeCaseFilters'
 import EdgeCaseSuggestionPanels from '../components/EdgeCaseSuggestionPanels'
+import SetAside from '../components/SetAside'
+import IgnoredFaces from '../components/IgnoredFaces'
+import RemovedFaces from '../components/RemovedFaces'
 import { useEdgeCaseSuggestions, pendingEdgeCaseTab } from '../hooks/useEdgeCaseSuggestions'
 import PersonCard from '../components/PersonCard'
 import ClusterList from '../components/ClusterList'
@@ -139,7 +142,8 @@ export default function People() {
     // --- Edge Case Filters ---
     const edge = useEdgeCaseSuggestions(loadClusteredFaces);
     const { activeFilter: activeEdgeFilter, setActiveFilter: setActiveEdgeFilter } = edge;
-    const { faces: ignoredFaces, ...ignoredCtrl } = useIgnoredFaces({ enabled: activeEdgeFilter === 'ignored' });
+    // Both Set aside lists load when the tab opens, so the tab's count is the sum of the two.
+    const ignoredCtrl = useIgnoredFaces({ enabled: activeEdgeFilter === 'setaside' });
     const { candidates: backgroundFaces, ...bgCtrl } = useBackgroundFaces({ enabled: activeEdgeFilter === 'background' });
     const { faces: ungroupableFetched, loadMore: loadMoreUngroupable } = useFetchedFaces({
         ids: ungroupableFaces,
@@ -751,12 +755,12 @@ export default function People() {
                                 activeFilter={activeEdgeFilter}
                                 onFilterChange={(f) => {
                                     setActiveEdgeFilter(f);
-                                    if (f === 'ignored') ignoredCtrl.controller.clearSelection();
+                                    if (f === 'setaside') ignoredCtrl.controller.clearSelection();
                                     if (f === 'background') bgCtrl.selectNone();
                                 }}
                                 counts={{
                                     unnamed: totalUnassigned,
-                                    ignored: ignoredCtrl.totalCount,
+                                    setaside: edge.removed.counts ? ignoredCtrl.totalCount + edge.removed.counts.total : undefined,
                                     ungroupable: ungroupableFaces.length,
                                     background: bgCtrl.totalCandidates,
                                     ...edge.counts
@@ -928,7 +932,7 @@ export default function People() {
                                             Great job. You've organized all current faces.
                                             <br />
                                             <button
-                                                onClick={() => setActiveEdgeFilter('ignored')}
+                                                onClick={() => setActiveEdgeFilter('setaside')}
                                                 className="text-accent mt-2 underline"
                                             >
                                                 Review ignored faces
@@ -980,94 +984,17 @@ export default function People() {
                             </>
                         )}
 
-                        {activeEdgeFilter === 'ignored' && (
-                            <div className="space-y-4">
-                                <div className="bg-surface-1/30 p-4 rounded-xl border border-border/50">
-                                    <ClusterToolbar
-                                        selectedCount={ignoredCtrl.controller.selectedFaceIds.size}
-                                        onSelectAll={ignoredCtrl.controller.selectAll}
-                                        onClearSelection={ignoredCtrl.controller.clearSelection}
-                                        sizeFilter="all"
-                                        onSizeFilterChange={() => { }}
-                                        filteredCount={ignoredFaces.length}
-                                    >
-                                        <div className="flex gap-2">
-                                            {ignoredCtrl.controller.selectedFaceIds.size > 0 && (
-                                                <ClusterToolbarButton
-                                                    label="Restore Selected"
-                                                    onClick={() => ignoredCtrl.handleRestore(Array.from(ignoredCtrl.controller.selectedFaceIds))}
-                                                    variant="primary"
-                                                />
-                                            )}
-                                            <button
-                                                onClick={ignoredCtrl.handleClusterToggle}
-                                                className={`px-3 py-1.5 rounded-lg text-sm font-medium border transition-colors flex items-center gap-2 ${ignoredCtrl.isGrouping
-                                                    ? 'bg-accent-subtle text-accent border-accent/50'
-                                                    : 'bg-surface-1 text-text-secondary border-border hover:bg-surface-3'
-                                                    }`}
-                                            >
-                                                {ignoredCtrl.isGrouping ? 'Disable Groups' : 'Group Similar'}
-                                            </button>
-                                        </div>
-                                    </ClusterToolbar>
-                                </div>
-
-                                {ignoredCtrl.loading && ignoredFaces.length === 0 ? (
-                                    <div className="flex justify-center p-20"><div className="animate-spin h-8 w-8 border-4 border-accent rounded-full border-t-transparent" /></div>
-                                ) : (
-                                    <>
-                                        {ignoredCtrl.isGrouping ? (
-                                            <ClusterList
-                                                clusters={ignoredCtrl.controller.displayedClusters}
-                                                selectedFaceIds={ignoredCtrl.controller.selectedFaceIds}
-                                                toggleFace={ignoredCtrl.controller.toggleFace}
-                                                toggleGroup={ignoredCtrl.controller.toggleGroup}
-                                                fetchFacesByIds={fetchFacesByIds}
-                                                handleNameGroup={async (_ids) => { }}
-                                                handleUngroup={(_index) => { }}
-                                                handleIgnoreGroup={(_ids) => { }}
-                                                handleOpenNaming={async (_ids) => { }}
-                                                hasMoreGroups={ignoredCtrl.controller.hasMore}
-                                                remainingGroupCount={ignoredCtrl.controller.remainingCount}
-                                                onLoadMore={ignoredCtrl.controller.loadMore}
-                                                totalGroupCount={ignoredCtrl.controller.filteredClusters.length}
-                                                focusedIndex={ignoredCtrl.controller.focusedClusterIndex}
-                                            />
-                                        ) : (
-                                            <div ref={gridSizes.ignored.containerRef} style={gridSizes.ignored.gridStyle}>
-                                                {ignoredFaces.map(face => (
-                                                    <div key={face.id} className={`aspect-square rounded-lg overflow-hidden border-2 cursor-pointer relative group ${ignoredCtrl.controller.selectedFaceIds.has(face.id) ? 'border-success' : 'border-transparent hover:border-border'}`} onClick={() => ignoredCtrl.controller.toggleFace(face.id)}>
-                                                        <FaceThumbnail
-                                                            src={`local-resource://${encodeURIComponent(face.file_path || '')}`}
-                                                            fallbackSrc={`local-resource://${encodeURIComponent(face.preview_cache_path || face.file_path || '')}`}
-                                                            box={face.box}
-                                                            originalImageWidth={face.width}
-                                                            useServerCrop={true}
-                                                            className="w-full h-full object-cover"
-                                                        />
-                                                        {ignoredCtrl.controller.selectedFaceIds.has(face.id) && <div className="absolute inset-0 bg-success/20 flex items-center justify-center">✓</div>}
-                                                        <button
-                                                            className="absolute bottom-1 right-1 p-1 bg-black/50 text-white rounded-full opacity-0 group-hover:opacity-100 transition hover:bg-accent-hover z-20 shadow-lg"
-                                                            title="View Original Photo"
-                                                            onClick={(e) => {
-                                                                e.stopPropagation();
-                                                                viewPhoto(face.photo_id);
-                                                            }}
-                                                        >
-                                                            <EyeIcon className="w-3 h-3" />
-                                                        </button>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        )}
-                                    </>
-                                )}
-                                {!ignoredCtrl.isGrouping && ignoredFaces.length < ignoredCtrl.totalCount && (
-                                    <div className="flex justify-center mt-8">
-                                        <button onClick={ignoredCtrl.handleLoadMore} className="px-6 py-2 bg-surface-1 hover:bg-surface-3 rounded-full text-sm font-medium transition-colors">Load More ({ignoredCtrl.totalCount - ignoredFaces.length} remaining)</button>
-                                    </div>
-                                )}
-                            </div>
+                        {activeEdgeFilter === 'setaside' && (
+                            <SetAside
+                                view={edge.setAsideView}
+                                onViewChange={edge.setSetAsideView}
+                                ignoredCount={ignoredCtrl.totalCount}
+                                removedCount={edge.removed.counts?.total}
+                            >
+                                {edge.setAsideView === 'ignored'
+                                    ? <IgnoredFaces ctrl={ignoredCtrl} containerRef={gridSizes.ignored.containerRef} gridStyle={gridSizes.ignored.gridStyle} fetchFacesByIds={fetchFacesByIds} onViewPhoto={viewPhoto} />
+                                    : <RemovedFaces ctrl={edge.removed} onViewPhoto={viewPhoto} />}
+                            </SetAside>
                         )}
 
                         {activeEdgeFilter === 'background' && (

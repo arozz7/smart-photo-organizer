@@ -1,7 +1,7 @@
-import { BanIcon, Trash2Icon, TriangleAlertIcon, UserIcon } from 'lucide-react'
+import { ArchiveIcon, TriangleAlertIcon, UserIcon } from 'lucide-react'
 
 
-export type EdgeCaseFilterType = 'unnamed' | 'ignored' | 'ungroupable' | 'background' | 'nonface' | 'profile' | 'pictures' | 'doubtful' | 'removed'
+export type EdgeCaseFilterType = 'unnamed' | 'ungroupable' | 'setaside' | 'background' | 'nonface' | 'profile' | 'pictures' | 'doubtful'
 
 type FilterColor = 'indigo' | 'gray' | 'red' | 'amber' | 'orange' | 'sky' | 'rose' | 'violet'
 
@@ -23,7 +23,8 @@ interface EdgeCaseFiltersProps {
     counts: {
         unnamed: number
         ungroupable: number
-        ignored: number
+        /** Faces set aside: ignored plus removed. Undefined until both lists are known, so the tab shows a dash and not a false zero. */
+        setaside?: number
         background: number
         nonface: number
         /** Undefined until the turned-face search has run (it starts when the tab is opened), so the tab shows a dash and not a false zero. */
@@ -31,8 +32,6 @@ interface EdgeCaseFiltersProps {
         pictures: number
         /** Faces assigned to a person that the vision model finds show no clear face. */
         doubtful?: number
-        /** Faces removed as "not a face" (only their place in the photo is kept). */
-        removed?: number
         /** Faces Review Needed leaves out because the Not a Face? list holds them. */
         hidden?: number
         /** Faces Review Needed leaves out because the Pictures? list holds them. */
@@ -64,11 +63,12 @@ export default function EdgeCaseFilters({ activeFilter, onFilterChange, counts, 
             )
         },
         {
-            id: 'ignored',
-            label: 'Ignored',
+            id: 'setaside',
+            label: 'Set aside',
+            title: 'Faces you ignored or removed as "not a face". They can be restored',
             color: 'red',
             icon: (
-                <BanIcon className="w-4 h-4" />
+                <ArchiveIcon className="w-4 h-4" />
             )
         },
         {
@@ -120,15 +120,6 @@ export default function EdgeCaseFilters({ activeFilter, onFilterChange, counts, 
             icon: (
                 <TriangleAlertIcon className="w-4 h-4" />
             )
-        },
-        {
-            id: 'removed',
-            label: 'Removed',
-            title: 'Faces removed as "not a face": only their place in the photo is kept. They can be restored (the photo is scanned again)',
-            color: 'gray',
-            icon: (
-                <Trash2Icon className="w-4 h-4" />
-            )
         }
     ]
 
@@ -140,7 +131,7 @@ export default function EdgeCaseFilters({ activeFilter, onFilterChange, counts, 
             <div className={`flex items-center gap-2 p-1 bg-surface-0/50 backdrop-blur rounded-xl border border-border ${className}`}>
                 {filters.map(filter => {
                     const isActive = activeFilter === filter.id
-                    const known = (filter.id !== 'profile' || counts.profile !== undefined) && (filter.id !== 'removed' || counts.removed !== undefined)
+                    const known = (filter.id !== 'profile' || counts.profile !== undefined) && (filter.id !== 'setaside' || counts.setaside !== undefined)
                     const count = counts[filter.id] || 0
 
                     return (
