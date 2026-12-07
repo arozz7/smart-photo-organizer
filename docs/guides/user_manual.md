@@ -163,6 +163,8 @@ The **All Poses / Frontal (up to 30°) / Profile (over 45°)** buttons above the
 #### Remove: not a face (Review Needed and Edge Cases)
 **Ignore** hides a face but keeps its data. **Remove: not a face** (the bin icon on a group, **Remove Selected** above the groups, **Remove** in the selection bar) deletes the data of the faces for good; only the place of the box in the photo is kept, so a later scan does not find the same hand, flower or pattern again. The same button is in **People > Edge Cases > Not a Face?**, **Pictures?** (faces in Review Needed) and **Doubtful faces**. It asks first and says how many faces it will remove. **It cannot be undone**, so use Ignore for faces you might want back. A face that belongs to a person is never removed from Review Needed or Not a Face?; in Doubtful faces it is first taken out of its person and then removed.
 
+**Clean up ignored faces (Settings > Database Management).** Removes the data of faces you or the background check already ignored, so they stop taking space and showing up in searches. Tick *Ignored by you* and/or *Ignored by the background check* (the counts are shown), press **Remove ignored faces** and confirm. The app first makes a copy of your library in the `backups` folder (it needs free disk space about the size of the library; without it nothing is removed), then removes in batches and shows how many are done. **Stop** ends it after the batch in progress, and what was removed stays removed. Do not start it while the re-check of ignored faces is running; it will tell you. The faces of a person are never removed. You can run it again later.
+
 #### Advanced Options
 
 | Option | Description |

@@ -8,6 +8,13 @@ export interface RemovalResult {
     refused: number;
 }
 
+/** Who ignored a face: the owner (also faces ignored before the source was recorded) or the background check. */
+export type IgnoreSource = 'user' | 'background_verification';
+
+/** Ignored faces the one-off clean-up may remove: not removed yet, not a person's face, not a reference face. */
+const CLEANABLE = `is_ignored = 1 AND removed_at IS NULL AND person_id IS NULL AND is_reference = 0`;
+const SOURCE_OF = `COALESCE(ignore_source, 'user')`;
+
 /** Faces handled per transaction, so a long run holds the database only briefly each time. */
 const BATCH_SIZE = 500;
 
@@ -40,6 +47,22 @@ export class FaceRemovalRepository {
     static countRecheckable(): number {
         const row = getDB().prepare('SELECT COUNT(*) AS count FROM faces WHERE is_ignored = 1 AND descriptor IS NOT NULL').get() as { count: number };
         return row.count;
+    }
+
+    /** How many ignored faces the clean-up may remove, by who ignored them. */
+    static countIgnoredBySource(): { user: number; background: number } {
+        const rows = getDB().prepare(`SELECT ${SOURCE_OF} AS source, COUNT(*) AS count FROM faces WHERE ${CLEANABLE} GROUP BY source`).all() as { source: string; count: number }[];
+        const countOf = (source: IgnoreSource) => rows.find(row => row.source === source)?.count ?? 0;
+        return { user: countOf('user'), background: countOf('background_verification') };
+    }
+
+    /** The next ids (after `afterId`, in order) of ignored faces from the given sources that the clean-up may remove. */
+    static nextIgnoredIds(sources: IgnoreSource[], afterId: number, limit: number): number[] {
+        if (sources.length === 0) return [];
+        const rows = getDB().prepare(
+            `SELECT id FROM faces WHERE ${CLEANABLE} AND ${SOURCE_OF} IN (SELECT value FROM json_each(?)) AND id > ? ORDER BY id LIMIT ?`,
+        ).all(JSON.stringify(sources), afterId, limit) as { id: number }[];
+        return rows.map(row => row.id);
     }
 
     private static removeBatch(ids: number[], now: string): RemovalResult {

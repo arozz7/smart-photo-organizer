@@ -13,6 +13,7 @@ import { FaceAnalysisService } from '../core/services/FaceAnalysisService';
 import { pythonProvider } from '../infrastructure/PythonAIProvider';
 import { getDB } from '../db';
 import { ConfigService } from '../core/services/ConfigService';
+import { getIgnoredFaceCleanupService } from '../core/services/IgnoredFaceCleanupDeps';
 
 export function registerDBHandlers() {
     // --- METRICS & STATS ---
@@ -564,6 +565,8 @@ export function registerDBHandlers() {
 
     // Re-check Control
     ipcMain.handle('db:startIgnoredRecheck', async () => {
+        // The clean-up removes ignored faces in batches; the re-check walks them by position, so the two must not overlap
+        if (getIgnoredFaceCleanupService().isRunning()) return { success: false, error: 'The clean-up of ignored faces is running' };
         // Count total ignored faces for progress tracking
         const total = FaceRemovalRepository.countRecheckable();
 

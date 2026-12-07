@@ -137,6 +137,30 @@ describe('FaceRemovalRepository', () => {
         });
     });
 
+    describe('for the one-off clean-up', () => {
+        it('counts the ignored faces the clean-up may remove, per source, and leaves out removed, assigned and reference faces', () => {
+            seed([
+                { id: 1, ignored: 1, source: 'user' }, { id: 2, ignored: 1, source: 'user' }, { id: 3, ignored: 1, source: 'background_verification' },
+                { id: 4, ignored: 1, source: 'user', removed: true }, { id: 5, ignored: 1, source: 'user', person: 7 }, { id: 6, ignored: 1, source: 'user', reference: 1 },
+                { id: 7 }, { id: 8, ignored: 1, source: null },
+            ]);
+
+            expect(FaceRemovalRepository.countIgnoredBySource()).toEqual({ user: 3, background: 1 });
+        });
+
+        it('lists the next ids of the chosen sources after a given id, in order, up to a limit', () => {
+            seed([
+                { id: 1, ignored: 1, source: 'user' }, { id: 2, ignored: 1, source: 'background_verification' }, { id: 3, ignored: 1, source: 'user' },
+                { id: 4, ignored: 1, source: 'user', removed: true }, { id: 5, ignored: 1, source: 'user' },
+            ]);
+
+            expect(FaceRemovalRepository.nextIgnoredIds(['user'], 0, 2)).toEqual([1, 3]);
+            expect(FaceRemovalRepository.nextIgnoredIds(['user'], 3, 10)).toEqual([5]);
+            expect(FaceRemovalRepository.nextIgnoredIds(['background_verification'], 0, 10)).toEqual([2]);
+            expect(FaceRemovalRepository.nextIgnoredIds([], 0, 10)).toEqual([]);
+        });
+    });
+
     describe('what the rest of the app sees', () => {
         it('keeps removed faces out of the Ignored faces page and its count', () => {
             seed([{ id: 1, ignored: 1, source: 'user' }, { id: 2, ignored: 1, source: 'user', removed: true }]);

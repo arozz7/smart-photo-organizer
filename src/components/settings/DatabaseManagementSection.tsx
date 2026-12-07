@@ -6,6 +6,7 @@ import { RematchCard } from '../RematchCard';
 import { FaceVisibilityCard } from '../FaceVisibilityCard';
 import { PictureCheckCard } from '../PictureCheckCard';
 import { AssignedCheckCard } from '../AssignedCheckCard';
+import { IgnoredFacesCleanupCard } from '../IgnoredFacesCleanupCard';
 import { BackgroundAiCard } from '../BackgroundAiCard';
 import SettingsSection from './SettingsSection';
 import FactoryResetModal from './FactoryResetModal';
@@ -114,6 +115,11 @@ export default function DatabaseManagementSection() {
                     {/* Read-only count of faces that would be set aside from review (docs/plans/review-queue-parking-plan.md) */}
                     <div className="border-t border-border pt-4 mt-4">
                         <ParkedFacesCard />
+                    </div>
+
+                    {/* One-off removal of the data of ignored faces (Remove: not a face), after a backup copy */}
+                    <div className="border-t border-border pt-4 mt-4">
+                        <IgnoredFacesCleanupCard />
                     </div>
 
                     {/* Matches unassigned faces against people named since they were scanned (unconfirmed, undoable) */}
