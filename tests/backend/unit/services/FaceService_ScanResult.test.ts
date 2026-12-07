@@ -7,6 +7,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import Database from 'better-sqlite3';
 import { applyLegacyBaseline } from '../../../../electron/data/migrations/legacyBaseline';
 import { embeddingNormMigration } from '../../../../electron/data/migrations/010_embeddingNorm';
+import { removedFacesMigration } from '../../../../electron/data/migrations/014_removedFaces';
 
 let testDb: Database.Database;
 vi.mock('electron', () => ({ app: { getPath: vi.fn(() => 'C:\\tmp') } }));
@@ -55,6 +56,7 @@ describe('FaceService.processAnalysisResult (characterization)', () => {
         testDb = new Database(':memory:');
         applyLegacyBaseline(testDb);
         embeddingNormMigration.up(testDb);
+        removedFacesMigration.up(testDb);
         testDb.prepare(`INSERT INTO photos (id, file_path, preview_cache_path, width, height) VALUES (?, 'a.jpg', 'a_preview.jpg', 1, 1)`).run(PHOTO);
     });
     afterEach(() => { testDb.close(); vi.restoreAllMocks(); });
@@ -106,6 +108,16 @@ describe('FaceService.processAnalysisResult (characterization)', () => {
             await scan([{ box: box(20, 20, 100, 100), score: 0.9 }], [null]);
 
             expect(ids()).toEqual([10]);
+        });
+
+        it('does not write a description back into a removed face when the same box is detected again, and adds no second face there', async () => {
+            seedExisting([{ id: 10, box: box(0, 0, 200, 200), ignored: 1 }]);
+            testDb.prepare(`UPDATE faces SET descriptor = NULL, removed_at = '2026-12-06T10:00:00Z' WHERE id = 10`).run();
+
+            await scan([{ box: box(0, 0, 200, 200), score: 0.9 }], [null]);
+
+            expect(ids()).toEqual([10]);
+            expect(rows()[0]).toMatchObject({ descriptor: null, removed_at: '2026-12-06T10:00:00Z', is_ignored: 1 });
         });
 
         it('keeps an unconfirmed ignored face that no detection matches, so the rejection memory survives the rescan', async () => {

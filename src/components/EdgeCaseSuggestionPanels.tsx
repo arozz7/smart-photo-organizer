@@ -4,6 +4,7 @@ import NonFaceSuggestions from './NonFaceSuggestions'
 import ProfileSuggestions from './ProfileSuggestions'
 import PictureSuggestions from './PictureSuggestions'
 import DoubtfulFaces from './DoubtfulFaces'
+import RemovedFaces from './RemovedFaces'
 import type { EdgeCaseFilterType } from './EdgeCaseFilters'
 
 interface EdgeCaseSuggestionPanelsProps {
@@ -18,6 +19,7 @@ export default function EdgeCaseSuggestionPanels({ active, suggestions, onViewPh
     if (active === 'nonface') return <NonFaceSuggestions ctrl={suggestions.nonFace} onViewPhoto={onViewPhoto} />
     if (active === 'pictures') return <PictureSuggestions ctrl={suggestions.pictures} onViewPhoto={onViewPhoto} />
     if (active === 'doubtful') return <DoubtfulFaces ctrl={suggestions.doubtful} onViewPhoto={onViewPhoto} />
+    if (active === 'removed') return <RemovedFaces ctrl={suggestions.removed} onViewPhoto={onViewPhoto} />
     if (active !== 'profile') return null
     const personName = suggestions.focusPersonId === null ? null : people.find(person => person.id === suggestions.focusPersonId)?.name ?? `person ${suggestions.focusPersonId}`
     return <ProfileSuggestions ctrl={suggestions.profile} onViewPhoto={onViewPhoto} personName={personName} onShowEveryone={suggestions.showEveryone} />

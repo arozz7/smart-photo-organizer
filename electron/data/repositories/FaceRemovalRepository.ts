@@ -11,6 +11,21 @@ export interface RemovalResult {
 /** Who ignored a face: the owner (also faces ignored before the source was recorded) or the background check. */
 export type IgnoreSource = 'user' | 'background_verification';
 
+/** A removed face as the Removed list shows it. */
+export interface RemovedFace {
+    faceId: number;
+    photoId: number;
+    box: { x: number; y: number; width: number; height: number };
+    score: number | null;
+    /** Who ignored the face before it was removed. */
+    source: IgnoreSource;
+    removedAt: string;
+    filePath: string | null;
+    previewPath: string | null;
+    photoWidth: number | null;
+    photoHeight: number | null;
+}
+
 /** Ignored faces the one-off clean-up may remove: not removed yet, not a person's face, not a reference face. */
 const CLEANABLE = `is_ignored = 1 AND removed_at IS NULL AND person_id IS NULL AND is_reference = 0`;
 const SOURCE_OF = `COALESCE(ignore_source, 'user')`;
@@ -63,6 +78,54 @@ export class FaceRemovalRepository {
             `SELECT id FROM faces WHERE ${CLEANABLE} AND ${SOURCE_OF} IN (SELECT value FROM json_each(?)) AND id > ? ORDER BY id LIMIT ?`,
         ).all(JSON.stringify(sources), afterId, limit) as { id: number }[];
         return rows.map(row => row.id);
+    }
+
+    /** How many removed faces there are, by who ignored them before they were removed. */
+    static countRemoved(): { total: number; user: number; background: number } {
+        const rows = getDB().prepare(`SELECT ${SOURCE_OF} AS source, COUNT(*) AS count FROM faces WHERE removed_at IS NOT NULL GROUP BY source`).all() as { source: string; count: number }[];
+        const countOf = (source: IgnoreSource) => rows.find(row => row.source === source)?.count ?? 0;
+        const user = countOf('user');
+        const background = countOf('background_verification');
+        return { total: user + background, user, background };
+    }
+
+    /** A page of removed faces, the latest removal first, with what is needed to cut the face out of its photo again. */
+    static listRemoved(source: 'all' | IgnoreSource, offset: number, limit: number): RemovedFace[] {
+        const rows = getDB().prepare(
+            `SELECT f.id, f.photo_id, f.box_json, f.score, ${SOURCE_OF} AS source, f.removed_at,
+                    p.file_path, p.preview_cache_path, p.width, p.height
+             FROM faces f JOIN photos p ON p.id = f.photo_id
+             WHERE f.removed_at IS NOT NULL AND (? = 'all' OR ${SOURCE_OF} = ?)
+             ORDER BY f.removed_at DESC, f.id DESC LIMIT ? OFFSET ?`,
+        ).all(source, source, limit, offset) as {
+            id: number; photo_id: number; box_json: string; score: number | null; source: IgnoreSource; removed_at: string;
+            file_path: string | null; preview_cache_path: string | null; width: number | null; height: number | null;
+        }[];
+        return rows.map(row => ({
+            faceId: row.id, photoId: row.photo_id, box: JSON.parse(row.box_json), score: row.score, source: row.source, removedAt: row.removed_at,
+            filePath: row.file_path, previewPath: row.preview_cache_path, photoWidth: row.width, photoHeight: row.height,
+        }));
+    }
+
+    /**
+     * Deletes removed faces (and only those) so a scan can find them again. Says how many were deleted and which photos hold them.
+     * The removed face's description is gone for good; the scan makes a new one.
+     */
+    static restore(ids: number[]): { deleted: number; photos: { photoId: number; filePath: string }[] } {
+        if (ids.length === 0) return { deleted: 0, photos: [] };
+        const db = getDB();
+        const idsJson = JSON.stringify(ids);
+        return db.transaction(() => {
+            const rows = db.prepare(
+                `SELECT f.id, f.photo_id, p.file_path FROM faces f JOIN photos p ON p.id = f.photo_id
+                 WHERE f.removed_at IS NOT NULL AND f.id IN (SELECT value FROM json_each(?))`,
+            ).all(idsJson) as { id: number; photo_id: number; file_path: string }[];
+            if (rows.length === 0) return { deleted: 0, photos: [] };
+            db.prepare(`DELETE FROM faces WHERE removed_at IS NOT NULL AND id IN (SELECT value FROM json_each(?))`).run(JSON.stringify(rows.map(row => row.id)));
+            const photos = new Map<number, string>();
+            for (const row of rows) photos.set(row.photo_id, row.file_path);
+            return { deleted: rows.length, photos: [...photos].map(([photoId, filePath]) => ({ photoId, filePath })) };
+        })();
     }
 
     private static removeBatch(ids: number[], now: string): RemovalResult {

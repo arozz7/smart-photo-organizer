@@ -4,6 +4,7 @@ import { useNonFaceSuggestions } from './useNonFaceSuggestions'
 import { useProfileSuggestions } from './useProfileSuggestions'
 import { usePictureSuggestions } from './usePictureSuggestions'
 import { useDoubtfulFaces } from './useDoubtfulFaces'
+import { useRemovedFaces } from './useRemovedFaces'
 import { clearEdgeCaseIntent, pendingEdgeCaseIntent } from '../utils/edgeCaseIntent'
 
 /** The tab People opens on when another page asked for an Edge Cases filter (see edgeCaseIntent), else undefined. */
@@ -37,6 +38,7 @@ export function useEdgeCaseSuggestions(reloadReview?: () => void) {
 
     const pictures = usePictureSuggestions({ enabled: activeFilter === 'pictures', onReviewChanged: markReviewOutOfDate })
     const doubtful = useDoubtfulFaces({ enabled: activeFilter === 'doubtful', onReviewChanged: markReviewOutOfDate })
+    const removed = useRemovedFaces({ enabled: activeFilter === 'removed', onReviewChanged: markReviewOutOfDate })
 
     const counts = {
         nonface: nonFace.total,
@@ -44,11 +46,13 @@ export function useEdgeCaseSuggestions(reloadReview?: () => void) {
         profile: profile.overview?.state === 'ready' ? profile.total : undefined,
         pictures: pictures.total,
         doubtful: doubtful.total,
+        // Known once the Removed tab has been opened; until then the tab shows a dash, not a false zero.
+        removed: removed.counts?.total,
         hidden: nonFace.overview?.hiddenFromReview ?? 0,
         hiddenPictures: pictures.overview?.hiddenFromReview ?? 0,
     }
 
-    return { activeFilter, setActiveFilter, nonFace, profile, pictures, doubtful, counts, focusPersonId, showEveryone: () => setFocusPersonId(null) }
+    return { activeFilter, setActiveFilter, nonFace, profile, pictures, doubtful, removed, counts, focusPersonId, showEveryone: () => setFocusPersonId(null) }
 }
 
 export type EdgeCaseSuggestions = ReturnType<typeof useEdgeCaseSuggestions>

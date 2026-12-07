@@ -161,6 +161,53 @@ describe('FaceRemovalRepository', () => {
         });
     });
 
+    describe('the list of removed faces', () => {
+        const removeAt = (id: number, at: string) => testDb.prepare('UPDATE faces SET removed_at = ? WHERE id = ?').run(at, id);
+
+        it('lists only removed faces, newest first, with the photo and the box to cut the picture from', () => {
+            seed([{ id: 1, ignored: 1, source: 'user', removed: true }, { id: 2, ignored: 1, source: 'background_verification', removed: true }, { id: 3, ignored: 1, source: 'user' }, { id: 4 }]);
+            removeAt(1, '2026-12-06T09:00:00Z');
+            removeAt(2, '2026-12-06T11:00:00Z');
+
+            const list = FaceRemovalRepository.listRemoved('all', 0, 10);
+
+            expect(list.map(f => f.faceId)).toEqual([2, 1]);
+            expect(list[0]).toMatchObject({ photoId: 1, box: { x: 10, y: 20, width: 30, height: 40 }, source: 'background_verification', removedAt: '2026-12-06T11:00:00Z', filePath: 'a.jpg', previewPath: 'a_preview.jpg', photoWidth: 4000, photoHeight: 3000 });
+        });
+
+        it('filters by who removed the face (a face with no recorded source counts as ignored by the owner) and pages', () => {
+            seed([{ id: 1, ignored: 1, source: 'user', removed: true }, { id: 2, ignored: 1, source: 'background_verification', removed: true }, { id: 3, ignored: 1, source: null, removed: true }]);
+
+            expect(FaceRemovalRepository.listRemoved('user', 0, 10).map(f => f.faceId).sort()).toEqual([1, 3]);
+            expect(FaceRemovalRepository.listRemoved('background_verification', 0, 10).map(f => f.faceId)).toEqual([2]);
+            expect(FaceRemovalRepository.listRemoved('all', 1, 1)).toHaveLength(1);
+        });
+
+        it('counts the removed faces by who removed them', () => {
+            seed([{ id: 1, ignored: 1, source: 'user', removed: true }, { id: 2, ignored: 1, source: 'background_verification', removed: true }, { id: 3, ignored: 1, source: null, removed: true }, { id: 4, ignored: 1, source: 'user' }]);
+
+            expect(FaceRemovalRepository.countRemoved()).toEqual({ total: 3, user: 2, background: 1 });
+        });
+    });
+
+    describe('restoring removed faces', () => {
+        it('deletes the removed faces only and says which photos to scan again', () => {
+            seed([{ id: 1, ignored: 1, source: 'user', removed: true }, { id: 2, ignored: 1, source: 'user', removed: true }, { id: 3, ignored: 1, source: 'user' }, { id: 4, person: 7 }]);
+
+            const photos = FaceRemovalRepository.restore([1, 2, 3, 4, 404]);
+
+            expect(photos).toEqual({ deleted: 2, photos: [{ photoId: 1, filePath: 'a.jpg' }] });
+            expect(testDb.prepare('SELECT id FROM faces ORDER BY id').all()).toEqual([{ id: 3 }, { id: 4 }]);
+        });
+
+        it('does nothing for no ids', () => {
+            seed([{ id: 1, ignored: 1, source: 'user', removed: true }]);
+
+            expect(FaceRemovalRepository.restore([])).toEqual({ deleted: 0, photos: [] });
+            expect(FaceRemovalRepository.countRemoved().total).toBe(1);
+        });
+    });
+
     describe('what the rest of the app sees', () => {
         it('keeps removed faces out of the Ignored faces page and its count', () => {
             seed([{ id: 1, ignored: 1, source: 'user' }, { id: 2, ignored: 1, source: 'user', removed: true }]);

@@ -175,6 +175,11 @@ export class FaceService {
 
                 // Is this detection a stored face seen again? (a stored face can be claimed by one detection only)
                 const existing = findExistingFace(face.box, existingFaces, claimedExistingIds, thresholds.dedupIoU);
+                // A removed face (tombstone) is only a remembered box: it is never updated, so no description is written back into it
+                if (existing.face?.removed_at) {
+                    logger.info(`[FaceService] SKIPPING face ${faceIdx} - same box as removed face ${existing.face.id}.`);
+                    continue;
+                }
                 const bestMatch: any = existing.face;
                 if (existing.clash) {
                     logger.info(`[FaceService] Face clash! Face already claimed by another detection. Treating face ${faceIdx} as distinct.`);

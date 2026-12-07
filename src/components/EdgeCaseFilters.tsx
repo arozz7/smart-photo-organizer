@@ -1,7 +1,7 @@
-import { BanIcon, TriangleAlertIcon, UserIcon } from 'lucide-react'
+import { BanIcon, Trash2Icon, TriangleAlertIcon, UserIcon } from 'lucide-react'
 
 
-export type EdgeCaseFilterType = 'unnamed' | 'ignored' | 'ungroupable' | 'background' | 'nonface' | 'profile' | 'pictures' | 'doubtful'
+export type EdgeCaseFilterType = 'unnamed' | 'ignored' | 'ungroupable' | 'background' | 'nonface' | 'profile' | 'pictures' | 'doubtful' | 'removed'
 
 type FilterColor = 'indigo' | 'gray' | 'red' | 'amber' | 'orange' | 'sky' | 'rose' | 'violet'
 
@@ -31,6 +31,8 @@ interface EdgeCaseFiltersProps {
         pictures: number
         /** Faces assigned to a person that the vision model finds show no clear face. */
         doubtful?: number
+        /** Faces removed as "not a face" (only their place in the photo is kept). */
+        removed?: number
         /** Faces Review Needed leaves out because the Not a Face? list holds them. */
         hidden?: number
         /** Faces Review Needed leaves out because the Pictures? list holds them. */
@@ -118,6 +120,15 @@ export default function EdgeCaseFilters({ activeFilter, onFilterChange, counts, 
             icon: (
                 <TriangleAlertIcon className="w-4 h-4" />
             )
+        },
+        {
+            id: 'removed',
+            label: 'Removed',
+            title: 'Faces removed as "not a face": only their place in the photo is kept. They can be restored (the photo is scanned again)',
+            color: 'gray',
+            icon: (
+                <Trash2Icon className="w-4 h-4" />
+            )
         }
     ]
 
@@ -129,7 +140,7 @@ export default function EdgeCaseFilters({ activeFilter, onFilterChange, counts, 
             <div className={`flex items-center gap-2 p-1 bg-surface-0/50 backdrop-blur rounded-xl border border-border ${className}`}>
                 {filters.map(filter => {
                     const isActive = activeFilter === filter.id
-                    const known = filter.id !== 'profile' || counts.profile !== undefined
+                    const known = (filter.id !== 'profile' || counts.profile !== undefined) && (filter.id !== 'removed' || counts.removed !== undefined)
                     const count = counts[filter.id] || 0
 
                     return (
