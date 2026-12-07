@@ -753,6 +753,7 @@ export default function People() {
                         <div className="flex items-center justify-between gap-4 mb-4">
                             <EdgeCaseFilters
                                 activeFilter={activeEdgeFilter}
+                                onOpenCheck={(view) => { edge.setCheckView(view); setActiveEdgeFilter('check'); }}
                                 onFilterChange={(f) => {
                                     setActiveEdgeFilter(f);
                                     if (f === 'setaside') ignoredCtrl.controller.clearSelection();
@@ -760,7 +761,7 @@ export default function People() {
                                 }}
                                 counts={{
                                     unnamed: totalUnassigned,
-                                    setaside: edge.removed.counts ? ignoredCtrl.totalCount + edge.removed.counts.total : undefined,
+                                    setaside: edge.removed.counts ? (ignoredCtrl.counts?.total ?? ignoredCtrl.totalCount) + edge.removed.counts.total : undefined,
                                     ungroupable: ungroupableFaces.length,
                                     background: bgCtrl.totalCandidates,
                                     ...edge.counts
@@ -988,7 +989,7 @@ export default function People() {
                             <SetAside
                                 view={edge.setAsideView}
                                 onViewChange={edge.setSetAsideView}
-                                ignoredCount={ignoredCtrl.totalCount}
+                                ignoredCount={ignoredCtrl.counts?.total ?? ignoredCtrl.totalCount}
                                 removedCount={edge.removed.counts?.total}
                             >
                                 {edge.setAsideView === 'ignored'

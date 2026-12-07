@@ -155,7 +155,7 @@ export default function DoubtfulFaces({ ctrl, onViewPhoto }: DoubtfulFacesProps)
 
             {undoBatch && (
                 <div className="flex items-center justify-between bg-accent-subtle border border-accent/30 rounded-xl px-4 py-2 text-sm text-accent">
-                    <span>{undoBatch.kind === 'ignore' ? `Ignored ${plural(undoBatch.faceIds.length)} as not faces. They are in the Ignored filter too.` : `Moved ${plural(undoBatch.faceIds.length)} back to suggestions. They are in Review Needed.`}</span>
+                    <span>{undoBatch.kind === 'ignore' ? `Ignored ${plural(undoBatch.faceIds.length)} as not faces. They are in Set aside > Ignored too.` : `Moved ${plural(undoBatch.faceIds.length)} back to suggestions. They are in Review Needed.`}</span>
                     <button onClick={ctrl.undoLast} disabled={busy} className="font-medium text-accent hover:text-text-primary disabled:opacity-50">Undo</button>
                 </div>
             )}

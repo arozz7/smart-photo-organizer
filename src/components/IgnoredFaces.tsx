@@ -3,10 +3,12 @@ import { EyeIcon } from 'lucide-react'
 import FaceThumbnail from './FaceThumbnail'
 import ClusterList from './ClusterList'
 import { ClusterToolbar, ClusterToolbarButton } from './ClusterToolbar'
-import type { useIgnoredFaces } from '../hooks/useIgnoredFaces'
+import type { IgnoredSource, useIgnoredFaces } from '../hooks/useIgnoredFaces'
 import type { Face } from '../types'
 
 export type IgnoredFacesController = ReturnType<typeof useIgnoredFaces>
+
+const format = (count: number) => count.toLocaleString('en-US')
 
 interface IgnoredFacesProps {
     ctrl: IgnoredFacesController
@@ -20,10 +22,27 @@ interface IgnoredFacesProps {
 export default function IgnoredFaces({ ctrl, containerRef, gridStyle, fetchFacesByIds, onViewPhoto }: IgnoredFacesProps) {
     const { faces, controller } = ctrl
     const selected = controller.selectedFaceIds
+    const choices: { id: IgnoredSource; label: string }[] = [
+        { id: 'all', label: `All (${format(ctrl.counts?.total ?? 0)})` },
+        { id: 'user', label: `Ignored by you (${format(ctrl.counts?.user ?? 0)})` },
+        { id: 'background_verification', label: `Ignored by the background check (${format(ctrl.counts?.background ?? 0)})` },
+    ]
 
     return (
         <div className="space-y-4">
-            <div className="bg-surface-1/30 p-4 rounded-xl border border-border/50">
+            <div className="bg-surface-1/30 p-4 rounded-xl border border-border/50 space-y-3">
+                <div className="flex rounded-lg overflow-hidden border border-border w-fit" role="group" aria-label="Who ignored the face">
+                    {choices.map(choice => (
+                        <button
+                            key={choice.id}
+                            onClick={() => ctrl.source !== choice.id && ctrl.setSource(choice.id)}
+                            aria-pressed={ctrl.source === choice.id}
+                            className={`px-3 py-1 text-xs font-medium ${ctrl.source === choice.id ? 'bg-accent-subtle text-accent' : 'bg-surface-0 text-text-secondary hover:text-text-primary'}`}
+                        >
+                            {choice.label}
+                        </button>
+                    ))}
+                </div>
                 <ClusterToolbar
                     selectedCount={selected.size}
                     onSelectAll={controller.selectAll}

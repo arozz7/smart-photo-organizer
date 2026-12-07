@@ -1,7 +1,8 @@
 import { ArchiveIcon, TriangleAlertIcon, UserIcon } from 'lucide-react'
+import type { CheckView } from './Check'
 
 
-export type EdgeCaseFilterType = 'unnamed' | 'ungroupable' | 'setaside' | 'background' | 'nonface' | 'profile' | 'pictures' | 'doubtful'
+export type EdgeCaseFilterType = 'unnamed' | 'ungroupable' | 'setaside' | 'background' | 'check' | 'profile'
 
 type FilterColor = 'indigo' | 'gray' | 'red' | 'amber' | 'orange' | 'sky' | 'rose' | 'violet'
 
@@ -20,18 +21,18 @@ const ACTIVE_CLASSES: Record<FilterColor, { tab: string; badge: string }> = {
 interface EdgeCaseFiltersProps {
     activeFilter: EdgeCaseFilterType
     onFilterChange: (filter: EdgeCaseFilterType) => void
+    /** Opens Check on one reason (the notes under Review Needed point to them). */
+    onOpenCheck?: (view: CheckView) => void
     counts: {
         unnamed: number
         ungroupable: number
         /** Faces set aside: ignored plus removed. Undefined until both lists are known, so the tab shows a dash and not a false zero. */
         setaside?: number
         background: number
-        nonface: number
+        /** Faces to check: unsure detections, pictures and doubtful faces. Undefined until all three lists are known, so the tab shows a dash and not a false zero. */
+        check?: number
         /** Undefined until the turned-face search has run (it starts when the tab is opened), so the tab shows a dash and not a false zero. */
         profile?: number
-        pictures: number
-        /** Faces assigned to a person that the vision model finds show no clear face. */
-        doubtful?: number
         /** Faces Review Needed leaves out because the Not a Face? list holds them. */
         hidden?: number
         /** Faces Review Needed leaves out because the Pictures? list holds them. */
@@ -40,7 +41,7 @@ interface EdgeCaseFiltersProps {
     className?: string
 }
 
-export default function EdgeCaseFilters({ activeFilter, onFilterChange, counts, className = '' }: EdgeCaseFiltersProps) {
+export default function EdgeCaseFilters({ activeFilter, onFilterChange, onOpenCheck, counts, className = '' }: EdgeCaseFiltersProps) {
     const filters: { id: EdgeCaseFilterType; label: string; title?: string; icon: JSX.Element; color: FilterColor }[] = [
         {
             id: 'unnamed',
@@ -82,14 +83,12 @@ export default function EdgeCaseFilters({ activeFilter, onFilterChange, counts, 
             )
         },
         {
-            id: 'nonface',
-            label: 'Not a Face?',
-            title: 'Boxes the detector was unsure about (suggestions only; you decide)',
+            id: 'check',
+            label: 'Check',
+            title: 'Faces that may not be faces: unsure detections, pictures of faces and doubtful faces (suggestions only; you decide)',
             color: 'orange',
             icon: (
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
+                <TriangleAlertIcon className="w-4 h-4" />
             )
         },
         {
@@ -99,26 +98,6 @@ export default function EdgeCaseFilters({ activeFilter, onFilterChange, counts, 
             color: 'sky',
             icon: (
                 <UserIcon className="w-4 h-4" />
-            )
-        },
-        {
-            id: 'pictures',
-            label: 'Pictures?',
-            title: 'Faces that look like only a picture of a face: a billboard, poster, framed photo or screen (suggestions only; you decide)',
-            color: 'rose',
-            icon: (
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                </svg>
-            )
-        },
-        {
-            id: 'doubtful',
-            label: 'Doubtful faces',
-            title: 'Faces already assigned to a person where the vision model finds no clear face: an animal, an object, a hand or a picture (suggestions only; you decide)',
-            color: 'violet',
-            icon: (
-                <TriangleAlertIcon className="w-4 h-4" />
             )
         }
     ]
@@ -131,7 +110,7 @@ export default function EdgeCaseFilters({ activeFilter, onFilterChange, counts, 
             <div className={`flex items-center gap-2 p-1 bg-surface-0/50 backdrop-blur rounded-xl border border-border ${className}`}>
                 {filters.map(filter => {
                     const isActive = activeFilter === filter.id
-                    const known = (filter.id !== 'profile' || counts.profile !== undefined) && (filter.id !== 'setaside' || counts.setaside !== undefined)
+                    const known = (filter.id !== 'profile' || counts.profile !== undefined) && (filter.id !== 'setaside' || counts.setaside !== undefined) && (filter.id !== 'check' || counts.check !== undefined)
                     const count = counts[filter.id] || 0
 
                     return (
@@ -165,9 +144,9 @@ export default function EdgeCaseFilters({ activeFilter, onFilterChange, counts, 
             {activeFilter === 'unnamed' && hidden > 0 && (
                 <div className="flex items-center justify-between gap-3 bg-warning/10 border border-warning/30 rounded-xl px-4 py-2 text-sm text-warning">
                     <span>
-                        {hidden.toLocaleString('en-US')} {hidden === 1 ? 'face is' : 'faces are'} not shown here because {hidden === 1 ? 'it is' : 'they are'} in Not a Face? (faces turned 45° or more are never hidden).
+                        {hidden.toLocaleString('en-US')} {hidden === 1 ? 'face is' : 'faces are'} not shown here because {hidden === 1 ? 'it is' : 'they are'} in Check (faces turned 45° or more are never hidden).
                     </span>
-                    <button onClick={() => onFilterChange('nonface')} className="shrink-0 font-medium text-warning hover:text-text-primary">Review them in Not a Face?</button>
+                    <button onClick={() => onOpenCheck?.('unsure')} className="shrink-0 font-medium text-warning hover:text-text-primary">Review them in Check</button>
                 </div>
             )}
             {activeFilter === 'unnamed' && hiddenPictures > 0 && (
@@ -175,7 +154,7 @@ export default function EdgeCaseFilters({ activeFilter, onFilterChange, counts, 
                     <span>
                         {hiddenPictures.toLocaleString('en-US')} possible {hiddenPictures === 1 ? 'picture is' : 'pictures are'} not shown here because the vision model finds {hiddenPictures === 1 ? 'it' : 'them'} to be only a picture of a face.
                     </span>
-                    <button onClick={() => onFilterChange('pictures')} className="shrink-0 font-medium text-danger hover:text-text-primary">Review them in Pictures?</button>
+                    <button onClick={() => onOpenCheck?.('pictures')} className="shrink-0 font-medium text-danger hover:text-text-primary">Review them in Check</button>
                 </div>
             )}
         </div>

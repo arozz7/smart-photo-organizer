@@ -218,6 +218,26 @@ describe('FaceRemovalRepository', () => {
             expect(page.total).toBe(1);
         });
 
+        it('lists only the ignored faces of one source, and counts every source whatever is listed', () => {
+            seed([
+                { id: 1, ignored: 1, source: 'user' },
+                { id: 2, ignored: 1, source: 'background_verification' },
+                { id: 3, ignored: 1, source: null }, // ignored before the source was recorded: the owner's
+                { id: 4, ignored: 1, source: 'background_verification', removed: true },
+                { id: 5, ignored: 0 },
+            ]);
+
+            const byCheck = FaceRepository.getIgnoredFaces(1, 50, 'asc', 'background_verification');
+            const byOwner = FaceRepository.getIgnoredFaces(1, 50, 'asc', 'user');
+            const all = FaceRepository.getIgnoredFaces(1, 50, 'asc');
+
+            expect(byCheck.faces.map((f: { id: number }) => f.id)).toEqual([2]);
+            expect(byCheck.total).toBe(1);
+            expect(byOwner.faces.map((f: { id: number }) => f.id)).toEqual([1, 3]);
+            expect(all.total).toBe(3);
+            expect(byCheck.counts).toEqual({ total: 3, user: 2, background: 1 });
+        });
+
         it('does not let a removed face be restored into a face without a description', () => {
             seed([{ id: 1, ignored: 1, source: 'user', removed: true }, { id: 2, ignored: 1, source: 'user' }]);
 

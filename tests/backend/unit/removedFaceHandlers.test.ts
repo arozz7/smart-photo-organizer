@@ -1,10 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-const { mockHandle, listRemoved, countRemoved, restore } = vi.hoisted(() => ({ mockHandle: vi.fn(), listRemoved: vi.fn(), countRemoved: vi.fn(), restore: vi.fn() }));
+const { mockHandle, listRemoved, countRemoved, restore, getIgnoredFaces } = vi.hoisted(() => ({ mockHandle: vi.fn(), listRemoved: vi.fn(), countRemoved: vi.fn(), restore: vi.fn(), getIgnoredFaces: vi.fn() }));
 
 vi.mock('electron', () => ({ ipcMain: { handle: mockHandle } }));
 vi.mock('../../../electron/logger', () => ({ default: { info: vi.fn(), error: vi.fn(), warn: vi.fn() } }));
 vi.mock('../../../electron/data/repositories/FaceRemovalRepository', () => ({ FaceRemovalRepository: { listRemoved, countRemoved } }));
+vi.mock('../../../electron/data/repositories/FaceRepository', () => ({ FaceRepository: { getIgnoredFaces } }));
 vi.mock('../../../electron/core/services/RemovedFaceRestoreDeps', () => ({ getRemovedFaceRestoreService: () => ({ restore }) }));
 
 import { registerRemovedFaceHandlers, MAX_RESTORE_IDS } from '../../../electron/ipc/removedFaceHandlers';
@@ -19,6 +20,7 @@ describe('removedFaceHandlers', () => {
         listRemoved.mockReset();
         countRemoved.mockReset();
         restore.mockReset();
+        getIgnoredFaces.mockReset();
         registerRemovedFaceHandlers();
     });
 
@@ -41,6 +43,34 @@ describe('removedFaceHandlers', () => {
     ])('refuses to list with %s', async (_label, payload) => {
         expect((await handler('removed:list')({}, payload)).success).toBe(false);
         expect(listRemoved).not.toHaveBeenCalled();
+    });
+
+    it('lists a page of ignored faces of one source with the counts of every source', async () => {
+        getIgnoredFaces.mockReturnValue({ faces: [{ id: 1 }], total: 4, counts: { total: 9, user: 5, background: 4 } });
+
+        const answer = await handler('db:getIgnoredFaces')({}, { page: 2, limit: 150, order: 'desc', source: 'background_verification' });
+
+        expect(getIgnoredFaces).toHaveBeenCalledWith(2, 150, 'desc', 'background_verification');
+        expect(answer).toEqual({ success: true, faces: [{ id: 1 }], total: 4, counts: { total: 9, user: 5, background: 4 } });
+    });
+
+    it('lists all ignored faces when no source is given', async () => {
+        getIgnoredFaces.mockReturnValue({ faces: [], total: 0, counts: { total: 0, user: 0, background: 0 } });
+
+        await handler('db:getIgnoredFaces')({}, undefined);
+
+        expect(getIgnoredFaces).toHaveBeenCalledWith(1, 50, 'asc', 'all');
+    });
+
+    it.each([
+        ['an unknown source', { source: 'everyone' }],
+        ['a page below 1', { page: 0 }],
+        ['a limit over 500', { limit: 501 }],
+        ['an unknown order', { order: 'random' }],
+        ['an unknown field', { ids: [1] }],
+    ])('refuses to list ignored faces with %s', async (_label, payload) => {
+        expect((await handler('db:getIgnoredFaces')({}, payload)).success).toBe(false);
+        expect(getIgnoredFaces).not.toHaveBeenCalled();
     });
 
     it('restores the faces asked for and reports how many and in how many photos', async () => {

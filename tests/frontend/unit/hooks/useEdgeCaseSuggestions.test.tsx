@@ -87,43 +87,43 @@ describe('useEdgeCaseSuggestions', () => {
         it('counts the faces hidden from Review Needed, for the notice under the tabs', async () => {
             const { result } = await mount();
 
-            expect(result.current.counts).toEqual({ nonface: 9, profile: undefined, pictures: 5, doubtful: 6, hidden: 7, hiddenPictures: 4 });
+            expect(result.current.counts).toEqual({ check: 20, profile: undefined, hidden: 7, hiddenPictures: 4 });
         });
 
         it('reloads Review Needed when the user goes back to it after changing what is hidden, and not when nothing changed', async () => {
             const reloadReview = vi.fn();
             const { result } = await mount(reloadReview);
 
-            await act(async () => { result.current.setActiveFilter('nonface'); await Promise.resolve(); });
+            await act(async () => { result.current.setActiveFilter('check'); await Promise.resolve(); });
             await act(async () => { result.current.setActiveFilter('unnamed'); await Promise.resolve(); });
             expect(reloadReview).not.toHaveBeenCalled();
 
-            await act(async () => { result.current.setActiveFilter('nonface'); await Promise.resolve(); });
+            await act(async () => { result.current.setActiveFilter('check'); await Promise.resolve(); });
             await act(async () => { await result.current.nonFace.setHideFromReview(false); });
             await act(async () => { result.current.setActiveFilter('unnamed'); await Promise.resolve(); });
             expect(reloadReview).toHaveBeenCalledTimes(1);
 
-            await act(async () => { result.current.setActiveFilter('nonface'); await Promise.resolve(); });
+            await act(async () => { result.current.setActiveFilter('check'); await Promise.resolve(); });
             await act(async () => { result.current.setActiveFilter('unnamed'); await Promise.resolve(); });
             expect(reloadReview).toHaveBeenCalledTimes(1);
         });
     });
 
-    describe('Pictures? tab', () => {
-        it('loads the picture lists only when that tab is open', async () => {
+    describe('Check > Look like pictures', () => {
+        it('loads the picture lists only when that reason is open', async () => {
             const { result } = await mount();
             expect(invoke.mock.calls.some(([name]) => name === 'picture:list')).toBe(false);
 
-            await act(async () => { result.current.setActiveFilter('pictures'); await Promise.resolve(); });
+            await act(async () => { result.current.setActiveFilter('check'); result.current.setCheckView('pictures'); await Promise.resolve(); });
             await act(async () => { await Promise.resolve(); });
 
             expect(invoke.mock.calls.some(([name]) => name === 'picture:list')).toBe(true);
         });
 
-        it('reloads Review Needed after hiding is changed in the Pictures? tab', async () => {
+        it('reloads Review Needed after hiding is changed in Look like pictures', async () => {
             const reloadReview = vi.fn();
             const { result } = await mount(reloadReview);
-            await act(async () => { result.current.setActiveFilter('pictures'); await Promise.resolve(); });
+            await act(async () => { result.current.setActiveFilter('check'); result.current.setCheckView('pictures'); await Promise.resolve(); });
             await act(async () => { await result.current.pictures.setHideFromReview(false); });
 
             await act(async () => { result.current.setActiveFilter('unnamed'); await Promise.resolve(); });

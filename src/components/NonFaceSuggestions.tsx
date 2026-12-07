@@ -187,7 +187,7 @@ export default function NonFaceSuggestions({ ctrl, onViewPhoto }: NonFaceSuggest
 
             {undoBatch && (
                 <div className="flex items-center justify-between bg-accent-subtle border border-accent/30 rounded-xl px-4 py-2 text-sm text-accent">
-                    <span>Ignored {plural(undoBatch.length)}. They are in the Ignored filter too.</span>
+                    <span>Ignored {plural(undoBatch.length)}. They are in Set aside &gt; Ignored too.</span>
                     <button onClick={ctrl.undoLast} disabled={busy} className="font-medium text-accent hover:text-text-primary disabled:opacity-50">Undo</button>
                 </div>
             )}

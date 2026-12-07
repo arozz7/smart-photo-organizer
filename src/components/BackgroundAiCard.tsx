@@ -18,7 +18,7 @@ const CARDS: Record<BackgroundJob, { title: string; description: string }> = {
         title: 'Face Verification',
         description:
             'When the app asks the vision model about uncertain and unmatched face detections. Faces it answers "no" for are ' +
-            'listed under People > Edge Cases > Not a Face? > Background check for you to decide: nothing is ignored by it. ' +
+            'listed under People > Edge Cases > Check > Unsure detections > Background check for you to decide: nothing is ignored by it. ' +
             'The model is often wrong about real faces. A box holding several people may still be split into one face each. ' +
             'Uses the GPU and pauses for scans.',
     },

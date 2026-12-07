@@ -490,7 +490,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ open, onOpenChange }) => 
 
                                             <p className="text-xs text-text-tertiary leading-relaxed">
                                                 This will mark all existing faces with detection score &lt; 0.45 as "suspect" for background VLM verification.
-                                                Those the background check answers "not a face" for are listed under People &gt; Edge Cases &gt; Not a Face? &gt; Background check for you to decide.
+                                                Those the background check answers "not a face" for are listed under People &gt; Edge Cases &gt; Check &gt; Unsure detections &gt; Background check for you to decide.
                                             </p>
                                         </div>
                                     </div>

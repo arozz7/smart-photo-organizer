@@ -47,7 +47,7 @@ describe('SetAside', () => {
 describe('IgnoredFaces', () => {
     const face = (id: number) => ({ id, photo_id: id + 100, file_path: `p${id}.jpg`, box: { x: 0, y: 0, width: 1, height: 1 }, width: 100 });
     const ctrl = (selected: number[], extra: Record<string, unknown> = {}) => ({
-        faces: [face(1), face(2)], loading: false, totalCount: 2, isGrouping: false, clustering: false,
+        faces: [face(1), face(2)], source: 'all', setSource: vi.fn(), counts: { total: 9, user: 5, background: 4 }, loading: false, totalCount: 2, isGrouping: false, clustering: false,
         handleRestore: vi.fn(), handleClusterToggle: vi.fn(), handleLoadMore: vi.fn(),
         controller: { selectedFaceIds: new Set(selected), selectAll: vi.fn(), clearSelection: vi.fn(), toggleFace: vi.fn(), toggleGroup: vi.fn(), displayedClusters: [], hasMore: false, remainingCount: 0, loadMore: vi.fn(), filteredClusters: [], focusedClusterIndex: 0 },
         ...extra,
@@ -81,5 +81,16 @@ describe('IgnoredFaces', () => {
         fireEvent.click(screen.getAllByTitle('View Original Photo')[0]);
 
         expect(props.onViewPhoto).toHaveBeenCalledWith(101);
+    });
+
+    it('offers a choice of who ignored the faces, with the counts, and says which is open', () => {
+        const c = ctrl([]);
+        render(<IgnoredFaces ctrl={c} {...props} />);
+
+        expect(screen.getByRole('button', { name: /All \(9\)/ })).toHaveAttribute('aria-pressed', 'true');
+        expect(screen.getByRole('button', { name: /Ignored by you \(5\)/ })).toHaveAttribute('aria-pressed', 'false');
+        fireEvent.click(screen.getByRole('button', { name: /Ignored by the background check \(4\)/ }));
+
+        expect((c as { setSource: ReturnType<typeof vi.fn> }).setSource).toHaveBeenCalledWith('background_verification');
     });
 });

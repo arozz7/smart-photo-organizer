@@ -6,6 +6,7 @@ import { usePictureSuggestions } from './usePictureSuggestions'
 import { useDoubtfulFaces } from './useDoubtfulFaces'
 import { useRemovedFaces } from './useRemovedFaces'
 import type { SetAsideView } from '../components/SetAside'
+import type { CheckView } from '../components/Check'
 import { clearEdgeCaseIntent, pendingEdgeCaseIntent } from '../utils/edgeCaseIntent'
 
 /** The tab People opens on when another page asked for an Edge Cases filter (see edgeCaseIntent), else undefined. */
@@ -35,25 +36,25 @@ export function useEdgeCaseSuggestions(reloadReview?: () => void) {
     }, [reloadReview])
 
     const [setAsideView, setSetAsideView] = useState<SetAsideView>('ignored')
+    const [checkView, setCheckView] = useState<CheckView>('unsure')
 
-    const nonFace = useNonFaceSuggestions({ enabled: activeFilter === 'nonface', onReviewChanged: markReviewOutOfDate })
+    const nonFace = useNonFaceSuggestions({ enabled: activeFilter === 'check' && checkView === 'unsure', onReviewChanged: markReviewOutOfDate })
     const profile = useProfileSuggestions({ enabled: activeFilter === 'profile', personId: focusPersonId, onReviewChanged: markReviewOutOfDate })
 
-    const pictures = usePictureSuggestions({ enabled: activeFilter === 'pictures', onReviewChanged: markReviewOutOfDate })
-    const doubtful = useDoubtfulFaces({ enabled: activeFilter === 'doubtful', onReviewChanged: markReviewOutOfDate })
+    const pictures = usePictureSuggestions({ enabled: activeFilter === 'check' && checkView === 'pictures', onReviewChanged: markReviewOutOfDate })
+    const doubtful = useDoubtfulFaces({ enabled: activeFilter === 'check' && checkView === 'doubtful', onReviewChanged: markReviewOutOfDate })
     const removed = useRemovedFaces({ enabled: activeFilter === 'setaside', onReviewChanged: markReviewOutOfDate })
 
     const counts = {
-        nonface: nonFace.total,
+        // The count of Check is the three overviews added up; until all are ready it is unknown, not zero.
+        check: nonFace.overview && pictures.overview && doubtful.overview ? nonFace.total + pictures.total + doubtful.total : undefined,
         // The turned-face search starts when its tab is opened; until it is ready the count is unknown, not zero.
         profile: profile.overview?.state === 'ready' ? profile.total : undefined,
-        pictures: pictures.total,
-        doubtful: doubtful.total,
         hidden: nonFace.overview?.hiddenFromReview ?? 0,
         hiddenPictures: pictures.overview?.hiddenFromReview ?? 0,
     }
 
-    return { activeFilter, setActiveFilter, setAsideView, setSetAsideView, nonFace, profile, pictures, doubtful, removed, counts, focusPersonId, showEveryone: () => setFocusPersonId(null) }
+    return { activeFilter, setActiveFilter, setAsideView, setSetAsideView, checkView, setCheckView, nonFace, profile, pictures, doubtful, removed, counts, focusPersonId, showEveryone: () => setFocusPersonId(null) }
 }
 
 export type EdgeCaseSuggestions = ReturnType<typeof useEdgeCaseSuggestions>

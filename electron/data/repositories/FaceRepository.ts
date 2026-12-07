@@ -112,26 +112,32 @@ export class FaceRepository {
         db.prepare(query).run(...params);
     }
 
-    static getIgnoredFaces(page = 1, limit = 50, order: 'asc' | 'desc' = 'asc') {
+    /** A page of ignored faces (removed ones are not listed) of one source, with the count of each source. Faces ignored before the source was recorded count as the owner's. */
+    static getIgnoredFaces(page = 1, limit = 50, order: 'asc' | 'desc' = 'asc', source: 'all' | 'user' | 'background_verification' = 'all') {
         const db = getDB();
         const offset = (page - 1) * limit;
         const orderDirection = order === 'desc' ? 'DESC' : 'ASC';
+        const sourceOf = "COALESCE(f.ignore_source, 'user')";
 
-        const total = db.prepare("SELECT COUNT(*) as count FROM faces WHERE is_ignored = 1 AND removed_at IS NULL").get() as { count: number };
+        const rows = db.prepare(`SELECT ${sourceOf} AS source, COUNT(*) AS count FROM faces f WHERE f.is_ignored = 1 AND f.removed_at IS NULL GROUP BY source`).all() as { source: string; count: number }[];
+        const countOf = (wanted: string) => rows.find(row => row.source === wanted)?.count ?? 0;
+        const counts = { total: rows.reduce((sum, row) => sum + row.count, 0), user: countOf('user'), background: countOf('background_verification') };
 
         const faces = db.prepare(`
             SELECT f.id, f.photo_id, f.blur_score, f.box_json, f.is_ignored, f.descriptor,
                    p.file_path, p.preview_cache_path, p.metadata_json, p.width, p.height
             FROM faces f
             JOIN photos p ON f.photo_id = p.id
-            WHERE f.is_ignored = 1 AND f.removed_at IS NULL
+            WHERE f.is_ignored = 1 AND f.removed_at IS NULL AND (? = 'all' OR ${sourceOf} = ?)
             ORDER BY f.id ${orderDirection}
             LIMIT ? OFFSET ?
-        `).all(limit, offset);
+        `).all(source, source, limit, offset);
 
+        const total = source === 'all' ? counts.total : source === 'user' ? counts.user : counts.background;
         return {
             faces: faces.map((r: any) => this.parseFace(r)),
-            total: total.count
+            total,
+            counts
         };
     }
 
