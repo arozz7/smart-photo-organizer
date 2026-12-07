@@ -5,6 +5,7 @@ import { useProfileSuggestions } from './useProfileSuggestions'
 import { usePictureSuggestions } from './usePictureSuggestions'
 import { useDoubtfulFaces } from './useDoubtfulFaces'
 import { useRemovedFaces } from './useRemovedFaces'
+import { useJunkGroups } from './useJunkGroups'
 import type { SetAsideView } from '../components/SetAside'
 import type { CheckView } from '../components/Check'
 import { clearEdgeCaseIntent, pendingEdgeCaseIntent } from '../utils/edgeCaseIntent'
@@ -43,6 +44,7 @@ export function useEdgeCaseSuggestions(reloadReview?: () => void) {
 
     const pictures = usePictureSuggestions({ enabled: activeFilter === 'check' && checkView === 'pictures', onReviewChanged: markReviewOutOfDate })
     const doubtful = useDoubtfulFaces({ enabled: activeFilter === 'check' && checkView === 'doubtful', onReviewChanged: markReviewOutOfDate })
+    const junk = useJunkGroups({ enabled: activeFilter === 'check' && checkView === 'groups', onReviewChanged: markReviewOutOfDate })
     const removed = useRemovedFaces({ enabled: activeFilter === 'setaside', onReviewChanged: markReviewOutOfDate })
 
     const counts = {
@@ -54,7 +56,7 @@ export function useEdgeCaseSuggestions(reloadReview?: () => void) {
         hiddenPictures: pictures.overview?.hiddenFromReview ?? 0,
     }
 
-    return { activeFilter, setActiveFilter, setAsideView, setSetAsideView, checkView, setCheckView, nonFace, profile, pictures, doubtful, removed, counts, focusPersonId, showEveryone: () => setFocusPersonId(null) }
+    return { activeFilter, setActiveFilter, setAsideView, setSetAsideView, checkView, setCheckView, junk, nonFace, profile, pictures, doubtful, removed, counts, focusPersonId, showEveryone: () => setFocusPersonId(null) }
 }
 
 export type EdgeCaseSuggestions = ReturnType<typeof useEdgeCaseSuggestions>

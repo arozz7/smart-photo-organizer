@@ -77,10 +77,7 @@ export default function IgnoredFaces({ ctrl, containerRef, gridStyle, fetchFaces
                     toggleFace={controller.toggleFace}
                     toggleGroup={controller.toggleGroup}
                     fetchFacesByIds={fetchFacesByIds}
-                    handleNameGroup={async () => { }}
-                    handleUngroup={() => { }}
                     handleIgnoreGroup={() => { }}
-                    handleOpenNaming={async () => { }}
                     hasMoreGroups={controller.hasMore}
                     remainingGroupCount={controller.remainingCount}
                     onLoadMore={controller.loadMore}

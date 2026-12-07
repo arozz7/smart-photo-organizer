@@ -4,10 +4,11 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 
-vi.mock('../../../../src/context/PeopleContext', () => ({ usePeople: () => ({ people: [{ id: 7, name: 'Nadia' }] }) }));
+vi.mock('../../../../src/context/PeopleContext', () => ({ usePeople: () => ({ people: [{ id: 7, name: 'Nadia' }], fetchFacesByIds: vi.fn() }) }));
 vi.mock('../../../../src/components/NonFaceSuggestions', () => ({ default: () => <div>NON-FACE PANEL</div> }));
 vi.mock('../../../../src/components/PictureSuggestions', () => ({ default: () => <div>PICTURES PANEL</div> }));
 vi.mock('../../../../src/components/DoubtfulFaces', () => ({ default: () => <div>DOUBTFUL PANEL</div> }));
+vi.mock('../../../../src/components/JunkGroups', () => ({ default: () => <div>GROUPS PANEL</div> }));
 vi.mock('../../../../src/components/ProfileSuggestions', () => ({
     default: ({ personName }: { personName: string | null }) => <div>PROFILE PANEL {personName ?? 'everyone'}</div>,
 }));
@@ -15,7 +16,7 @@ vi.mock('../../../../src/components/ProfileSuggestions', () => ({
 import EdgeCaseSuggestionPanels from '../../../../src/components/EdgeCaseSuggestionPanels';
 import EdgeCaseFilters from '../../../../src/components/EdgeCaseFilters';
 
-const suggestions = (focusPersonId: number | null = null, checkView = 'unsure') => ({ nonFace: { total: 1204, overview: {} }, profile: {}, pictures: { total: 12, overview: {} }, doubtful: { total: 3, overview: {} }, checkView, setCheckView: vi.fn(), focusPersonId, showEveryone: vi.fn() }) as never;
+const suggestions = (focusPersonId: number | null = null, checkView = 'unsure') => ({ nonFace: { total: 1204, overview: {} }, profile: {}, pictures: { total: 12, overview: {} }, doubtful: { total: 3, overview: {} }, junk: { ready: true, groups: [{}, {}] }, fetchFacesByIds: vi.fn(), checkView, setCheckView: vi.fn(), focusPersonId, showEveryone: vi.fn() }) as never;
 
 describe('EdgeCaseSuggestionPanels', () => {
     it('shows the list of the open filter and nothing for the others', () => {
@@ -30,6 +31,9 @@ describe('EdgeCaseSuggestionPanels', () => {
 
         rerender(<EdgeCaseSuggestionPanels active="check" suggestions={suggestions(null, 'doubtful')} onViewPhoto={vi.fn()} />);
         expect(screen.getByText('DOUBTFUL PANEL')).toBeInTheDocument();
+
+        rerender(<EdgeCaseSuggestionPanels active="check" suggestions={suggestions(null, 'groups')} onViewPhoto={vi.fn()} />);
+        expect(screen.getByText('GROUPS PANEL')).toBeInTheDocument();
 
         rerender(<EdgeCaseSuggestionPanels active="setaside" suggestions={suggestions()} onViewPhoto={vi.fn()} />);
         expect(screen.queryByText(/PANEL/)).toBeNull();

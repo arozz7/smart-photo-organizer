@@ -23,12 +23,13 @@ interface ClusterRowProps {
     toggleFace: (id: number) => void
     toggleGroup: (ids: number[]) => void
     fetchFacesByIds: (ids: number[]) => Promise<Face[]>
-    onNameGroup: (ids: number[], name: string, confirm?: boolean) => Promise<void>
+    /** Naming (the suggestion, Accept, Name, Ungroup) is offered only when these are given; a list that only reviews faces leaves them out. */
+    onNameGroup?: (ids: number[], name: string, confirm?: boolean) => Promise<void>
     onIgnoreGroup: (ids: number[]) => void
     /** Remove: not a face. Left out where the group's faces cannot be removed (e.g. discoveries). */
     onRemoveGroup?: (ids: number[]) => void
-    onUngroup: (index: number) => void
-    onOpenNaming: (ids: number[]) => void
+    onUngroup?: (index: number) => void
+    onOpenNaming?: (ids: number[]) => void
     isFocused?: boolean
     onFocus?: (index: number) => void
     onSuggestionFound?: (index: number, suggestion: any) => void
@@ -91,8 +92,9 @@ const ClusterRow = memo(({
     // Get Suggestions
     const { people } = usePeople();
 
+    const canName = Boolean(onNameGroup)
     useEffect(() => {
-        if (!loaded || clusterFaces.length === 0) return;
+        if (!canName || !loaded || clusterFaces.length === 0) return;
 
         // 0. Use Backend Suggestion if available (Fastest)
         if (initialSuggestion) {
@@ -126,7 +128,7 @@ const ClusterRow = memo(({
             });
             return () => { current = false; };
         }
-    }, [loaded, clusterFaces, basisFaces, matchBatch, people]);
+    }, [canName, loaded, clusterFaces, basisFaces, matchBatch, people]);
 
     // Memoize selection calculation to avoid recalc on every render if not needed
     // But since selectedFaceIds changes, this will run. The key is that React.memo on the COMPONENT 
@@ -197,7 +199,7 @@ const ClusterRow = memo(({
                                         e.stopPropagation();
                                         const nameToUse = suggestion.personName || suggestion.name || (suggestion.person && suggestion.person.name);
                                         if (nameToUse) {
-                                            onNameGroup(faceIds, nameToUse, true);
+                                            onNameGroup?.(faceIds, nameToUse, true);
                                         }
                                     }}
                                     className="ml-2 px-2 py-0.5 bg-success hover:bg-success/90 text-surface-0 text-[11px] font-bold uppercase tracking-wider rounded transition-colors shadow-sm"
@@ -215,7 +217,7 @@ const ClusterRow = memo(({
                         <>
                             <ActionTooltip label="Accept (A)">
                                 <button
-                                    onClick={() => onNameGroup(faceIds, suggestion.personName || suggestion.person.name, true)}
+                                    onClick={() => onNameGroup?.(faceIds, suggestion.personName || suggestion.person.name, true)}
                                     className="p-1.5 text-success hover:bg-success/15 rounded-lg transition-colors"
                                 >
                                     <CheckIcon className="w-5 h-5" />
@@ -224,17 +226,18 @@ const ClusterRow = memo(({
 
                             <ActionTooltip label="Ungroup / Reject">
                                 <button
-                                    onClick={() => onUngroup(index)}
+                                    onClick={() => onUngroup?.(index)}
                                     className="p-1.5 text-text-secondary hover:text-warning hover:bg-warning/10 rounded-lg transition-colors"
                                 >
                                     <XIcon className="w-5 h-5" />
                                 </button>
                             </ActionTooltip>
                         </>
-                    ) : (
+                    ) : onOpenNaming ? (
                         <ActionTooltip label="Name">
                             <button
                                 onClick={() => onOpenNaming(faceIds)}
+                                aria-label="Name"
                                 className="p-1.5 text-accent hover:bg-accent-subtle rounded-lg transition-colors"
                             >
                                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -242,11 +245,12 @@ const ClusterRow = memo(({
                                 </svg>
                             </button>
                         </ActionTooltip>
-                    )}
+                    ) : null}
 
                     <ActionTooltip label="Ignore">
                         <button
                             onClick={() => onIgnoreGroup(faceIds)}
+                            aria-label="Ignore"
                             className="p-1.5 text-text-tertiary hover:text-danger hover:bg-danger/10 rounded-lg transition-colors"
                         >
                             <BanIcon className="w-5 h-5" />

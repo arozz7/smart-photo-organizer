@@ -41,6 +41,7 @@ import { registerFaceYawHandlers } from './ipc/faceYawHandlers';
 import { registerFaceRemovalHandlers } from './ipc/faceRemovalHandlers';
 import { registerIgnoredCleanupHandlers } from './ipc/ignoredCleanupHandlers';
 import { registerRemovedFaceHandlers } from './ipc/removedFaceHandlers';
+import { registerJunkGroupHandlers } from './ipc/junkGroupHandlers';
 import { getBackgroundAiPolicy } from './core/services/BackgroundAiPolicyDeps';
 import { registerBackgroundAiHandlers } from './ipc/backgroundAiHandlers';
 import { registerUnscannedHandlers } from './ipc/unscannedHandlers';
@@ -289,6 +290,7 @@ app.whenReady().then(async () => {
   registerFaceRemovalHandlers();
   registerIgnoredCleanupHandlers();
   registerRemovedFaceHandlers();
+  registerJunkGroupHandlers();
   registerAppearanceHandlers();
   registerBackgroundAiHandlers();
   registerUnscannedHandlers();

@@ -1,4 +1,4 @@
-import { ipcMain, app } from 'electron';
+import { ipcMain } from 'electron';
 import path from 'node:path';
 import fs from 'node:fs/promises';
 import { pythonProvider } from '../infrastructure/PythonAIProvider';
@@ -16,8 +16,7 @@ import { rebuildFaceIndexFromNamedFaces } from '../core/services/FaissIndexServi
 import { hiddenFromReview, withoutHidden, countWithoutHidden } from '../core/services/reviewHiding';
 import { toUngroupableCentroids } from '../core/services/ungroupableCentroids';
 import { clusterUnassignedFaces, REVIEW_GROUP_MAX_SIZE } from '../core/services/ReviewClustering';
-import { ClusterCache } from '../core/services/clusterCache';
-import { ClusterCacheFileStore } from '../infrastructure/ClusterCacheFileStore';
+import { getClusterCache } from '../core/services/ClusterCacheDeps';
 import { requestClusteringFromPython } from '../infrastructure/ClusterRequest';
 import { RequestNotAnswered } from '../core/interfaces/RequestNotAnswered';
 import { AnalysisNotSaved } from '../core/services/AnalysisResultSaver';
@@ -29,7 +28,7 @@ import { spreadSample } from '../core/services/suggestionAgreement';
 const REVIEW_NEEDED_MIN_COHESION = 0.40;
 
 /** The remembered Review Needed grouping, kept in the user data folder so the first open after a restart is fast too. */
-const clusterCache = new ClusterCache(new ClusterCacheFileStore(path.join(app.getPath('userData'), 'cluster-cache.json')));
+const clusterCache = getClusterCache();
 
 /**
  * Compute centroid L2 magnitude for a cluster of face IDs (cohesion metric, range 0–1).

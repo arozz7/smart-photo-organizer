@@ -1,6 +1,6 @@
 # Edge Cases simplification plan
 
-Status: **approved by the owner 2026-12-07. Phase 1 (Set aside) done; the "ignored by the background check" filter inside Ignored is not built (the Ignored data call has no source filter).**
+Status: **approved by the owner 2026-12-07. Phase 1 (Set aside) and phase 2 (Check, with the Ignored source filter and Whole groups) are done; phases 3 (Review) and 4 (tab bar, docs, release) remain. The Whole groups measure counts only real "not a face" signals (see aiChangeLog/feat-edge-cases-check.md).**
 
 ## Goal
 

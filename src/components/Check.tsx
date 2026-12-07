@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-export type CheckView = 'unsure' | 'pictures' | 'doubtful'
+export type CheckView = 'unsure' | 'pictures' | 'doubtful' | 'groups'
 
 interface CheckProps {
     view: CheckView
@@ -15,6 +15,7 @@ const CHOICES: { id: CheckView; label: string; title: string }[] = [
     { id: 'unsure', label: 'Unsure detections', title: 'Boxes the detector was unsure about (suggestions only; you decide)' },
     { id: 'pictures', label: 'Look like pictures', title: 'Faces that look like only a picture of a face: a billboard, poster, framed photo or screen (suggestions only; you decide)' },
     { id: 'doubtful', label: 'Doubtful, already named', title: 'Faces already assigned to a person where the vision model finds no clear face: an animal, an object, a hand or a picture (suggestions only; you decide)' },
+    { id: 'groups', label: 'Whole groups', title: 'Review Needed groups where most faces look like non-faces: ignore or remove a whole group at once (you decide)' },
 ]
 
 const count = (value: number | undefined) => (value === undefined ? '–' : value.toLocaleString('en-US'))

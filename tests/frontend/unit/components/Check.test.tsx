@@ -6,7 +6,7 @@ import { describe, it, expect, vi } from 'vitest';
 
 import Check from '../../../../src/components/Check';
 
-const counts = { unsure: 1204, pictures: 12, doubtful: 3 };
+const counts = { unsure: 1204, pictures: 12, doubtful: 3, groups: 988 };
 
 describe('Check', () => {
     it('lets the user choose why a face is checked, with the count of each reason, and says which is open', () => {
@@ -15,6 +15,7 @@ describe('Check', () => {
         expect(screen.getByRole('button', { name: /Unsure detections/ })).toHaveTextContent('1,204');
         expect(screen.getByRole('button', { name: /Look like pictures/ })).toHaveTextContent('12');
         expect(screen.getByRole('button', { name: /Doubtful, already named/ })).toHaveTextContent('3');
+        expect(screen.getByRole('button', { name: /Whole groups/ })).toHaveTextContent('988');
         expect(screen.getByRole('button', { name: /Look like pictures/ })).toHaveAttribute('aria-pressed', 'true');
         expect(screen.getByRole('button', { name: /Unsure detections/ })).toHaveAttribute('aria-pressed', 'false');
     });
@@ -32,8 +33,10 @@ describe('Check', () => {
         fireEvent.click(screen.getByRole('button', { name: /Unsure detections/ }));
         expect(onViewChange).not.toHaveBeenCalled();
         fireEvent.click(screen.getByRole('button', { name: /Doubtful, already named/ }));
-
         expect(onViewChange).toHaveBeenCalledWith('doubtful');
+        fireEvent.click(screen.getByRole('button', { name: /Whole groups/ }));
+
+        expect(onViewChange).toHaveBeenCalledWith('groups');
     });
 
     it('shows the list it is given', () => {

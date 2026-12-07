@@ -11,11 +11,11 @@ interface ClusterListProps {
     toggleFace: (id: number) => void
     toggleGroup: (ids: number[]) => void
     fetchFacesByIds: (ids: number[]) => Promise<Face[]>
-    handleNameGroup: (ids: number[], name: string, confirm?: boolean) => Promise<void>
+    handleNameGroup?: (ids: number[], name: string, confirm?: boolean) => Promise<void>
     handleIgnoreGroup: (ids: number[]) => void
     handleRemoveGroup?: (ids: number[]) => void
-    handleUngroup: (index: number) => void
-    handleOpenNaming: (ids: number[]) => Promise<void>
+    handleUngroup?: (index: number) => void
+    handleOpenNaming?: (ids: number[]) => Promise<void>
     // Progressive Loading
     hasMoreGroups?: boolean
     remainingGroupCount?: number
