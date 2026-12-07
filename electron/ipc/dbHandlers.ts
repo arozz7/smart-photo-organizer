@@ -2,6 +2,7 @@ import { ipcMain, shell } from 'electron';
 import { PhotoRepository } from '../data/repositories/PhotoRepository';
 import { DuplicateGroupRepository } from '../data/repositories/DuplicateGroupRepository';
 import { FaceRepository } from '../data/repositories/FaceRepository';
+import { FaceRemovalRepository } from '../data/repositories/FaceRemovalRepository';
 import { PersonRepository } from '../data/repositories/PersonRepository';
 import { BucketRepository } from '../data/repositories/BucketRepository';
 import { AppStateRepository } from '../data/repositories/AppStateRepository';
@@ -564,9 +565,7 @@ export function registerDBHandlers() {
     // Re-check Control
     ipcMain.handle('db:startIgnoredRecheck', async () => {
         // Count total ignored faces for progress tracking
-        const db = getDB();
-        const result = db.prepare('SELECT COUNT(*) as count FROM faces WHERE is_ignored = 1').get() as { count: number };
-        const total = result?.count || 0;
+        const total = FaceRemovalRepository.countRecheckable();
 
         AppStateRepository.setRecheckActive(true);
         AppStateRepository.setRecheckOffset(0);

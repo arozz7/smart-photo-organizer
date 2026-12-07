@@ -102,10 +102,10 @@ export class FaceRepository {
         let params: any[];
 
         if (personId !== undefined) {
-            query = `UPDATE faces SET is_ignored = 0, person_id = ? WHERE id IN (${placeholders})`;
+            query = `UPDATE faces SET is_ignored = 0, person_id = ? WHERE removed_at IS NULL AND id IN (${placeholders})`;
             params = [personId, ...ids];
         } else {
-            query = `UPDATE faces SET is_ignored = 0 WHERE id IN (${placeholders})`;
+            query = `UPDATE faces SET is_ignored = 0 WHERE removed_at IS NULL AND id IN (${placeholders})`;
             params = [...ids];
         }
 
@@ -117,14 +117,14 @@ export class FaceRepository {
         const offset = (page - 1) * limit;
         const orderDirection = order === 'desc' ? 'DESC' : 'ASC';
 
-        const total = db.prepare('SELECT COUNT(*) as count FROM faces WHERE is_ignored = 1').get() as { count: number };
+        const total = db.prepare("SELECT COUNT(*) as count FROM faces WHERE is_ignored = 1 AND removed_at IS NULL").get() as { count: number };
 
         const faces = db.prepare(`
             SELECT f.id, f.photo_id, f.blur_score, f.box_json, f.is_ignored, f.descriptor,
                    p.file_path, p.preview_cache_path, p.metadata_json, p.width, p.height
             FROM faces f
             JOIN photos p ON f.photo_id = p.id
-            WHERE f.is_ignored = 1
+            WHERE f.is_ignored = 1 AND f.removed_at IS NULL
             ORDER BY f.id ${orderDirection}
             LIMIT ? OFFSET ?
         `).all(limit, offset);

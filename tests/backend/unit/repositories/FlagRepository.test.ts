@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import Database from 'better-sqlite3';
 import { applyLegacyBaseline } from '../../../../electron/data/migrations/legacyBaseline';
 import { faceFlagsMigration } from '../../../../electron/data/migrations/003_faceFlags';
+import { removedFacesMigration } from '../../../../electron/data/migrations/014_removedFaces';
 
 let testDb: Database.Database;
 vi.mock('../../../../electron/db', () => ({ getDB: () => testDb }));
@@ -50,6 +51,7 @@ describe('FlagRepository (not a face, by detector score)', () => {
         // the real legacy schema, constraints included (a hand-written copy once hid a CHECK on faces.ignore_source)
         await applyLegacyBaseline(testDb);
         faceFlagsMigration.up(testDb);
+        removedFacesMigration.up(testDb);
     });
     afterEach(() => testDb.close());
 

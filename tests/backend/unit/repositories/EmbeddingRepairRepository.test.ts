@@ -36,9 +36,9 @@ beforeEach(() => {
 afterEach(() => testDb.close());
 
 describe('embeddingRepairMigration', () => {
-    it('is the next numbered migration and can run twice', () => {
+    it('is migration 13 and can run twice', () => {
         expect(embeddingRepairMigration.version).toBe(13);
-        expect(MIGRATIONS[MIGRATIONS.length - 1]).toBe(embeddingRepairMigration);
+        expect(MIGRATIONS[12]).toBe(embeddingRepairMigration);
         expect(() => embeddingRepairMigration.up(testDb)).not.toThrow();
     });
 });

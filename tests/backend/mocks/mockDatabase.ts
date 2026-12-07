@@ -87,6 +87,7 @@ const TEST_SCHEMA = `
     entity_type TEXT DEFAULT 'human',
     verification_attempts INTEGER DEFAULT 0,
     embedding_norm REAL,
+    removed_at TEXT,
     score REAL,
     needs_bucketing INTEGER DEFAULT 0,
     bucket_id INTEGER,

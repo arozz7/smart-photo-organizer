@@ -38,6 +38,7 @@ import { getAssignedVisibilityService } from './core/services/AssignedVisibility
 import { registerAssignedCheckHandlers } from './ipc/assignedCheckHandlers';
 import { registerDoubtfulHandlers } from './ipc/doubtfulHandlers';
 import { registerFaceYawHandlers } from './ipc/faceYawHandlers';
+import { registerFaceRemovalHandlers } from './ipc/faceRemovalHandlers';
 import { getBackgroundAiPolicy } from './core/services/BackgroundAiPolicyDeps';
 import { registerBackgroundAiHandlers } from './ipc/backgroundAiHandlers';
 import { registerUnscannedHandlers } from './ipc/unscannedHandlers';
@@ -283,6 +284,7 @@ app.whenReady().then(async () => {
   registerAssignedCheckHandlers();
   registerDoubtfulHandlers();
   registerFaceYawHandlers();
+  registerFaceRemovalHandlers();
   registerAppearanceHandlers();
   registerBackgroundAiHandlers();
   registerUnscannedHandlers();
