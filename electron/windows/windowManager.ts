@@ -7,7 +7,7 @@ import { pythonProvider } from '../infrastructure/PythonAIProvider';
 import logger from '../logger';
 import { planWindow } from './windowPlacement';
 import { ConfigService } from '../core/services/ConfigService';
-import { firstPaintColor, nativeThemeSource } from '../core/services/appearance';
+import { firstPaintColor, nativeThemeSource, resolveTheme } from '../core/services/appearance';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -41,7 +41,8 @@ export class WindowManager {
 
         try {
             await fs.access(splashFile);
-            this.splash.loadFile(splashFile);
+            const theme = resolveTheme(ConfigService.getAppearance(), nativeTheme.shouldUseDarkColors);
+            this.splash.loadFile(splashFile, { query: { theme } });
         } catch (e) {
             logger.error(`[WindowManager] Splash file not found at ${splashFile}:`, e);
             if (VITE_DEV_SERVER_URL) {
