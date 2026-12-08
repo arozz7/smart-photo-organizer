@@ -21,9 +21,9 @@ export default function PeopleSpotlightWidget({ people }: PeopleSpotlightWidgetP
 
     if (people.length === 0) {
         return (
-            <div className="bg-gray-800 rounded-lg border border-gray-700 p-6">
-                <h3 className="text-lg font-semibold text-white mb-2">People Spotlight</h3>
-                <div className="flex flex-col items-center justify-center py-8 text-gray-500">
+            <div className="bg-surface-1 rounded-lg border border-border p-6">
+                <h3 className="text-lg font-semibold text-text-primary mb-2">People Spotlight</h3>
+                <div className="flex flex-col items-center justify-center py-8 text-text-tertiary">
                     <span className="text-3xl mb-3">👥</span>
                     <p className="text-sm">No named people yet. Head to People to get started!</p>
                 </div>
@@ -32,12 +32,12 @@ export default function PeopleSpotlightWidget({ people }: PeopleSpotlightWidgetP
     }
 
     return (
-        <div className="bg-gray-800 rounded-lg border border-gray-700 p-6">
+        <div className="bg-surface-1 rounded-lg border border-border p-6">
             <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-semibold text-white">People Spotlight</h3>
+                <h3 className="text-lg font-semibold text-text-primary">People Spotlight</h3>
                 <button
                     onClick={() => navigate('/people')}
-                    className="text-xs text-indigo-400 hover:text-indigo-300 transition-colors"
+                    className="text-xs text-accent transition-colors"
                 >
                     View all
                 </button>
@@ -52,7 +52,7 @@ export default function PeopleSpotlightWidget({ people }: PeopleSpotlightWidgetP
                             onClick={() => navigate(`/person/${person.id}`)}
                             className="flex-shrink-0 group cursor-pointer text-center"
                         >
-                            <div className="w-16 h-16 rounded-full overflow-hidden bg-gray-900 ring-2 ring-gray-700 group-hover:ring-indigo-500 transition-all">
+                            <div className="w-16 h-16 rounded-full overflow-hidden bg-surface-0 ring-2 ring-border group-hover:ring-accent transition">
                                 {person.cover_path ? (
                                     <FaceThumbnail
                                         src={`local-resource://${encodeURIComponent(person.cover_path)}`}
@@ -69,8 +69,8 @@ export default function PeopleSpotlightWidget({ people }: PeopleSpotlightWidgetP
                                 )}
                             </div>
                             <div className="mt-1.5 max-w-[72px]">
-                                <div className="text-xs text-gray-200 truncate font-medium">{person.name}</div>
-                                <div className="text-[10px] text-gray-500">{person.face_count}</div>
+                                <div className="text-xs text-text-primary truncate font-medium">{person.name}</div>
+                                <div className="text-[11px] text-text-tertiary">{person.face_count}</div>
                             </div>
                         </button>
                     );

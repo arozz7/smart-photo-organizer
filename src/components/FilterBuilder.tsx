@@ -117,23 +117,23 @@ export default function FilterBuilder({ initial, metadata, onApply, onClose }: F
     }
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-            <div className="bg-gray-800 rounded-xl shadow-2xl w-[700px] max-h-[80vh] flex flex-col border border-gray-700">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim backdrop-blur-sm">
+            <div className="bg-surface-1 rounded-xl shadow-2xl w-[700px] max-h-[80vh] flex flex-col border border-border">
                 {/* Header */}
-                <div className="flex items-center justify-between px-5 py-4 border-b border-gray-700">
-                    <h2 className="text-lg font-semibold text-white">Compound Filter Builder</h2>
-                    <button onClick={onClose} className="text-gray-400 hover:text-white text-lg">x</button>
+                <div className="flex items-center justify-between px-5 py-4 border-b border-border">
+                    <h2 className="text-lg font-semibold text-text-primary">Compound Filter Builder</h2>
+                    <button onClick={onClose} className="text-text-secondary hover:text-text-primary text-lg">x</button>
                 </div>
 
                 {/* Content */}
                 <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
                     {/* Top-level logic */}
                     <div className="flex items-center gap-2">
-                        <span className="text-sm text-gray-400">Match</span>
+                        <span className="text-sm text-text-secondary">Match</span>
                         <select
                             value={filter.logic}
                             onChange={e => setFilter({ ...filter, logic: e.target.value as 'AND' | 'OR' })}
-                            className="bg-gray-700 text-gray-200 text-sm rounded px-2 py-1 border border-gray-600"
+                            className="bg-surface-2 text-text-primary text-sm rounded px-2 py-1 border border-border-strong"
                         >
                             <option value="AND">ALL groups (AND)</option>
                             <option value="OR">ANY group (OR)</option>
@@ -141,14 +141,14 @@ export default function FilterBuilder({ initial, metadata, onApply, onClose }: F
                     </div>
 
                     {filter.groups.map((group, gi) => (
-                        <div key={gi} className="bg-gray-900/50 rounded-lg p-4 border border-gray-700 space-y-3">
+                        <div key={gi} className="bg-surface-0/50 rounded-lg p-4 border border-border space-y-3">
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-2">
-                                    <span className="text-xs font-medium text-gray-400">Group {gi + 1}</span>
+                                    <span className="text-xs font-medium text-text-secondary">Group {gi + 1}</span>
                                     <select
                                         value={group.logic}
                                         onChange={e => updateGroup(gi, { logic: e.target.value as 'AND' | 'OR' })}
-                                        className="bg-gray-700 text-gray-200 text-xs rounded px-1.5 py-0.5 border border-gray-600"
+                                        className="bg-surface-2 text-text-primary text-xs rounded px-1.5 py-0.5 border border-border-strong"
                                     >
                                         <option value="AND">AND</option>
                                         <option value="OR">OR</option>
@@ -157,7 +157,7 @@ export default function FilterBuilder({ initial, metadata, onApply, onClose }: F
                                 {filter.groups.length > 1 && (
                                     <button
                                         onClick={() => removeGroup(gi)}
-                                        className="text-xs text-red-400 hover:text-red-300"
+                                        className="text-xs text-danger"
                                     >
                                         Remove group
                                     </button>
@@ -184,7 +184,7 @@ export default function FilterBuilder({ initial, metadata, onApply, onClose }: F
                                                     value: newType === 'boolean' ? true : '',
                                                 })
                                             }}
-                                            className="bg-gray-700 text-gray-200 text-xs rounded px-1.5 py-1 border border-gray-600 w-32"
+                                            className="bg-surface-2 text-text-primary text-xs rounded px-1.5 py-1 border border-border-strong w-32"
                                         >
                                             {FIELD_OPTIONS.map(f => (
                                                 <option key={f.value} value={f.value}>{f.label}</option>
@@ -195,7 +195,7 @@ export default function FilterBuilder({ initial, metadata, onApply, onClose }: F
                                         <select
                                             value={cond.operator}
                                             onChange={e => updateCondition(gi, ci, { operator: e.target.value as FilterCondition['operator'] })}
-                                            className="bg-gray-700 text-gray-200 text-xs rounded px-1.5 py-1 border border-gray-600 w-20"
+                                            className="bg-surface-2 text-text-primary text-xs rounded px-1.5 py-1 border border-border-strong w-20"
                                         >
                                             {ops.map(o => (
                                                 <option key={o.value} value={o.value}>{o.label}</option>
@@ -207,7 +207,7 @@ export default function FilterBuilder({ initial, metadata, onApply, onClose }: F
                                             <select
                                                 value={String(cond.value)}
                                                 onChange={e => updateCondition(gi, ci, { value: e.target.value === 'true' })}
-                                                className="bg-gray-700 text-gray-200 text-xs rounded px-1.5 py-1 border border-gray-600 flex-1"
+                                                className="bg-surface-2 text-text-primary text-xs rounded px-1.5 py-1 border border-border-strong flex-1"
                                             >
                                                 <option value="true">Yes</option>
                                                 <option value="false">No</option>
@@ -220,7 +220,7 @@ export default function FilterBuilder({ initial, metadata, onApply, onClose }: F
                                                     const numVal = Number(raw)
                                                     updateCondition(gi, ci, { value: isNaN(numVal) ? raw : numVal })
                                                 }}
-                                                className="bg-gray-700 text-gray-200 text-xs rounded px-1.5 py-1 border border-gray-600 flex-1"
+                                                className="bg-surface-2 text-text-primary text-xs rounded px-1.5 py-1 border border-border-strong flex-1"
                                             >
                                                 <option value="">Select...</option>
                                                 {selectOpts.map(o => (
@@ -232,7 +232,7 @@ export default function FilterBuilder({ initial, metadata, onApply, onClose }: F
                                                 type="date"
                                                 value={String(cond.value)}
                                                 onChange={e => updateCondition(gi, ci, { value: e.target.value })}
-                                                className="bg-gray-700 text-gray-200 text-xs rounded px-1.5 py-1 border border-gray-600 flex-1"
+                                                className="bg-surface-2 text-text-primary text-xs rounded px-1.5 py-1 border border-border-strong flex-1"
                                             />
                                         ) : (
                                             <input
@@ -243,17 +243,17 @@ export default function FilterBuilder({ initial, metadata, onApply, onClose }: F
                                                     updateCondition(gi, ci, { value: v })
                                                 }}
                                                 placeholder="Value"
-                                                className="bg-gray-700 text-gray-200 text-xs rounded px-1.5 py-1 border border-gray-600 flex-1"
+                                                className="bg-surface-2 text-text-primary text-xs rounded px-1.5 py-1 border border-border-strong flex-1"
                                             />
                                         )}
 
                                         {/* Exclude toggle */}
-                                        <label className="flex items-center gap-1 text-xs text-gray-400 shrink-0" title="Exclude (NOT)">
+                                        <label className="flex items-center gap-1 text-xs text-text-secondary shrink-0" title="Exclude (NOT)">
                                             <input
                                                 type="checkbox"
                                                 checked={cond.exclude || false}
                                                 onChange={e => updateCondition(gi, ci, { exclude: e.target.checked })}
-                                                className="rounded bg-gray-700 border-gray-600 text-red-500 w-3 h-3"
+                                                className="rounded bg-surface-2 border-border-strong text-danger w-3 h-3"
                                             />
                                             NOT
                                         </label>
@@ -262,7 +262,7 @@ export default function FilterBuilder({ initial, metadata, onApply, onClose }: F
                                         {group.conditions.length > 1 && (
                                             <button
                                                 onClick={() => removeCondition(gi, ci)}
-                                                className="text-red-400 hover:text-red-300 text-xs shrink-0"
+                                                className="text-danger text-xs shrink-0"
                                             >
                                                 x
                                             </button>
@@ -273,7 +273,7 @@ export default function FilterBuilder({ initial, metadata, onApply, onClose }: F
 
                             <button
                                 onClick={() => addCondition(gi)}
-                                className="text-xs text-indigo-400 hover:text-indigo-300"
+                                className="text-xs text-accent"
                             >
                                 + Add condition
                             </button>
@@ -282,23 +282,23 @@ export default function FilterBuilder({ initial, metadata, onApply, onClose }: F
 
                     <button
                         onClick={addGroup}
-                        className="text-sm text-indigo-400 hover:text-indigo-300"
+                        className="text-sm text-accent"
                     >
                         + Add group
                     </button>
                 </div>
 
                 {/* Footer */}
-                <div className="flex items-center justify-end gap-3 px-5 py-4 border-t border-gray-700">
+                <div className="flex items-center justify-end gap-3 px-5 py-4 border-t border-border">
                     <button
                         onClick={onClose}
-                        className="px-4 py-1.5 text-sm text-gray-300 hover:text-white transition-colors"
+                        className="px-4 py-1.5 text-sm text-text-secondary hover:text-text-primary transition-colors"
                     >
                         Cancel
                     </button>
                     <button
                         onClick={() => onApply(filter)}
-                        className="px-4 py-1.5 text-sm bg-indigo-600 hover:bg-indigo-500 text-white rounded transition-colors"
+                        className="px-4 py-1.5 text-sm bg-accent hover:bg-accent-hover text-accent-contrast rounded transition-colors"
                     >
                         Apply Filter
                     </button>

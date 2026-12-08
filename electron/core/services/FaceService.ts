@@ -29,10 +29,6 @@ export interface ScanSaveOptions {
  */
 export class FaceService {
 
-    static matchFace(...args: Parameters<typeof FaceMatcher.matchFace>) {
-        return FaceMatcher.matchFace(...args);
-    }
-
     static matchBatch(...args: Parameters<typeof FaceMatcher.matchBatch>) {
         return FaceMatcher.matchBatch(...args);
     }
@@ -44,8 +40,6 @@ export class FaceService {
     static calculateL2Distance(...args: Parameters<typeof FaceMatcher.calculateL2Distance>) {
         return FaceMatcher.calculateL2Distance(...args);
     }
-
-    static readonly AUTO_ASSIGN_DEFAULTS = AutoAssigner.AUTO_ASSIGN_DEFAULTS;
 
     /** Auto-assign unassigned faces to named people (see AutoAssigner). Matching goes through this class so it can be replaced in tests. */
     static autoAssignFaces(
@@ -181,6 +175,11 @@ export class FaceService {
 
                 // Is this detection a stored face seen again? (a stored face can be claimed by one detection only)
                 const existing = findExistingFace(face.box, existingFaces, claimedExistingIds, thresholds.dedupIoU);
+                // A removed face (tombstone) is only a remembered box: it is never updated, so no description is written back into it
+                if (existing.face?.removed_at) {
+                    logger.info(`[FaceService] SKIPPING face ${faceIdx} - same box as removed face ${existing.face.id}.`);
+                    continue;
+                }
                 const bestMatch: any = existing.face;
                 if (existing.clash) {
                     logger.info(`[FaceService] Face clash! Face already claimed by another detection. Treating face ${faceIdx} as distinct.`);

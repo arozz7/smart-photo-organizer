@@ -1,44 +1,14 @@
-import { Outlet, NavLink } from 'react-router-dom'
-import {
-    HomeIcon, ImageIcon, PersonIcon, GlobeIcon,
-    ListBulletIcon, GearIcon, PlusCircledIcon, MagnifyingGlassIcon,
-    CopyIcon, MixerHorizontalIcon, ShadowIcon,
-} from '@radix-ui/react-icons'
+import { Outlet } from 'react-router-dom'
+import { BlendIcon, CirclePlusIcon, CopyIcon, GlobeIcon, HouseIcon, ImageIcon, ListIcon, SearchIcon, SettingsIcon, SlidersHorizontalIcon, UserIcon } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import StatusBar from './StatusBar'
+import { SidebarLink } from './SidebarLink'
+import logo from '../assets/spo-compact-on-dark.svg'
 import { AIStatusIndicator } from './AIStatusIndicator'
 import { useScan } from '../context/ScanContext'
 import { useDashboard } from '../context/DashboardContext'
 import PhotoDetail from './PhotoDetail'
 import { useAppVersion } from '../hooks/useAppVersion'
-
-interface SidebarLinkProps {
-    to: string
-    icon: React.ReactNode
-    children: React.ReactNode
-    end?: boolean
-    badge?: React.ReactNode
-}
-
-function SidebarLink({ to, icon, children, end, badge }: SidebarLinkProps) {
-    return (
-        <NavLink
-            to={to}
-            end={end}
-            className={({ isActive }) =>
-                `flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                    isActive
-                        ? 'bg-indigo-600 text-white'
-                        : 'text-gray-300 hover:bg-gray-700 hover:text-white'
-                }`
-            }
-        >
-            <span aria-hidden="true">{icon}</span>
-            {children}
-            {badge}
-        </NavLink>
-    )
-}
 
 function useDuplicateCount() {
     const [count, setCount] = useState(0)
@@ -66,11 +36,12 @@ export default function Layout() {
     const appVersion = useAppVersion()
     const duplicateCount = useDuplicateCount()
     return (
-        <div className="flex h-screen bg-gray-900 text-gray-100 overflow-hidden font-sans">
+        <div className="flex h-screen bg-surface-0 text-text-primary overflow-hidden font-sans">
             {/* Sidebar */}
-            <aside className="w-64 bg-gray-800 border-r border-gray-700 flex flex-col">
-                <div className="p-4 border-b border-gray-700">
-                    <h1 className="text-xl font-bold tracking-tight text-white">Smart Photo Organizer</h1>
+            <aside className="w-64 bg-surface-1 border-r border-border flex flex-col">
+                <div className="p-4 border-b border-border">
+                    {/* The short logo ("SPO"); its accessible name is the full name. */}
+                    <h1><img src={logo} alt="Smart Photo Organizer" className="h-9 w-auto" /></h1>
                 </div>
 
                 <nav className="flex-1 p-2 space-y-1">
@@ -78,29 +49,32 @@ export default function Layout() {
                     <SidebarLink
                         to="/"
                         end
-                        icon={<HomeIcon className="w-4 h-4" />}
+                        icon={<HouseIcon className="w-4 h-4" />}
                         badge={hasNewMemories ? (
-                            <span className="w-2 h-2 rounded-full bg-purple-500 flex-shrink-0 ml-auto" title="New memories available" />
+                            <span className="w-2 h-2 rounded-full bg-accent flex-shrink-0 ml-auto" title="New memories available" role="img" aria-label="New memories available" />
                         ) : null}
                     >
                         Home
                     </SidebarLink>
                     <SidebarLink to="/library" icon={<ImageIcon className="w-4 h-4" />}>Library</SidebarLink>
-                    <SidebarLink to="/search" icon={<MagnifyingGlassIcon className="w-4 h-4" />}>Search</SidebarLink>
-                    <SidebarLink to="/people" icon={<PersonIcon className="w-4 h-4" />}>People</SidebarLink>
+                    <SidebarLink to="/search" icon={<SearchIcon className="w-4 h-4" />}>Search</SidebarLink>
+                    <SidebarLink to="/people" icon={<UserIcon className="w-4 h-4" />}>People</SidebarLink>
                     <SidebarLink to="/locations" icon={<GlobeIcon className="w-4 h-4" />}>Locations</SidebarLink>
 
                     {/* Tools */}
-                    <div className="pt-3 mt-3 border-t border-gray-700/50 space-y-1">
-                        <SidebarLink to="/create" icon={<PlusCircledIcon className="w-4 h-4" />}>Create</SidebarLink>
-                        <SidebarLink to="/compose" icon={<ShadowIcon className="w-4 h-4" />}>Compose</SidebarLink>
-                        <SidebarLink to="/queues" icon={<ListBulletIcon className="w-4 h-4" />}>Queues</SidebarLink>
-                        <SidebarLink to="/tools" icon={<MixerHorizontalIcon className="w-4 h-4" />}>Tools</SidebarLink>
+                    <div className="pt-3 mt-3 border-t border-border space-y-1">
+                        <SidebarLink to="/create" icon={<CirclePlusIcon className="w-4 h-4" />}>Create</SidebarLink>
+                        <SidebarLink to="/compose" icon={<BlendIcon className="w-4 h-4" />}>Compose</SidebarLink>
+                        <SidebarLink to="/queues" icon={<ListIcon className="w-4 h-4" />}>Queues</SidebarLink>
+                        <SidebarLink to="/tools" icon={<SlidersHorizontalIcon className="w-4 h-4" />}>Tools</SidebarLink>
                         <SidebarLink
                             to="/duplicates"
                             icon={<CopyIcon className="w-4 h-4" />}
                             badge={duplicateCount > 0 ? (
-                                <span className="ml-auto px-1.5 py-0.5 rounded-full text-xs font-semibold bg-yellow-600 text-white tabular-nums">
+                                <span
+                                    className="ml-auto px-1.5 py-0.5 rounded-full text-xs font-semibold bg-warning text-surface-0 tabular-nums"
+                                    aria-label={`${duplicateCount} duplicates to review`}
+                                >
                                     {duplicateCount > 99 ? '99+' : duplicateCount}
                                 </span>
                             ) : null}
@@ -110,20 +84,14 @@ export default function Layout() {
                     </div>
 
                     {/* System */}
-                    <div className="pt-3 mt-3 border-t border-gray-700/50 space-y-1">
-                        <SidebarLink to="/settings" icon={<GearIcon className="w-4 h-4" />}>Settings</SidebarLink>
+                    <div className="pt-3 mt-3 border-t border-border space-y-1">
+                        <SidebarLink to="/settings" icon={<SettingsIcon className="w-4 h-4" />}>Settings</SidebarLink>
                     </div>
                 </nav>
 
-                <div className="p-4 border-t border-gray-700 space-y-2">
+                <div className="p-4 border-t border-border space-y-2">
                     <AIStatusIndicator />
-                    <button
-                        onClick={() => { /* TODO: open About/changelog dialog */ }}
-                        className="text-xs text-gray-500 hover:text-gray-300 transition-colors cursor-pointer"
-                        title="View changelog"
-                    >
-                        {appVersion}
-                    </button>
+                    <p className="text-xs text-text-tertiary">{appVersion}</p>
                 </div>
             </aside>
 

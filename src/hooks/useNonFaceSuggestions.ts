@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { usePeople } from '../context/PeopleContext'
 import { useToast } from '../context/ToastContext'
 import { useListSelection } from './useListSelection'
+import { removalMessage, removeFaces } from '../utils/removeFaces'
 
 /** Faces loaded per page of the "Not a face (suggested)" list. */
 export const PAGE_SIZE = 150
@@ -219,6 +220,24 @@ export function useNonFaceSuggestions({ enabled, onReviewChanged }: { enabled: b
         setBusy(false)
     }, [selectedIds, busy, removeFromList, addToast, fail, refreshOverview, refreshReview, setSelectedIds])
 
+    /** Removes the selected faces for good (they are not faces). The dialog that asks first is the button's (`RemoveFacesButton`). */
+    const removeSelected = useCallback(async () => {
+        if (selectedIds.size === 0 || busy) return
+        setBusy(true)
+        const faceIds = [...selectedIds]
+        const result = await removeFaces(faceIds)
+        if (result.success) {
+            removeFromList(faceIds)
+            setSelectedIds(new Set())
+            addToast({ type: 'success', description: removalMessage(result) })
+            void refreshOverview()
+            refreshQueue()
+        } else {
+            fail('remove the selected faces', result.error)
+        }
+        setBusy(false)
+    }, [selectedIds, busy, removeFromList, addToast, fail, refreshOverview, refreshQueue, setSelectedIds])
+
     const undoLast = useCallback(async () => {
         if (!undoBatch || busy) return
         setBusy(true)
@@ -283,6 +302,7 @@ export function useNonFaceSuggestions({ enabled, onReviewChanged }: { enabled: b
         selectNone,
         ignoreSelected,
         keepSelected,
+        removeSelected,
         undoLast,
         setCutoff,
         setMode,

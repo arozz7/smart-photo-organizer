@@ -23,11 +23,11 @@ export function RematchCard() {
     const percent = status && status.total > 0 ? Math.min(100, Math.round((status.checked / status.total) * 100)) : 0
 
     return (
-        <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700">
+        <div className="bg-surface-1/50 rounded-lg p-4 border border-border">
             <div className="flex items-center justify-between gap-4 mb-3 flex-wrap">
                 <div className="max-w-xl">
-                    <h3 className="font-medium text-white">Re-match Unassigned Faces</h3>
-                    <p className="text-sm text-gray-400">
+                    <h3 className="font-medium text-text-primary">Re-match Unassigned Faces</h3>
+                    <p className="text-sm text-text-secondary">
                         Compares unassigned faces with the people you have named, including people named after the faces were scanned.
                         Matches are assigned <em>unconfirmed</em>: review them on the person's page (Unconfirmed filter), confirm or remove them, or undo them all here.
                         A face matches when it is within the distance below of a named person; smaller is stricter.
@@ -37,27 +37,27 @@ export function RematchCard() {
                     <button
                         onClick={() => void run()}
                         disabled={!status || status.running}
-                        className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white rounded-lg text-sm font-medium transition-colors whitespace-nowrap"
+                        className="px-4 py-2 bg-accent hover:bg-accent-hover disabled:opacity-50 text-accent-contrast rounded-lg text-sm font-medium transition-colors whitespace-nowrap"
                     >
                         {status?.running ? 'Running...' : 'Run now'}
                     </button>
                     <button
                         onClick={() => void undo()}
                         disabled={!status || status.running || status.undoable === 0}
-                        className="px-4 py-2 bg-gray-600 hover:bg-gray-500 disabled:opacity-50 text-white rounded-lg text-sm font-medium transition-colors whitespace-nowrap"
+                        className="px-4 py-2 bg-surface-3 hover:bg-surface-3 disabled:opacity-50 text-text-primary rounded-lg text-sm font-medium transition-colors whitespace-nowrap"
                     >
                         Undo re-match{status && status.undoable > 0 ? ` (${status.undoable.toLocaleString()})` : ''}
                     </button>
                 </div>
             </div>
 
-            <label className="flex items-center gap-2 text-sm text-gray-300 mb-2">
+            <label className="flex items-center gap-2 text-sm text-text-secondary mb-2">
                 Match distance
                 <select
                     value={!status || status.followsAutoAssign ? FOLLOW_AUTO_ASSIGN : status.threshold}
                     disabled={!status || status.running}
                     onChange={event => void setDistance(toDistance(event.target.value))}
-                    className="bg-gray-900 border border-gray-600 rounded px-2 py-1 text-white"
+                    className="bg-surface-0 border border-border-strong rounded px-2 py-1 text-text-primary"
                 >
                     <option value={FOLLOW_AUTO_ASSIGN}>
                         Same as Auto-Assign{status ? ` (${status.autoAssignDistance.toFixed(2)})` : ''}
@@ -68,12 +68,12 @@ export function RematchCard() {
                         </option>
                     ))}
                 </select>
-                <span className="text-xs text-gray-500">
+                <span className="text-xs text-text-tertiary">
                     Auto-Assign is set in Settings &gt; AI Performance (limited here to 0.40 - 0.80). Used by the next run; locked while a run is under way.
                 </span>
             </label>
 
-            <label className="flex items-center gap-2 text-sm text-gray-300 mb-3">
+            <label className="flex items-center gap-2 text-sm text-text-secondary mb-3">
                 <input
                     type="checkbox"
                     checked={status?.autoEnabled ?? true}
@@ -85,20 +85,20 @@ export function RematchCard() {
 
             {status?.running && (
                 <div className="mb-3">
-                    <div className="h-2 bg-black/30 rounded overflow-hidden">
-                        <div className="h-full bg-indigo-500 transition-all" style={{ width: `${percent}%` }} />
+                    <div className="h-2 bg-surface-3 rounded overflow-hidden">
+                        <div className="h-full bg-accent transition" style={{ width: `${percent}%` }} />
                     </div>
-                    <p className="text-sm text-indigo-300 mt-1">
+                    <p className="text-sm text-accent mt-1">
                         {status.checked.toLocaleString()} of {status.total.toLocaleString()} faces checked, {status.matched.toLocaleString()} matched so far.
                         It pauses while a scan or AI work is running.
                     </p>
                 </div>
             )}
 
-            {message && <p className="text-sm text-amber-300 mb-2">{message}</p>}
+            {message && <p className="text-sm text-warning mb-2">{message}</p>}
 
             {status && !status.running && (
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-text-tertiary">
                     {status.lastRun
                         ? status.lastRun.error
                             ? `Last run ${new Date(status.lastRun.completedAt).toLocaleString()} stopped by an error: ${status.lastRun.error}`

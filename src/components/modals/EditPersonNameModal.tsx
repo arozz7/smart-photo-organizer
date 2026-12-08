@@ -28,17 +28,17 @@ const EditPersonNameModal = ({
 
     return (
         <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[100]"
+            className="fixed inset-0 bg-scrim backdrop-blur-sm flex items-center justify-center z-[100]"
             onClick={onClose}
         >
             <div
-                className="bg-gray-800 p-6 rounded-xl shadow-2xl w-full max-w-md border border-gray-700"
+                className="bg-surface-1 p-6 rounded-xl shadow-2xl w-full max-w-md border border-border"
                 onClick={e => e.stopPropagation()}
             >
-                <h3 className="text-xl font-bold text-white mb-4">Rename Person</h3>
+                <h3 className="text-xl font-bold text-text-primary mb-4">Rename Person</h3>
 
                 <div className="mb-6">
-                    <label className="block text-gray-400 text-sm mb-2">New Name</label>
+                    <label className="block text-text-secondary text-sm mb-2">New Name</label>
                     <PersonNameInput
                         autoFocus
                         value={name}
@@ -49,7 +49,7 @@ const EditPersonNameModal = ({
                         onSelect={(_id, selectedName) => setName(selectedName)}
                     // No descriptors for rename, just autocomplete which PersonNameInput handles by default
                     />
-                    <p className="text-xs text-gray-500 mt-2">
+                    <p className="text-xs text-text-tertiary mt-2">
                         Note: If this name belongs to another person, these two people will be <strong>merged</strong>. This cannot be undone.
                     </p>
                 </div>
@@ -57,13 +57,13 @@ const EditPersonNameModal = ({
                 <div className="flex justify-end gap-3">
                     <button
                         onClick={onClose}
-                        className="px-4 py-2 rounded-lg hover:bg-gray-700 text-gray-300 transition-colors"
+                        className="px-4 py-2 rounded-lg hover:bg-surface-3 text-text-secondary transition-colors"
                     >
                         Cancel
                     </button>
                     <button
                         onClick={() => onRename(name)}
-                        className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition-colors font-medium"
+                        className="px-4 py-2 bg-accent hover:bg-accent-hover text-accent-contrast rounded-lg transition-colors font-medium"
                     >
                         Rename
                     </button>

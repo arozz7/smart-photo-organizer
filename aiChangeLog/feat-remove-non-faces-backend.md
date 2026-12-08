@@ -1,0 +1,11 @@
+# Feature: remove faces that are not faces (backend, phase 2)
+
+Plan: `docs/plans/remove-non-faces-plan.md` (approved 2026-12-06). No screen yet: phases 3 to 5 add the buttons, the clean-up and the Removed list.
+
+- **Design change found by the tests:** `faces.ignore_source` has a CHECK constraint, so a new `'removed'` value is impossible without rebuilding the table. Migration 14 (`014_removedFaces.ts`) adds a nullable `faces.removed_at` and a partial index instead; `ignore_source` is kept (it records who ignored the face).
+- **`FaceRemovalRepository.remove(ids)`:** in batches of 500, one transaction each, refuses faces of a person and reference faces (counted as refused), skips faces already removed or unknown. A removed face keeps photo, box and score, is ignored, has `removed_at`, and loses its descriptors, `embedding_norm`, person, bucket, suggestion, match, pose, quality and age fields. The rows of the removed ids in `face_flags`, `rematch_log`, `profile_suggestion_log`, `picture_log`, `assignment_repair_log`, `doubtful_log`, `suggestion_repair_log` and `face_repair_skips` are deleted; the face count of a bucket it left is updated. `countRecheckable()` counts ignored faces that still have a description.
+- **IPC `faces:remove`** (`faceRemovalHandlers.ts`): zod `.strict()`, 1 to 5,000 positive integer ids, answers removed and refused counts, logs counts only.
+- **Fixes from the audit:** the Ignored faces page and its total leave out removed faces; `restoreFaces` leaves removed faces alone; the re-check total (`db:startIgnoredRecheck` and the self-heal in `BackgroundBucketingService`) counts only ignored faces with a description.
+- **Tests:** `FaceRemovalRepository.test.ts`, `faceRemovalHandlers.test.ts`, `removedFacesMigration.test.ts`; existing tests updated for the new column and for 14 migrations (`legacyUpgrade`, `EmbeddingRepairRepository`, `mockDatabase`, three repository tests).
+- **Not yet:** nothing calls `faces:remove` (no button), so the app behaves as before; the clean-up must refuse to run while the re-check of ignored faces is active (phase 4).
+- **Risks:** irreversible by design once a button uses it (phases 3 and 4 add the confirmations and the backup).

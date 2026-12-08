@@ -120,7 +120,7 @@ export default function Search() {
     ), [itemStyle])
 
     return (
-        <div className="flex h-full bg-gray-900">
+        <div className="flex h-full bg-surface-0">
             {/* Filter sidebar */}
             <FilterPanel
                 filter={filter}
@@ -137,8 +137,8 @@ export default function Search() {
             {/* Main area */}
             <div className="flex-1 flex flex-col overflow-hidden">
                 {/* Top bar */}
-                <header className="h-12 border-b border-gray-700 flex items-center px-4 bg-gray-800/50 backdrop-blur shrink-0 gap-3">
-                    <span className="text-sm text-gray-300">
+                <header className="h-12 border-b border-border flex items-center px-4 bg-surface-1/50 backdrop-blur shrink-0 gap-3">
+                    <span className="text-sm text-text-secondary">
                         {total > 0 ? `${total.toLocaleString()} results` : 'No results'}
                     </span>
 
@@ -147,12 +147,12 @@ export default function Search() {
                         {activeChips.map(chip => (
                             <span
                                 key={chip.key}
-                                className="inline-flex items-center gap-1 bg-indigo-600/30 text-indigo-200 text-xs px-2 py-0.5 rounded-full whitespace-nowrap"
+                                className="inline-flex items-center gap-1 bg-accent-subtle text-accent text-xs px-2 py-0.5 rounded-full whitespace-nowrap"
                             >
                                 {chip.label}
                                 <button
                                     onClick={() => removeChip(chip.key)}
-                                    className="hover:text-white ml-0.5"
+                                    className="hover:text-text-primary ml-0.5"
                                 >
                                     x
                                 </button>
@@ -161,7 +161,7 @@ export default function Search() {
                         {activeChips.length > 0 && (
                             <button
                                 onClick={clearFilters}
-                                className="text-xs text-gray-400 hover:text-white whitespace-nowrap"
+                                className="text-xs text-text-secondary hover:text-text-primary whitespace-nowrap"
                             >
                                 Clear all
                             </button>
@@ -172,7 +172,7 @@ export default function Search() {
                     <select
                         value={sort}
                         onChange={e => setSort(e.target.value as SearchSort)}
-                        className="bg-gray-700 text-gray-200 text-xs rounded px-2 py-1 border border-gray-600 focus:border-indigo-500 focus:outline-none"
+                        className="bg-surface-2 text-text-primary text-xs rounded px-2 py-1 border border-border-strong focus:border-accent focus:outline-none"
                     >
                         <option value="date_desc">Newest</option>
                         <option value="date_asc">Oldest</option>
@@ -184,17 +184,17 @@ export default function Search() {
                 {/* Photo grid */}
                 <div ref={containerRef} className="flex-1 overflow-hidden">
                     {!hasActiveFilter && photos.length === 0 ? (
-                        <div className="flex items-center justify-center h-full text-gray-500">
+                        <div className="flex items-center justify-center h-full text-text-tertiary">
                             <div className="text-center max-w-sm">
                                 <p className="text-lg mb-2">Search &amp; Filter</p>
                                 <p className="text-sm mb-4">Use the filters on the left to find photos. Try a blur preset, pick a year, or search by file name.</p>
                                 {smartAlbums.length > 0 && (
-                                    <p className="text-xs text-gray-600">Or load a saved Smart Album from the sidebar.</p>
+                                    <p className="text-xs text-text-tertiary">Or load a saved Smart Album from the sidebar.</p>
                                 )}
                             </div>
                         </div>
                     ) : photos.length === 0 && !loading ? (
-                        <div className="flex items-center justify-center h-full text-gray-500">
+                        <div className="flex items-center justify-center h-full text-text-tertiary">
                             <div className="text-center">
                                 <p className="text-lg mb-2">No photos found</p>
                                 <p className="text-sm">Adjust your filters or try a different search</p>
@@ -218,7 +218,7 @@ export default function Search() {
                                     : `local-resource://${encodeURIComponent(photo.file_path)}`
                                 return (
                                     <div
-                                        className="relative w-full h-full rounded-lg overflow-hidden cursor-pointer group bg-gray-800"
+                                        className="relative w-full h-full rounded-lg overflow-hidden cursor-pointer group bg-surface-1"
                                         onClick={() => setViewingPhoto(photo)}
                                     >
                                         <img
@@ -235,7 +235,7 @@ export default function Search() {
                     )}
                     {loading && (
                         <div className="flex justify-center py-4">
-                            <div className="w-6 h-6 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
+                            <div className="w-6 h-6 border-2 border-accent border-t-transparent rounded-full animate-spin" />
                         </div>
                     )}
                 </div>

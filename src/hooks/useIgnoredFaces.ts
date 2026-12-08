@@ -2,6 +2,9 @@ import { useState, useEffect, useCallback, useMemo } from 'react'
 import { usePeople } from '../context/PeopleContext'
 import { useClusterController } from './useClusterController'
 
+export type IgnoredSource = 'all' | 'user' | 'background_verification'
+export interface IgnoredCounts { total: number; user: number; background: number }
+
 interface UseIgnoredFacesOptions {
     enabled: boolean
 }
@@ -11,6 +14,8 @@ export function useIgnoredFaces({ enabled }: UseIgnoredFacesOptions) {
     const [faces, setFaces] = useState<any[]>([])
     const [loading, setLoading] = useState(false)
     const [totalCount, setTotalCount] = useState(0)
+    const [source, setSourceState] = useState<IgnoredSource>('all')
+    const [counts, setCounts] = useState<IgnoredCounts | null>(null)
     const [page, setPage] = useState(0)
     const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc')
     const LIMIT = 150
@@ -45,7 +50,7 @@ export function useIgnoredFaces({ enabled }: UseIgnoredFacesOptions) {
         pageSize: 50
     });
 
-    const loadIgnoredFaces = useCallback(async (pageNum: number = 0, order: 'asc' | 'desc' = sortOrder) => {
+    const loadIgnoredFaces = useCallback(async (pageNum: number = 0, order: 'asc' | 'desc' = sortOrder, which: IgnoredSource = source) => {
         if (!enabled) return;
 
         const isLoadMore = pageNum > 0
@@ -53,10 +58,11 @@ export function useIgnoredFaces({ enabled }: UseIgnoredFacesOptions) {
 
         try {
             // @ts-ignore
-            const res = await window.ipcRenderer.invoke('db:getIgnoredFaces', { page: pageNum, limit: LIMIT, order })
+            const res = await window.ipcRenderer.invoke('db:getIgnoredFaces', { page: pageNum + 1, limit: LIMIT, order, source: which })
 
             const newFaces = res.faces || []
             setTotalCount(res.total || 0)
+            if (res.counts) setCounts(res.counts)
 
             if (isLoadMore) {
                 setFaces(prev => {
@@ -74,7 +80,7 @@ export function useIgnoredFaces({ enabled }: UseIgnoredFacesOptions) {
         } finally {
             setLoading(false)
         }
-    }, [enabled, sortOrder])
+    }, [enabled, sortOrder, source])
 
     useEffect(() => {
         if (enabled) {
@@ -82,6 +88,12 @@ export function useIgnoredFaces({ enabled }: UseIgnoredFacesOptions) {
             controller.clearSelection()
         }
     }, [enabled]) // Don't depend on loadIgnoredFaces to avoid loops if not memoized perfectly
+
+    const setSource = (next: IgnoredSource) => {
+        setSourceState(next)
+        controller.clearSelection()
+        loadIgnoredFaces(0, sortOrder, next)
+    }
 
     const handleLoadMore = () => {
         loadIgnoredFaces(page + 1)
@@ -98,6 +110,7 @@ export function useIgnoredFaces({ enabled }: UseIgnoredFacesOptions) {
         const remaining = faces.filter(f => !idSet.has(f.id));
         setFaces(remaining);
         setTotalCount(prev => Math.max(0, prev - idsToRemove.length));
+        setCounts(prev => (prev ? { ...prev, total: Math.max(0, prev.total - idsToRemove.length) } : prev));
         controller.clearSelection();
 
         if (isGrouping) {
@@ -170,6 +183,8 @@ export function useIgnoredFaces({ enabled }: UseIgnoredFacesOptions) {
         faces,
         loading,
         totalCount,
+        source,
+        counts,
         sortOrder,
         isGrouping,
         clustering,
@@ -177,6 +192,7 @@ export function useIgnoredFaces({ enabled }: UseIgnoredFacesOptions) {
         singles,
         controller,
 
+        setSource,
         handleLoadMore,
         handleSortChange,
         handleRestore,

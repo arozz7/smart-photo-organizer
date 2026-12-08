@@ -23,8 +23,8 @@ export default function Tools() {
     return (
         <div className="flex h-full">
             {/* Tool picker sidebar */}
-            <aside className="w-56 bg-gray-800/60 border-r border-gray-700 p-3 space-y-1 flex-shrink-0">
-                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider px-2 mb-2">
+            <aside className="w-56 bg-surface-1/60 border-r border-border p-3 space-y-1 flex-shrink-0">
+                <p className="text-xs font-semibold text-text-tertiary uppercase tracking-wider px-2 mb-2">
                     Library Tools
                 </p>
                 {TOOLS.map(t => (
@@ -33,8 +33,8 @@ export default function Tools() {
                         onClick={() => setActiveTool(t.id)}
                         className={`w-full text-left px-3 py-2 rounded-md text-sm transition-colors ${
                             activeTool === t.id
-                                ? 'bg-indigo-600 text-white'
-                                : 'text-gray-300 hover:bg-gray-700 hover:text-white'
+                                ? 'bg-accent text-accent-contrast'
+                                : 'text-text-secondary hover:bg-surface-3 hover:text-text-primary'
                         }`}
                     >
                         {t.label}

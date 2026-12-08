@@ -232,7 +232,6 @@ Combined box+points passes both `input_boxes`/`input_boxes_labels` and `input_po
 |------|------|
 | `src/python/facelib/sam3_provider.py` | SAM 3 model wrapper — session management, all predict variants |
 | `src/python/commands/segmentation.py` | IPC dispatcher — routes predict/apply/session commands |
-| `src/python/api/routes/segment.py` | Flask route layer |
 | `src/components/CreativeToolsPanel.tsx` | Canvas UI, drag state machine, prompt management |
 | `src/components/canvasHelpers.ts` | Pure geometry helpers (transforms, hit-testing, handle positions) |
 | `src/components/CreativeOperationsBar.tsx` | Operations toolbar (extracted for file-size compliance) |

@@ -15,16 +15,16 @@ export default function HealthLogsSection() {
 
             {/* Scan Errors / Warnings */}
             <SettingsSection title="Health & Logs" className="space-y-4 pt-8">
-                <div className="bg-gray-800 p-6 rounded-lg border border-gray-700 flex justify-between items-center">
+                <div className="bg-surface-1 p-6 rounded-lg border border-border flex justify-between items-center">
                     <div>
-                        <h4 className="font-medium text-white">Scan Warnings</h4>
-                        <p className="text-sm text-gray-400 mt-1">
+                        <h4 className="font-medium text-text-primary">Scan Warnings</h4>
+                        <p className="text-sm text-text-secondary mt-1">
                             View corrupt files or errors encountered during scanning.
                         </p>
                     </div>
                     <button
                         onClick={() => setShowWarningsModal(true)}
-                        className="px-4 py-2 rounded-md text-sm font-medium bg-gray-700 hover:bg-gray-600 text-white border border-gray-600"
+                        className="px-4 py-2 rounded-md text-sm font-medium bg-surface-2 hover:bg-surface-3 text-text-primary border border-border-strong"
                     >
                         View Warnings
                     </button>

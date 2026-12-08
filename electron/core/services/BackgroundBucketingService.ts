@@ -1,7 +1,9 @@
 import { getDB } from '../../db';
 import { BACKGROUND } from '../interfaces/IAIProvider';
+import { isSuggestible } from './suggestionEligibility';
 import { getAISettings } from '../../store';
 import { FaceRepository } from '../../data/repositories/FaceRepository';
+import { FaceRemovalRepository } from '../../data/repositories/FaceRemovalRepository';
 import { PersonRepository } from '../../data/repositories/PersonRepository';
 import { AppStateRepository } from '../../data/repositories/AppStateRepository';
 import { BucketRepository } from '../../data/repositories/BucketRepository';
@@ -154,11 +156,10 @@ export class BackgroundBucketingService implements IService {
                 if (isRecheckMode) {
                     // Self-heal: Ensure total is set (for resuming legacy state)
                     if (AppStateRepository.getRecheckTotal() === 0) {
-                        const db = getDB();
-                        const res = db.prepare('SELECT COUNT(*) as c FROM faces WHERE is_ignored=1').get() as { c: number };
-                        if (res && res.c > 0) {
-                            AppStateRepository.setRecheckTotal(res.c);
-                            logger.info(`[BackgroundBucketingService] Self-healed recheck total to ${res.c}`);
+                        const recheckable = FaceRemovalRepository.countRecheckable();
+                        if (recheckable > 0) {
+                            AppStateRepository.setRecheckTotal(recheckable);
+                            logger.info(`[BackgroundBucketingService] Self-healed recheck total to ${recheckable}`);
                         }
                     }
                     processedCount = await this.processRecheckBatch();
@@ -307,6 +308,13 @@ export class BackgroundBucketingService implements IService {
             if (!face.descriptor) {
                 // If no descriptor, we cannot bucket it. Mark as processed.
                 this.saveGrouped(1, () => FaceRepository.setNeedsBucketing([face.id], false));
+                processedCount++;
+                continue;
+            }
+
+            // A face turned away from the camera has no features the match could rely on: it is grouped with look-alikes instead.
+            if (!isSuggestible(face.pose_yaw)) {
+                remainingFaces.push(face);
                 processedCount++;
                 continue;
             }

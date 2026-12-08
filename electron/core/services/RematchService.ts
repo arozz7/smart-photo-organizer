@@ -156,6 +156,12 @@ export class RematchService implements IService {
 
     // ---- control -----------------------------------------------------------------------------------------------
 
+    /** Whether a run is in progress and how far it has got. Cheap: unlike `getStatus`, it does not count the re-matched faces that could be undone. */
+    getProgress(): Pick<RematchStatus, 'running' | 'autoEnabled' | 'checked' | 'total'> {
+        const state = this.readState();
+        return { running: state !== null, autoEnabled: this.isAutoEnabled(), checked: state?.checked ?? 0, total: state?.total ?? 0 };
+    }
+
     getStatus(): RematchStatus {
         const state = this.readState();
         const last = this.readLastRun();

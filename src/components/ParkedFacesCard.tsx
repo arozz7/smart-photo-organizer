@@ -10,10 +10,10 @@ import { useParkedSummary } from '../hooks/useParkedSummary'
 
 function Figure({ label, value, hint }: { label: string; value: number; hint?: string }) {
     return (
-        <div className="bg-black/30 rounded p-3">
-            <div className="text-2xl font-mono text-white">{value.toLocaleString()}</div>
-            <div className="text-sm text-gray-300">{label}</div>
-            {hint && <div className="text-xs text-gray-500 mt-1">{hint}</div>}
+        <div className="bg-surface-0 rounded p-3">
+            <div className="text-2xl font-mono text-text-primary">{value.toLocaleString()}</div>
+            <div className="text-sm text-text-secondary">{label}</div>
+            {hint && <div className="text-xs text-text-tertiary mt-1">{hint}</div>}
         </div>
     )
 }
@@ -22,11 +22,11 @@ export function ParkedFacesCard() {
     const { summary, computedAt, isCurrent, isMeasuring, isBusy, error, measure } = useParkedSummary()
 
     return (
-        <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700">
+        <div className="bg-surface-1/50 rounded-lg p-4 border border-border">
             <div className="flex items-center justify-between gap-4 mb-3">
                 <div>
-                    <h3 className="font-medium text-white">Review Queue: Parked Faces</h3>
-                    <p className="text-sm text-gray-400">
+                    <h3 className="font-medium text-text-primary">Review Queue: Parked Faces</h3>
+                    <p className="text-sm text-text-secondary">
                         Unassigned faces that are too small or blurry, or that appear only once, would be set aside from review.
                         This is a count only: nothing is ignored, assigned or deleted.
                     </p>
@@ -34,24 +34,24 @@ export function ParkedFacesCard() {
                 <button
                     onClick={() => void measure()}
                     disabled={isMeasuring}
-                    className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white rounded-lg text-sm font-medium transition-colors whitespace-nowrap"
+                    className="px-4 py-2 bg-accent hover:bg-accent-hover disabled:opacity-50 text-accent-contrast rounded-lg text-sm font-medium transition-colors whitespace-nowrap"
                 >
                     {isMeasuring ? 'Calculating...' : summary ? 'Recalculate' : 'Calculate'}
                 </button>
             </div>
 
             {isMeasuring && (
-                <p className="text-sm text-indigo-300 animate-pulse mb-3">
+                <p className="text-sm text-accent animate-pulse mb-3">
                     Comparing every unassigned face with every other. This can take up to a minute on a large library.
                 </p>
             )}
             {isBusy && (
-                <p className="text-sm text-amber-300 mb-3">A scan or AI work is running. Try again when it has finished.</p>
+                <p className="text-sm text-warning mb-3">A scan or AI work is running. Try again when it has finished.</p>
             )}
-            {error && <p className="text-sm text-red-300 mb-3">{error}</p>}
+            {error && <p className="text-sm text-danger mb-3">{error}</p>}
 
             {!summary && !isMeasuring && !error && (
-                <p className="text-sm text-gray-400">Not calculated yet.</p>
+                <p className="text-sm text-text-secondary">Not calculated yet.</p>
             )}
 
             {summary && (
@@ -64,7 +64,7 @@ export function ParkedFacesCard() {
                         <Figure label="Appear once" value={summary.singleton} hint={`No twin within ${summary.settings.twinDistance}`} />
                         <Figure label="Kept: near a named person" value={summary.nearNamed} hint="Appear once but are close to someone you named" />
                     </div>
-                    <div className="text-xs text-gray-500 space-y-1">
+                    <div className="text-xs text-text-tertiary space-y-1">
                         <p>
                             {summary.sameShotOnly.toLocaleString()} clear faces have only the same shot saved again (copies, RAW plus JPG, frames within one second) as their twins, so they count as appearing once.
                             At the looser twin distance {summary.settings.alternativeTwinDistance}, {summary.singletonAtAlternativeDistance.toLocaleString()} would appear once.

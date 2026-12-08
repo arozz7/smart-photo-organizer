@@ -1,3 +1,4 @@
+import { TriangleAlertIcon } from 'lucide-react'
 import { useState, useEffect, useRef } from 'react'
 
 interface PhotoViewerProps {
@@ -80,13 +81,13 @@ export function PhotoViewer({
         <div className="flex-1 relative flex items-center justify-center p-4 min-w-0 min-h-0">
             <button
                 onClick={onPrev}
-                className="absolute left-4 z-10 flex flex-col items-center gap-1 p-3 text-white/50 hover:text-white bg-black/30 hover:bg-black/60 rounded-xl border border-white/5 hover:border-white/20 transition-all backdrop-blur-sm"
+                className="absolute left-4 z-10 flex flex-col items-center gap-1 p-3 text-white/50 hover:text-white bg-black/30 hover:bg-black/60 rounded-xl border border-white/5 hover:border-white/20 transition backdrop-blur-sm"
                 aria-label="Previous photo"
             >
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                 </svg>
-                <span className="text-[10px] font-mono text-white/30">←</span>
+                <span className="text-[11px] font-mono text-white/30">←</span>
             </button>
 
             <div
@@ -136,9 +137,7 @@ export function PhotoViewer({
                             }}
                         />
                         <div className="image-error-fallback hidden text-gray-400 flex-col items-center gap-2 absolute inset-0 justify-center bg-gray-900">
-                            <svg xmlns="http://www.w3.org/2000/svg" className="h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                            </svg>
+                            <TriangleAlertIcon className="h-12 w-12" />
                             <span>Failed to load preview</span>
                             <span className="text-xs text-gray-500">{photo.file_path.split(/[\\/]/).pop()}</span>
                             <span className="text-xs text-gray-600">Try re-scanning the library to regenerate previews</span>
@@ -174,7 +173,7 @@ export function PhotoViewer({
                                                 title={face.person_name || 'Click to name'}
                                             >
                                                 {face.person_name && (
-                                                    <div className="absolute -top-5 left-0 bg-purple-600 text-white text-[9px] px-1 py-0.5 rounded-t whitespace-nowrap font-bold">
+                                                    <div className="absolute -top-5 left-0 bg-purple-600 text-white text-[11px] px-1 py-0.5 rounded-t whitespace-nowrap font-bold">
                                                         {face.person_name}
                                                     </div>
                                                 )}
@@ -198,13 +197,13 @@ export function PhotoViewer({
 
             <button
                 onClick={onNext}
-                className="absolute right-4 flex flex-col items-center gap-1 p-3 text-white/50 hover:text-white bg-black/30 hover:bg-black/60 rounded-xl border border-white/5 hover:border-white/20 transition-all backdrop-blur-sm"
+                className="absolute right-4 flex flex-col items-center gap-1 p-3 text-white/50 hover:text-white bg-black/30 hover:bg-black/60 rounded-xl border border-white/5 hover:border-white/20 transition backdrop-blur-sm"
                 aria-label="Next photo"
             >
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                 </svg>
-                <span className="text-[10px] font-mono text-white/30">→</span>
+                <span className="text-[11px] font-mono text-white/30">→</span>
             </button>
         </div>
     )

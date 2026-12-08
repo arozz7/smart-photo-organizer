@@ -1,15 +1,20 @@
 import './setup-env'; // Must be first
-import { app, BrowserWindow, crashReporter } from 'electron'
+import { app, BrowserWindow, crashReporter, ipcMain } from 'electron'
 import { registerImageProtocol } from './services/imageProtocol';
 import sharp from 'sharp';
 import { readdirSync } from 'node:fs';
 import { startCrashDumps } from './lib/crashDumps';
+import { windowStateLabel } from './utils/windowStateLabel';
 import { EventLoopLagMonitor } from './utils/EventLoopLagMonitor';
+import { timeHandlers } from './utils/slowHandlerLog';
+import { registerAppearanceHandlers } from './ipc/appearanceHandlers';
 import { imageJobs, SHARP_THREADS_PER_JOB } from './services/image/ImageJobTracker';
 import { pythonProvider } from './infrastructure/PythonAIProvider';
 import { registerAIHandlers } from './ipc/aiHandlers';
 import { registerDBHandlers } from './ipc/dbHandlers';
 import { registerGroupingHandlers } from './ipc/groupingHandlers';
+import { registerBackgroundWorkHandlers } from './ipc/backgroundWorkHandlers';
+import { createBackgroundWork } from './core/services/backgroundWork/createBackgroundWork';
 import { registerFaceRepairHandlers } from './ipc/faceRepairHandlers';
 import { createFaceRepairService } from './core/services/FaceRepairDeps';
 import { registerSettingsHandlers } from './ipc/settingsHandlers';
@@ -32,6 +37,11 @@ import { getPictureCheckService } from './core/services/PictureCheckDeps';
 import { getAssignedVisibilityService } from './core/services/AssignedVisibilityDeps';
 import { registerAssignedCheckHandlers } from './ipc/assignedCheckHandlers';
 import { registerDoubtfulHandlers } from './ipc/doubtfulHandlers';
+import { registerFaceYawHandlers } from './ipc/faceYawHandlers';
+import { registerFaceRemovalHandlers } from './ipc/faceRemovalHandlers';
+import { registerIgnoredCleanupHandlers } from './ipc/ignoredCleanupHandlers';
+import { registerRemovedFaceHandlers } from './ipc/removedFaceHandlers';
+import { registerJunkGroupHandlers } from './ipc/junkGroupHandlers';
 import { getBackgroundAiPolicy } from './core/services/BackgroundAiPolicyDeps';
 import { registerBackgroundAiHandlers } from './ipc/backgroundAiHandlers';
 import { registerUnscannedHandlers } from './ipc/unscannedHandlers';
@@ -50,6 +60,8 @@ import { WindowManager } from './windows/windowManager';
 import { BackgroundBucketingService } from './core/services/BackgroundBucketingService';
 import { BackgroundVerificationService } from './core/services/BackgroundVerificationService';
 import { BackgroundPropagationService } from './core/services/BackgroundPropagationService';
+import { BackgroundFaceIgnoreService } from './core/services/BackgroundFaceIgnoreService';
+import { createBackgroundFaceIgnoreDeps } from './core/services/BackgroundFaceIgnoreDeps';
 import { BackgroundDuplicateCheckerService } from './core/services/BackgroundDuplicateCheckerService';
 import { BackgroundFileIdentityService } from './core/services/BackgroundFileIdentityService';
 import { BackgroundCaptionService } from './core/services/BackgroundCaptionService';
@@ -100,14 +112,17 @@ if (unfinishedImageJobs.length > 0) {
 process.env.APP_ROOT = path.join(__dirname, '..')
 
 export const VITE_DEV_SERVER_URL = process.env['VITE_DEV_SERVER_URL']
-export const MAIN_DIST = path.join(process.env.APP_ROOT, 'dist-electron')
 export const RENDERER_DIST = path.join(process.env.APP_ROOT, 'dist')
 
 process.env.VITE_PUBLIC = VITE_DEV_SERVER_URL ? path.join(process.env.APP_ROOT, 'public') : RENDERER_DIST
 
 app.on('before-quit', createQuitHandler({
   requestShutdown: () => AppStateRepository.requestShutdown(),
-  stopServices: () => ServiceManager.getInstance().stopAll(),
+  stopServices: async () => {
+    // A command the engine is running for background work would hold up every service waiting for its answer
+    await pythonProvider.stopIfOnlyBackgroundWork();
+    return ServiceManager.getInstance().stopAll();
+  },
   recordCleanShutdown: () => {
     AppStateRepository.recordCleanShutdown();
     imageJobs.markCleanShutdown();
@@ -133,7 +148,7 @@ app.on('activate', () => {
 
 // Measures how long the main process is blocked and logs it with what was running (the window stalls during scans; see feat-scan-progress-total.md).
 const lagMonitor = new EventLoopLagMonitor({
-  activity: () => [scanQueue.busy ? 'scan' : '', imageJobs.inFlight().length > 0 ? `${imageJobs.inFlight().length} image jobs` : ''].filter(Boolean).join(', ') || 'idle',
+  activity: () => `${[scanQueue.busy ? 'scan' : '', imageJobs.inFlight().length > 0 ? `${imageJobs.inFlight().length} image jobs` : ''].filter(Boolean).join(', ') || 'idle'}, ${windowStateLabel(BrowserWindow.getAllWindows())}`,
   report: ({ count, maxMs, totalMs, activity }) => logger.warn(`[Lag] main process blocked ${count} times in 10 s (worst ${maxMs} ms, total ${totalMs} ms) while: ${activity}`),
 });
 
@@ -192,6 +207,10 @@ app.whenReady().then(async () => {
   const propagationService = new BackgroundPropagationService();
   propagationService.start();
 
+  // Ignores the faces the background check marks as likely background after a scan, only when the user turned that on in Settings
+  const faceIgnoreService = new BackgroundFaceIgnoreService(createBackgroundFaceIgnoreDeps(pythonProvider));
+  faceIgnoreService.start();
+
   // Start Background Duplicate Checker Service (Phase 107)
   const duplicateCheckerService = new BackgroundDuplicateCheckerService(pythonProvider);
   duplicateCheckerService.start();
@@ -230,6 +249,7 @@ app.whenReady().then(async () => {
   serviceManager.register('BackgroundBucketingService', bucketingService);
   serviceManager.register('BackgroundVerificationService', verificationService);
   serviceManager.register('BackgroundPropagationService', propagationService);
+  serviceManager.register('BackgroundFaceIgnoreService', faceIgnoreService);
   serviceManager.register('BackgroundDuplicateCheckerService', duplicateCheckerService);
   serviceManager.register('BackgroundFileIdentityService', fileIdentityService);
   serviceManager.register('BackgroundCaptionService', captionService);
@@ -241,9 +261,21 @@ app.whenReady().then(async () => {
   serviceManager.register('FaceRepairService', faceRepairService);
   serviceManager.register('ScanQueue', scanQueue);
 
+  timeHandlers(ipcMain, { now: Date.now, report: text => logger.warn(text) });
   registerAIHandlers();
   registerDBHandlers();
   registerGroupingHandlers(() => bucketingService);
+  const backgroundWork = createBackgroundWork({
+    grouping: () => bucketingService,
+    propagation: propagationService,
+    duplicates: duplicateCheckerService,
+    searchIndex: faissSyncService,
+    faceVisibility: faceVisibilityService,
+    pictureCheck: pictureCheckService,
+    assignedVisibility: assignedVisibilityService,
+    rematch: rematchService,
+  });
+  registerBackgroundWorkHandlers(() => backgroundWork);
   registerFaceRepairHandlers(() => faceRepairService);
   registerSettingsHandlers();
   registerFileHandlers();
@@ -261,6 +293,12 @@ app.whenReady().then(async () => {
   registerPictureCheckHandlers();
   registerAssignedCheckHandlers();
   registerDoubtfulHandlers();
+  registerFaceYawHandlers();
+  registerFaceRemovalHandlers();
+  registerIgnoredCleanupHandlers();
+  registerRemovedFaceHandlers();
+  registerJunkGroupHandlers();
+  registerAppearanceHandlers();
   registerBackgroundAiHandlers();
   registerUnscannedHandlers();
   registerPictureHandlers();

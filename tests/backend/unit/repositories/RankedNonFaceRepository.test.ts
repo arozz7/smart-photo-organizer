@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import Database from 'better-sqlite3';
 import { applyLegacyBaseline } from '../../../../electron/data/migrations/legacyBaseline';
 import { faceFlagsMigration } from '../../../../electron/data/migrations/003_faceFlags';
+import { removedFacesMigration } from '../../../../electron/data/migrations/014_removedFaces';
 
 let testDb: Database.Database;
 vi.mock('../../../../electron/db', () => ({ getDB: () => testDb }));
@@ -45,6 +46,7 @@ describe('RankedNonFaceRepository (not a face, by the model and the detector tog
         testDb = new Database(':memory:');
         await applyLegacyBaseline(testDb);
         faceFlagsMigration.up(testDb);
+        removedFacesMigration.up(testDb);
     });
     afterEach(() => testDb.close());
 

@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import * as Dialog from '@radix-ui/react-dialog';
 import { useDynamicGrid } from '../hooks/useDynamicGrid';
 import * as Slider from '@radix-ui/react-slider';
-import { Cross2Icon, TrashIcon, MagnifyingGlassIcon, CheckIcon } from '@radix-ui/react-icons';
+import { CheckIcon, SearchIcon, Trash2Icon, UserIcon, XIcon } from 'lucide-react';
 import { useAlert } from '../context/AlertContext';
 import { BlurryFace, PotentialMatch } from '../types/index';
 import { useAI } from '../context/AIContext';
@@ -57,7 +57,7 @@ const BlurryFacesModal: React.FC<BlurryFacesModalProps> = ({ open, onOpenChange,
         Item: BlurryGridItem,
         Footer: () => (
             loading && hasMore ? (
-                <div className="col-span-full py-4 flex justify-center text-gray-500">
+                <div className="col-span-full py-4 flex justify-center text-text-tertiary">
                     Loading more...
                 </div>
             ) : null
@@ -302,21 +302,21 @@ const BlurryFacesModal: React.FC<BlurryFacesModalProps> = ({ open, onOpenChange,
         <>
             <Dialog.Root open={open} onOpenChange={handleOpenChange}>
                 <Dialog.Portal>
-                    <Dialog.Overlay className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50" />
-                    <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[95vw] max-w-7xl h-[90vh] bg-gray-900 border border-gray-700 p-6 rounded-lg shadow-xl z-50 flex flex-col">
+                    <Dialog.Overlay className="fixed inset-0 bg-scrim backdrop-blur-sm z-50" />
+                    <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[95vw] max-w-7xl h-[90vh] bg-surface-0 border border-border p-6 rounded-lg shadow-xl z-50 flex flex-col">
                         <div className="flex flex-col gap-4 mb-4">
                             <div className="flex justify-between items-start">
                                 <div>
-                                    <Dialog.Title className="text-xl font-bold text-white">Clean Up Blurry Faces</Dialog.Title>
+                                    <Dialog.Title className="text-xl font-bold text-text-primary">Clean Up Blurry Faces</Dialog.Title>
                                     <Dialog.Description asChild>
-                                        <div className="text-sm text-gray-400 mt-1">
+                                        <div className="text-sm text-text-secondary mt-1">
                                             Found {totalCount} faces below blur score {threshold}.
-                                            {personId && <span className="block text-indigo-400 mt-1">Filtering for current person</span>}
+                                            {personId && <span className="block text-accent mt-1">Filtering for current person</span>}
                                             {debugStats && (
-                                                <div className="mt-2 text-xs font-mono text-gray-500">
+                                                <div className="mt-2 text-xs font-mono text-text-tertiary">
                                                     <div>[Debug] Scored: {debugStats.scored_count}/{debugStats.total} ({debugStats.null_count} pending)</div>
                                                     {debugStats.null_count > 0 && !calculatingBlur && (
-                                                        <button onClick={() => calculateBlurScores()} className="mt-2 text-blue-400 hover:text-blue-300 underline cursor-pointer">
+                                                        <button onClick={() => calculateBlurScores()} className="mt-2 text-info underline cursor-pointer">
                                                             Calculate scores for {debugStats.null_count} faces...
                                                         </button>
                                                     )}
@@ -328,39 +328,39 @@ const BlurryFacesModal: React.FC<BlurryFacesModalProps> = ({ open, onOpenChange,
 
                                 <div className="flex flex-col gap-2 items-end">
                                     {!personId && (
-                                        <div className="flex bg-gray-800 rounded-lg p-1 border border-gray-700">
-                                            <button onClick={() => setScope('unnamed')} className={`px-3 py-1 rounded text-xs font-medium transition-all ${scope === 'unnamed' ? 'bg-indigo-600 text-white shadow' : 'text-gray-400 hover:text-white'}`}>Unnamed Only</button>
-                                            <button onClick={() => setScope('all')} className={`px-3 py-1 rounded text-xs font-medium transition-all ${scope === 'all' ? 'bg-indigo-600 text-white shadow' : 'text-gray-400 hover:text-white'}`}>All Faces</button>
+                                        <div className="flex bg-surface-1 rounded-lg p-1 border border-border">
+                                            <button onClick={() => setScope('unnamed')} className={`px-3 py-1 rounded text-xs font-medium transition ${scope === 'unnamed' ? 'bg-accent text-accent-contrast shadow' : 'text-text-secondary hover:text-text-primary'}`}>Unnamed Only</button>
+                                            <button onClick={() => setScope('all')} className={`px-3 py-1 rounded text-xs font-medium transition ${scope === 'all' ? 'bg-accent text-accent-contrast shadow' : 'text-text-secondary hover:text-text-primary'}`}>All Faces</button>
                                         </div>
                                     )}
                                 </div>
                             </div>
 
-                            <div className="flex items-center gap-4 bg-gray-800 p-2 rounded-lg border border-gray-700">
-                                <span className="text-sm text-gray-300">Blur Threshold: <span className="text-blue-400 text-xs font-mono">{threshold}</span></span>
+                            <div className="flex items-center gap-4 bg-surface-1 p-2 rounded-lg border border-border">
+                                <span className="text-sm text-text-secondary">Blur Threshold: <span className="text-info text-xs font-mono">{threshold}</span></span>
                                 <Slider.Root className="relative flex items-center select-none touch-none w-64 h-5" value={[threshold]} max={500} step={5} onValueChange={(v) => setThreshold(v[0])}>
-                                    <Slider.Track className="bg-gray-600 relative grow rounded-full h-[3px]">
-                                        <Slider.Range className="absolute bg-blue-500 rounded-full h-full" />
+                                    <Slider.Track className="bg-surface-3 relative grow rounded-full h-[3px]">
+                                        <Slider.Range className="absolute bg-info rounded-full h-full" />
                                     </Slider.Track>
-                                    <Slider.Thumb className="block w-4 h-4 bg-white rounded-full shadow hover:bg-blue-50 focus:outline-none" />
+                                    <Slider.Thumb className="block w-4 h-4 bg-text-primary rounded-full shadow hover:bg-info focus:outline-none" />
                                 </Slider.Root>
 
-                                <div className="w-px h-6 bg-gray-600 mx-2" />
+                                <div className="w-px h-6 bg-surface-3 mx-2" />
 
-                                <span className="text-sm text-gray-300">Match Conf: <span className="text-green-400 text-xs font-mono">{matchThreshold}</span></span>
+                                <span className="text-sm text-text-secondary">Match Conf: <span className="text-success text-xs font-mono">{matchThreshold}</span></span>
                                 <Slider.Root className="relative flex items-center select-none touch-none w-32 h-5" value={[matchThreshold]} max={1} step={0.05} onValueChange={(v) => setMatchThreshold(v[0])}>
-                                    <Slider.Track className="bg-gray-600 relative grow rounded-full h-[3px]">
-                                        <Slider.Range className="absolute bg-green-500 rounded-full h-full" />
+                                    <Slider.Track className="bg-surface-3 relative grow rounded-full h-[3px]">
+                                        <Slider.Range className="absolute bg-success rounded-full h-full" />
                                     </Slider.Track>
-                                    <Slider.Thumb className="block w-4 h-4 bg-white rounded-full shadow hover:bg-green-50 focus:outline-none" />
+                                    <Slider.Thumb className="block w-4 h-4 bg-text-primary rounded-full shadow hover:bg-success focus:outline-none" />
                                 </Slider.Root>
 
                                 <button
                                     onClick={handleScanMatches}
                                     disabled={scanningMatches || faces.length === 0}
-                                    className="ml-auto text-xs bg-green-700 hover:bg-green-600 disabled:opacity-50 text-white px-3 py-1.5 rounded flex items-center gap-2"
+                                    className="ml-auto text-xs bg-success hover:bg-success/90 disabled:opacity-50 text-surface-0 px-3 py-1.5 rounded flex items-center gap-2"
                                 >
-                                    {scanningMatches ? <div className="animate-spin h-3 w-3 border-2 border-white rounded-full border-t-transparent" /> : <MagnifyingGlassIcon />}
+                                    {scanningMatches ? <div className="animate-spin h-3 w-3 border-2 border-accent-contrast rounded-full border-t-transparent" /> : <SearchIcon />}
                                     Identify Matches
                                 </button>
                             </div>
@@ -376,17 +376,17 @@ const BlurryFacesModal: React.FC<BlurryFacesModalProps> = ({ open, onOpenChange,
                                         if (e.target.checked) setSelectedIds(new Set(faces.map(f => f.id)));
                                         else setSelectedIds(new Set());
                                     }}
-                                    className="w-4 h-4 rounded border-gray-600 bg-gray-800 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                                    className="w-4 h-4 rounded border-border-strong bg-surface-1 text-accent focus:ring-accent cursor-pointer"
                                 />
-                                <label htmlFor="select-all-blurry" className="text-sm text-gray-400 cursor-pointer select-none hover:text-gray-300">
+                                <label htmlFor="select-all-blurry" className="text-sm text-text-secondary cursor-pointer select-none hover:text-text-secondary">
                                     Select All Loaded ({faces.length})
                                 </label>
                             </div>
                         </div>
 
-                        <div ref={containerRef} className="flex-1 overflow-y-auto min-h-0 bg-gray-950/50 rounded-lg p-4 border border-gray-800">
+                        <div ref={containerRef} className="flex-1 overflow-y-auto min-h-0 bg-surface-0/50 rounded-lg p-4 border border-border">
                             {faces.length === 0 && !loading ? (
-                                <div className="flex items-center justify-center h-full text-gray-500">No faces found below this threshold.</div>
+                                <div className="flex items-center justify-center h-full text-text-tertiary">No faces found below this threshold.</div>
                             ) : (
                                 <div className="h-full relative">
                                     <VirtuosoGrid
@@ -402,28 +402,28 @@ const BlurryFacesModal: React.FC<BlurryFacesModalProps> = ({ open, onOpenChange,
                                     />
                                     {/* Main overlay loader for initial fetch or blocking updates */}
                                     {loading && faces.length === 0 && (
-                                        <div className="absolute inset-0 z-10 flex items-center justify-center bg-gray-900/50 backdrop-blur-sm">
-                                            <div className="animate-spin rounded-full h-10 w-10 border-4 border-indigo-500/30 border-t-indigo-500" />
+                                        <div className="absolute inset-0 z-10 flex items-center justify-center bg-surface-0/50 backdrop-blur-sm">
+                                            <div className="animate-spin rounded-full h-10 w-10 border-4 border-accent/30 border-t-accent" />
                                         </div>
                                     )}
                                 </div>
                             )}
                         </div>
 
-                        <div className="mt-4 flex justify-between items-center border-t border-gray-700 pt-4">
+                        <div className="mt-4 flex justify-between items-center border-t border-border pt-4">
                             <div className="flex flex-col">
-                                <span className="text-sm text-gray-300">
+                                <span className="text-sm text-text-secondary">
                                     {selectedIds.size} faces selected
                                 </span>
-                                <span className="text-xs text-gray-500">This only removes the face detection.</span>
+                                <span className="text-xs text-text-tertiary">This only removes the face detection.</span>
                             </div>
-                            <button onClick={() => onOpenChange(false)} className="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded text-sm transition-colors text-white">Close</button>
+                            <button onClick={() => onOpenChange(false)} className="px-4 py-2 bg-surface-2 hover:bg-surface-3 rounded text-sm transition-colors text-text-primary">Close</button>
                         </div>
 
                         {/* Floating Selection Action Bar */}
                         {selectedIds.size > 0 && (
-                            <div className="absolute bottom-20 left-1/2 -translate-x-1/2 bg-gray-900 border border-gray-700 shadow-2xl rounded-full px-6 py-3 flex items-center gap-4 z-50 animate-in slide-in-from-bottom-4 fade-in duration-200">
-                                <div className="text-sm font-medium text-white border-r border-gray-700 pr-4">
+                            <div className="absolute bottom-20 left-1/2 -translate-x-1/2 bg-surface-0 border border-border shadow-2xl rounded-full px-6 py-3 flex items-center gap-4 z-50 animate-in slide-in-from-bottom-4 fade-in duration-200">
+                                <div className="text-sm font-medium text-text-primary border-r border-border pr-4">
                                     {selectedIds.size} selected
                                 </div>
                                 <div className="flex items-center gap-2">
@@ -433,7 +433,7 @@ const BlurryFacesModal: React.FC<BlurryFacesModalProps> = ({ open, onOpenChange,
                                         placeholder="Assign to..."
                                         value={assignName}
                                         onChange={(e) => setAssignName(e.target.value)}
-                                        className="bg-gray-800 text-white text-sm px-3 py-1.5 rounded-full border border-gray-600 focus:border-indigo-500 outline-none w-32"
+                                        className="bg-surface-1 text-text-primary text-sm px-3 py-1.5 rounded-full border border-border-strong focus:border-accent outline-none w-32"
                                     />
                                     <datalist id="people-suggestions-blurry-fab">
                                         {people.map((p: any) => <option key={p.id} value={p.name} />)}
@@ -441,27 +441,23 @@ const BlurryFacesModal: React.FC<BlurryFacesModalProps> = ({ open, onOpenChange,
                                     <button
                                         onClick={handleAssign}
                                         disabled={!assignName.trim()}
-                                        className="text-sm font-medium text-indigo-400 hover:text-indigo-300 transition-colors flex items-center gap-1 disabled:opacity-50"
+                                        className="text-sm font-medium text-accent transition-colors flex items-center gap-1 disabled:opacity-50"
                                     >
-                                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                                        </svg>
+                                        <UserIcon className="w-4 h-4" />
                                         Assign
                                     </button>
                                 </div>
                                 <button
                                     onClick={handleDelete}
-                                    className="text-sm font-medium text-red-400 hover:text-red-300 transition-colors flex items-center gap-2"
+                                    className="text-sm font-medium text-danger transition-colors flex items-center gap-2"
                                 >
-                                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                    </svg>
+                                    <Trash2Icon className="w-4 h-4" />
                                     Discard
                                 </button>
-                                <div className="border-l border-gray-700 pl-4">
+                                <div className="border-l border-border pl-4">
                                     <button
                                         onClick={() => setSelectedIds(new Set())}
-                                        className="text-xs text-gray-500 hover:text-gray-300 transition-colors"
+                                        className="text-xs text-text-tertiary hover:text-text-secondary transition-colors"
                                     >
                                         Cancel
                                     </button>
@@ -470,7 +466,7 @@ const BlurryFacesModal: React.FC<BlurryFacesModalProps> = ({ open, onOpenChange,
                         )}
 
                         <Dialog.Close asChild>
-                            <button className="absolute top-4 right-4 text-gray-400 hover:text-white"><Cross2Icon /></button>
+                            <button className="absolute top-4 right-4 text-text-secondary hover:text-text-primary"><XIcon /></button>
                         </Dialog.Close>
                     </Dialog.Content>
                 </Dialog.Portal>
@@ -479,11 +475,11 @@ const BlurryFacesModal: React.FC<BlurryFacesModalProps> = ({ open, onOpenChange,
             {/* Match Results Modal */}
             <Dialog.Root open={showMatchModal} onOpenChange={setShowMatchModal}>
                 <Dialog.Portal>
-                    <Dialog.Overlay className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[60]" />
-                    <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[85vh] bg-gray-900 border border-gray-700 p-6 rounded-lg shadow-xl z-[70] flex flex-col">
-                        <Dialog.Title className="text-lg font-bold text-white mb-4">Potential Matches ({potentialMatches.length})</Dialog.Title>
+                    <Dialog.Overlay className="fixed inset-0 bg-scrim backdrop-blur-sm z-[60]" />
+                    <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[85vh] bg-surface-0 border border-border p-6 rounded-lg shadow-xl z-[70] flex flex-col">
+                        <Dialog.Title className="text-lg font-bold text-text-primary mb-4">Potential Matches ({potentialMatches.length})</Dialog.Title>
 
-                        <div className="flex-1 min-h-0 bg-gray-950/30 rounded border border-white/5">
+                        <div className="flex-1 min-h-0 bg-surface-0/30 rounded border border-border">
                             <Virtuoso
                                 style={{ height: '100%' }}
                                 data={useMemo(() => {
@@ -497,11 +493,11 @@ const BlurryFacesModal: React.FC<BlurryFacesModalProps> = ({ open, onOpenChange,
                                 }, [potentialMatches])}
                                 itemContent={(_, group) => (
                                     <div className="mb-4 mx-2">
-                                        <div className="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden">
-                                            <div className="bg-gray-800 px-4 py-3 flex justify-between items-center border-b border-gray-700">
-                                                <div className="font-semibold text-white flex items-center gap-2">
+                                        <div className="bg-surface-1 rounded-lg border border-border overflow-hidden">
+                                            <div className="bg-surface-1 px-4 py-3 flex justify-between items-center border-b border-border">
+                                                <div className="font-semibold text-text-primary flex items-center gap-2">
                                                     {group.name}
-                                                    <span className="text-gray-400 text-sm font-normal">({group.items.length})</span>
+                                                    <span className="text-text-secondary text-sm font-normal">({group.items.length})</span>
                                                 </div>
                                                 <div className="flex items-center gap-2">
                                                     <button
@@ -511,7 +507,7 @@ const BlurryFacesModal: React.FC<BlurryFacesModalProps> = ({ open, onOpenChange,
                                                             setPotentialMatches(prev => prev.filter(pm => !ids.includes(pm.faceId)));
                                                             if (potentialMatches.length - ids.length <= 0) setShowMatchModal(false);
                                                         }}
-                                                        className="text-xs bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded flex items-center gap-2 transition-colors"
+                                                        className="text-xs bg-accent hover:bg-accent-hover text-accent-contrast px-3 py-1.5 rounded flex items-center gap-2 transition-colors"
                                                     >
                                                         <CheckIcon /> Confirm All
                                                     </button>
@@ -522,9 +518,9 @@ const BlurryFacesModal: React.FC<BlurryFacesModalProps> = ({ open, onOpenChange,
                                                             setPotentialMatches(prev => prev.filter(pm => !ids.includes(pm.faceId)));
                                                             if (potentialMatches.length - ids.length <= 0) setShowMatchModal(false);
                                                         }}
-                                                        className="text-xs bg-red-900/50 hover:bg-red-800 text-red-200 px-3 py-1.5 rounded flex items-center gap-2 transition-colors"
+                                                        className="text-xs bg-danger/10 hover:bg-danger/15 text-danger px-3 py-1.5 rounded flex items-center gap-2 transition-colors"
                                                     >
-                                                        <TrashIcon /> Ignore All
+                                                        <Trash2Icon /> Ignore All
                                                     </button>
                                                 </div>
                                             </div>
@@ -534,7 +530,7 @@ const BlurryFacesModal: React.FC<BlurryFacesModalProps> = ({ open, onOpenChange,
                                                     const face = faces.find(f => f.id === pm.faceId);
                                                     if (!face) return null;
                                                     return (
-                                                        <div key={pm.faceId} className="flex items-center gap-3 bg-gray-900/50 p-2 rounded border border-gray-700/50 hover:border-gray-600 transition-colors">
+                                                        <div key={pm.faceId} className="flex items-center gap-3 bg-surface-0/50 p-2 rounded border border-border/50 hover:border-border-strong transition-colors">
                                                             <div className="w-12 h-12 rounded overflow-hidden shrink-0">
                                                                 <FaceThumbnail
                                                                     src={`local-resource://${encodeURIComponent(face.file_path || '')}`}
@@ -548,16 +544,16 @@ const BlurryFacesModal: React.FC<BlurryFacesModalProps> = ({ open, onOpenChange,
                                                                 />
                                                             </div>
                                                             <div className="flex-1 min-w-0">
-                                                                <div className="text-gray-500 text-[10px] tabular-nums">
+                                                                <div className="text-text-tertiary text-[11px] tabular-nums">
                                                                     Conf: {pm.match.similarity.toFixed(2)}
                                                                 </div>
-                                                                <div className="text-gray-600 text-[10px] truncate" title={face.file_path}>
+                                                                <div className="text-text-tertiary text-[11px] truncate" title={face.file_path}>
                                                                     {face.file_path?.split(/[/\\]/).pop()}
                                                                 </div>
                                                             </div>
                                                             <button
                                                                 onClick={() => confirmMatch(pm.faceId, pm.match.personName)}
-                                                                className="p-1.5 bg-green-600/20 hover:bg-green-600 text-green-400 hover:text-white rounded transition-colors"
+                                                                className="p-1.5 bg-success/20 hover:bg-success/15 text-success hover:text-text-primary rounded transition-colors"
                                                                 title="Confirm Match"
                                                             >
                                                                 <CheckIcon className="w-4 h-4" />
@@ -566,7 +562,7 @@ const BlurryFacesModal: React.FC<BlurryFacesModalProps> = ({ open, onOpenChange,
                                                     )
                                                 })}
                                                 {group.items.length > 50 && (
-                                                    <div className="col-span-full text-center py-2 text-xs text-gray-500">
+                                                    <div className="col-span-full text-center py-2 text-xs text-text-tertiary">
                                                         + {group.items.length - 50} more items (Confirm All to process)
                                                     </div>
                                                 )}
@@ -576,8 +572,8 @@ const BlurryFacesModal: React.FC<BlurryFacesModalProps> = ({ open, onOpenChange,
                                 )}
                             />
                         </div>
-                        <div className="flex justify-end mt-4 pt-4 border-t border-gray-700">
-                            <button onClick={() => setShowMatchModal(false)} className="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded transition-colors">Close</button>
+                        <div className="flex justify-end mt-4 pt-4 border-t border-border">
+                            <button onClick={() => setShowMatchModal(false)} className="px-4 py-2 bg-surface-2 hover:bg-surface-3 text-text-primary rounded transition-colors">Close</button>
                         </div>
                     </Dialog.Content>
                 </Dialog.Portal>
@@ -622,7 +618,7 @@ const PreviewDialog = ({ face, onClose }: { face: BlurryFace | null, onClose: ()
     return (
         <Dialog.Root open={!!face} onOpenChange={(o) => !o && onClose()}>
             <Dialog.Portal>
-                <Dialog.Overlay className="fixed inset-0 bg-black/90 backdrop-blur z-[80]" />
+                <Dialog.Overlay className="fixed inset-0 bg-scrim backdrop-blur z-[80]" />
                 <Dialog.Content
                     className="fixed inset-0 z-[90] flex items-center justify-center outline-none"
                     onPointerDown={(e) => {
@@ -637,7 +633,7 @@ const PreviewDialog = ({ face, onClose }: { face: BlurryFace | null, onClose: ()
                             onClick={onClose}
                             className="absolute top-4 right-4 p-2 text-white/50 hover:text-white transition-colors z-50 bg-black/20 rounded-full hover:bg-black/40"
                         >
-                            <Cross2Icon className="w-8 h-8" />
+                            <XIcon className="w-8 h-8" />
                         </button>
 
                         <div className="relative max-w-full max-h-full">
@@ -648,10 +644,10 @@ const PreviewDialog = ({ face, onClose }: { face: BlurryFace | null, onClose: ()
 
                                 if (!isWebFriendly && !hasPreview) {
                                     return (
-                                        <div className="text-gray-400 flex flex-col items-center gap-2 p-10 bg-gray-800 rounded-lg border border-gray-700">
+                                        <div className="text-text-secondary flex flex-col items-center gap-2 p-10 bg-surface-1 rounded-lg border border-border">
                                             <div className="text-4xl">⚠️</div>
                                             <span className="font-semibold">Preview Unavailable</span>
-                                            <span className="text-xs text-gray-500 max-w-xs text-center">
+                                            <span className="text-xs text-text-tertiary max-w-xs text-center">
                                                 This is a RAW file without a generated preview. Run 'Scan Folder' to generate previews.
                                             </span>
                                         </div>
@@ -676,7 +672,7 @@ const PreviewDialog = ({ face, onClose }: { face: BlurryFace | null, onClose: ()
                             {/* Bounding Box Overlay */}
                             {imgRect && face.original_width && face.original_height && (
                                 <div
-                                    className="absolute border-2 border-green-500 shadow-[0_0_10px_rgba(0,255,0,0.5)]"
+                                    className="absolute border-2 border-success shadow-[0_0_10px_rgba(0,255,0,0.5)]"
                                     style={{
                                         left: `${(face.box.x / face.original_width) * 100}%`,
                                         top: `${(face.box.y / face.original_height) * 100}%`,
@@ -684,7 +680,7 @@ const PreviewDialog = ({ face, onClose }: { face: BlurryFace | null, onClose: ()
                                         height: `${(face.box.height / face.original_height) * 100}%`
                                     }}
                                 >
-                                    <div className="absolute -top-6 left-0 bg-green-500 text-black text-xs font-bold px-1 rounded-sm shadow-sm whitespace-nowrap">
+                                    <div className="absolute -top-6 left-0 bg-success text-surface-0 text-xs font-bold px-1 rounded-sm shadow-sm whitespace-nowrap">
                                         Face
                                     </div>
                                 </div>
@@ -704,8 +700,8 @@ const PreviewDialog = ({ face, onClose }: { face: BlurryFace | null, onClose: ()
 const Toast = ({ open, message }: { open: boolean, message: string }) => {
     if (!open) return null;
     return createPortal(
-        <div className="fixed bottom-10 right-10 bg-gray-800 text-white px-6 py-3 rounded-lg shadow-2xl border border-gray-700 z-[100] animate-slide-in-right flex items-center gap-3">
-            <CheckIcon className="w-5 h-5 text-green-500" />
+        <div className="fixed bottom-10 right-10 bg-surface-1 text-text-primary px-6 py-3 rounded-lg shadow-2xl border border-border z-[100] animate-slide-in-right flex items-center gap-3">
+            <CheckIcon className="w-5 h-5 text-success" />
             <span className="font-medium">{message}</span>
         </div>,
         document.body

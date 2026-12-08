@@ -15,7 +15,7 @@ export function FaceVisibilityCard() {
             noun="uncertain face"
             description={<>
                 Asks the vision model whether a clear face is visible in the faces the detector was unsure about, and uses the answers to improve
-                <em> People &gt; Edge Cases &gt; Not a Face?</em>. It only ranks suggestions: nothing is ignored or changed by it.
+                <em> People &gt; Edge Cases &gt; Check &gt; Unsure detections</em>. It only ranks suggestions: nothing is ignored or changed by it.
                 It uses the GPU (well under a second a face) and pauses for scans and AI work.
             </>}
         />

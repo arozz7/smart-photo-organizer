@@ -122,6 +122,3 @@ class SegmentationProvider(ABC):
               - 'video'       (bool) — whether video tracking is supported
         """
 
-    @abstractmethod
-    def cleanup(self) -> None:
-        """Release model weights and clear the session cache."""

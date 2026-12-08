@@ -14,36 +14,36 @@ export function ActivityCard({ history, stats, reload }: ActivityCardProps) {
     const last = history[0]
 
     return (
-        <div className="bg-gray-800 p-6 rounded-lg border border-gray-700 space-y-4">
+        <div className="bg-surface-1 p-6 rounded-lg border border-border space-y-4">
             <div className="flex justify-between items-center">
-                <h3 className="text-lg font-medium text-white">Activity</h3>
-                <button onClick={reload} className="text-xs text-indigo-400 hover:text-indigo-300 px-2 py-1">
+                <h3 className="text-lg font-medium text-text-primary">Activity</h3>
+                <button onClick={reload} className="text-xs text-accent px-2 py-1">
                     Refresh
                 </button>
             </div>
 
             <div className="grid grid-cols-2 gap-4 text-sm">
-                <div className="bg-gray-900/30 p-3 rounded">
-                    <div className="text-gray-400 text-xs">Scanned in the last hour</div>
-                    <div className="text-white font-medium tabular-nums">{(stats?.last_hour_scans ?? 0).toLocaleString('en-US')}</div>
+                <div className="bg-surface-0/30 p-3 rounded">
+                    <div className="text-text-secondary text-xs">Scanned in the last hour</div>
+                    <div className="text-text-primary font-medium tabular-nums">{(stats?.last_hour_scans ?? 0).toLocaleString('en-US')}</div>
                 </div>
-                <div className="bg-gray-900/30 p-3 rounded min-w-0">
-                    <div className="text-gray-400 text-xs">Last scanned</div>
-                    <div className="text-white font-medium truncate" title={last?.file_path ?? undefined}>
+                <div className="bg-surface-0/30 p-3 rounded min-w-0">
+                    <div className="text-text-secondary text-xs">Last scanned</div>
+                    <div className="text-text-primary font-medium truncate" title={last?.file_path ?? undefined}>
                         {last ? fileNameOf(last) : 'None'}
                     </div>
-                    <div className="text-xs text-gray-500">{last ? new Date(last.timestamp).toLocaleString() : '-'}</div>
+                    <div className="text-xs text-text-tertiary">{last ? new Date(last.timestamp).toLocaleString() : '-'}</div>
                 </div>
             </div>
 
-            <div className="space-y-1 pt-2 border-t border-gray-700/30">
-                <div className="text-xs text-gray-500 font-medium">Recent items</div>
+            <div className="space-y-1 pt-2 border-t border-border/30">
+                <div className="text-xs text-text-tertiary font-medium">Recent items</div>
                 {history.slice(0, SHOWN).map(item => (
-                    <div key={item.id} className="flex justify-between items-center gap-3 text-xs text-gray-400">
+                    <div key={item.id} className="flex justify-between items-center gap-3 text-xs text-text-secondary">
                         <div className="truncate">
                             {item.status === 'success'
-                                ? <span className="text-green-500 mr-1" aria-label="Scanned">✓</span>
-                                : <span className="text-red-500 mr-1" aria-label="Failed">✗</span>}
+                                ? <span className="text-success mr-1" aria-label="Scanned">✓</span>
+                                : <span className="text-danger mr-1" aria-label="Failed">✗</span>}
                             {fileNameOf(item)}
                         </div>
                         <div className="tabular-nums shrink-0">

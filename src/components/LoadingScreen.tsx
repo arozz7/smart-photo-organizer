@@ -34,14 +34,10 @@ export default function LoadingScreen({ onReady }: { onReady: () => void }) {
 
         nextStep()
 
-        // Real event listener if we had backend emitting 'ready'
-        // @ts-ignore
-        // window.ipcRenderer.on('backend-ready', () => onReady())
-
     }, [])
 
     return (
-        <div className="fixed inset-0 bg-gray-900 flex flex-col items-center justify-center z-50 select-none">
+        <div className="fixed inset-0 bg-surface-0 flex flex-col items-center justify-center z-50 select-none">
             <style>{`
                 @keyframes logo-pulse {
                     0% { transform: scale(1); opacity: 1; }
@@ -58,21 +54,21 @@ export default function LoadingScreen({ onReady }: { onReady: () => void }) {
                     <img src="icon.png" alt="App Logo" className="w-24 h-24 animate-logo-pulse" />
                 </div>
 
-                <h2 className="text-xl font-bold text-white text-center">Smart Photo Organizer</h2>
+                <h2 className="text-xl font-bold text-text-primary text-center">Smart Photo Organizer</h2>
 
-                <div className="w-full bg-gray-800 rounded-full h-2 overflow-hidden border border-gray-700">
+                <div className="w-full bg-surface-1 rounded-full h-2 overflow-hidden border border-border">
                     <div
-                        className="bg-indigo-500 h-full transition-all duration-300 ease-out"
+                        className="bg-accent h-full transition duration-300 ease-out"
                         style={{ width: `${progress}%` }}
                     />
                 </div>
 
-                <p className="text-xs text-gray-500 text-center font-mono animate-pulse">
+                <p className="text-xs text-text-tertiary text-center font-mono animate-pulse">
                     {status}
                 </p>
             </div>
 
-            <div className="absolute bottom-4 text-gray-600 text-[10px]">
+            <div className="absolute bottom-4 text-text-tertiary text-[11px]">
                 {appVersion}
             </div>
         </div>

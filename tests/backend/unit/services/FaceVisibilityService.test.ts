@@ -226,6 +226,16 @@ describe('FaceVisibilityService', () => {
             expect(service.getStatus()).toMatchObject({ candidates: 20, scored: 7, failed: 1, remaining: 12 });
         });
 
+        it('describes the state from counts it is given, without asking the library to count', async () => {
+            let counted = 0;
+            const counting = new FaceVisibilityService({ ...world.deps, counts: () => { counted++; return { candidates: 20, scored: 0, failed: 0 }; } }, { batchSize: 8 });
+
+            const status = counting.statusFor({ candidates: 20, scored: 15, failed: 1 });
+
+            expect(status).toMatchObject({ candidates: 20, scored: 15, failed: 1, remaining: 4 });
+            expect(counted).toBe(0);
+        });
+
         it('carries on where it stopped (a restart loses nothing) and never scores a face twice', async () => {
             await service.tick();
             const restarted = new FaceVisibilityService(world.deps, { batchSize: 8 });

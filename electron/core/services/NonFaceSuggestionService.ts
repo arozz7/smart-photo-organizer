@@ -272,7 +272,8 @@ export class NonFaceSuggestionService {
         return this.deps.ranked.list(this.minLogit(), start, size).map(({ logit, ...tile }) => ({ ...tile, likelihood: likelihoodOf(logit) * 100 }));
     }
 
-    private minLogit(): number {
+    /** The ranking number the model-and-detector list reaches the owner's likelihood setting at. */
+    minLogit(): number {
         return logitForLikelihood(this.getMinLikelihood());
     }
 

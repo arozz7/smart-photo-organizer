@@ -80,7 +80,7 @@ The core of Smart Photo Organizer is its local, privacy-focused face recognition
 
 #### Unnamed Faces Workflow
 
-- **AI Suggestion Groups:** The AI clusters visually similar faces and annotates each group with its best identity suggestion. Accepting a group assigns all faces at once.
+- **AI Suggestion Groups:** The AI clusters visually similar faces and annotates each group with its best identity suggestion. A group is named only when at least half of the faces checked (and at least three) agree on the same person; the row says how many ("12 of 20 faces checked match"). Groups hold at most 30 faces, so you can look at every face before accepting. Accepting a group assigns all faces at once.
 - **Ungroup:** Break apart a suggested group if it contains mixed faces — the faces return to the unmatched pool for individual sorting.
 - **Keyboard Navigation (Power Users):**
   | Key | Action |
@@ -145,11 +145,23 @@ Settings > Database Management has **Face Verification**, **Captions and Smart T
 
 #### Face Verification
 
-In the background the vision model is asked about uncertain detections and about faces that matched nobody. It is often wrong about real faces, so a "not a face" answer **never ignores a face**: it is listed under **People > Edge Cases > Not a Face? > Background check**, where you choose **Ignore** (can be undone) or **Keep**. Until you decide, the face stays as it was, and it is not asked about again. A box that holds several people may still be split into one face each.
+**People > Edge Cases** has three tabs. **Review** holds the faces that still need a name, with a switch between **Groups**, **Single faces** (faces without a group, with the faces the background check marks as *likely background* first, labelled; the button **Ignore all likely background faces (N)** shows a few of them and asks before it ignores them, and Set aside > Ignored brings them back) and **Turned faces**. **Check** holds the faces that may not be faces, and **Set aside** the faces you ignored or removed. Settings > Person Identification has *Ignore likely background faces automatically*, **off** unless you turn it on: after a scan, while the app is idle, it does what the button does and never touches a face that has a person.
+
+In the background the vision model is asked about uncertain detections and about faces that matched nobody. It is often wrong about real faces, so a "not a face" answer **never ignores a face**: it is listed under **People > Edge Cases > Check > Unsure detections > Background check**, where you choose **Ignore** (can be undone) or **Keep**. Until you decide, the face stays as it was, and it is not asked about again. A box that holds several people may still be split into one face each.
+
+#### Remove: not a face
+
+**Ignore** only hides a face: its record and its 512-number description stay. **Remove: not a face** deletes that data for good and keeps only where the box is in the photo, so a rescan does not find the same hand or flower again. It is in Review (a group, **Remove Selected**, the **Remove** button of the selection bar) and in **People > Edge Cases > Check** (**Unsure detections**, **Look like pictures**, **Doubtful, already named** and **Whole groups**: Review groups where most faces look like non-faces, to ignore or remove at once). It always asks first, naming the number of faces, and it **cannot be undone**; use Ignore when in doubt. Faces that belong to a person are never removed from Review or Check > Unsure detections; in Doubtful faces they are first taken out of their person (as "Not a face") and then removed. Faces you ignored or removed are in **People > Edge Cases > Set aside**: a switch between **Ignored** (a choice shows all of them, only the ones you ignored or only the ones the background check rejected; Restore puts them back in Review) and **Removed** (Restore scans the photo again).
+
+**Settings > Database Management > Clean up ignored faces** removes the data of faces that were already ignored, in one go: choose *ignored by you* and/or *ignored by the background check* (each shows its count), confirm, and it first makes a copy of your library (it needs free disk space about the size of the library and refuses without it), then removes in batches with progress. **Stop** ends it after the batch in progress; what was removed stays removed. It will not run while the re-check of ignored faces is running, and it never removes the faces of a person. It can be used again whenever many faces were ignored.
+
+**People > Edge Cases > Set aside > Removed** lists every removed face, cut from its photo again, with who ignored it before (you or the background check) and a count. The list is read only; nothing in it is used for matching or searching. Select faces and **Restore**: the removed record is deleted and its photo is scanned again (a normal scan, the other faces of the photo are left alone), so the face is found again with a new description and returns to Review. The old description cannot come back, and a face the detector no longer finds stays gone.
 
 #### Doubtful Faces
 
-Animals, objects, hands and pictures of faces can end up under a named person. **People > Edge Cases > Doubtful faces** lists faces already assigned to a person where the vision model finds no clear face, the most doubtful first, each cropped to the face. A background check (Settings > Database Management > Check Assigned Faces) scores them, the person with the most faces first, and only when the app is otherwise idle. Nothing changes until you choose: **Keep** (a real face), **Back to suggestions** (out of the person, into Review Needed), or **Not a face** (ignore). The last change can be undone.
+Animals, objects, hands and pictures of faces can end up under a named person. **People > Edge Cases > Check > Doubtful, already named** lists faces already assigned to a person where the vision model finds no clear face, the most doubtful first, each cropped to the face. A background check (Settings > Database Management > Check Assigned Faces) scores them, the person with the most faces first, and only when the app is otherwise idle. Nothing changes until you choose: **Keep** (a real face), **Back to suggestions** (out of the person, into Review), or **Not a face** (ignore). The last change can be undone.
+
+**Turned faces assigned by grouping:** the **Head turn** choice "Turned, assigned by grouping (review)" lists faces turned 45 degrees or more that the grouping pass assigned before turned faces were left out of suggestions. They are listed whatever the model scored them (the most doubtful first) and the doubt level does not apply. The model judges whether a clear face is visible, not whose it is, so look at each person's faces and use the same three choices.
 
 #### Person Thumbnail Management
 
@@ -422,6 +434,8 @@ The app first attempts to extract the embedded JPEG preview from RAW files (fast
 
 All settings are persisted automatically and applied on next launch.
 
+**Appearance:** Settings > Appearance chooses the look of the whole app: **Graphite** (dark, the default), **Sand** (light and warm) or **Follow the system**. The choice applies at once and is remembered; the window opens in the right colour on the next start.
+
 <!-- SCREENSHOT: Settings modal open to AI Configuration tab -->
 
 **Library Storage:**
@@ -444,6 +458,12 @@ All settings are persisted automatically and applied on next launch.
 - System Status shows whether the graphics card or the processor is in use, which AI parts are loaded, the AI runtime, graphics memory and versions.
 - Numbers and bars move only when something changes, and respect the reduced motion setting.
 
+**Background work:**
+- A card on the Queues page lists each background job (grouping, face checks, duplicate check, age estimates, captions and others) with its state: running, waiting for a scan to end, waiting until you are away, cannot run (with the reason), off, or nothing to do. The status bar shows a short summary.
+- The card refreshes every few seconds while the page is open.
+
+**The Pause button (status bar):** it pauses only the scan queue, the photos waiting for AI analysis after an import or rescan. It does not pause or stop background jobs; to change those, use Settings > Database Management (Away only, Whenever idle, or Off). With no photos in the scan queue the button has nothing to pause.
+
 **Photos not yet scanned:**
 - The Queues page shows how many photos in the library were never scanned, for example after an import was cut off.
 - **Scan them all** adds them to the queue 500 at a time until none are left. The switch is remembered; Pause and Resume work as usual, and **Clear** also switches it off.
@@ -451,7 +471,7 @@ All settings are persisted automatically and applied on next launch.
 - Rescanning a folder also queues its never-scanned photos.
 
 **Closing the app and interrupted work:**
-- Close the app at any time. It finishes what it is saving and closes within about 15 seconds.
+- Close the app at any time. It finishes what it is saving and closes within about 15 seconds; when only background work is in line, it closes at once.
 - Work that was cut off (scans, face checks, grouping, duplicate checks, age estimates, captions) is picked up again later. The scan queue starts paused; resume it to continue.
 - Rescanning or rotating a photo keeps its faces and names until the new ones are saved.
 - A face the AI fails to check three times stays unconfirmed; it is neither accepted nor ignored.

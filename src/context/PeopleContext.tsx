@@ -23,7 +23,6 @@ interface Face {
 
 interface PeopleContextType {
     people: Person[]
-    faces: Face[]
     loading: boolean
     loadPeople: () => Promise<void>
     loadFaces: (filter?: any) => Promise<void>
@@ -31,17 +30,14 @@ interface PeopleContextType {
     fetchFacesByIds: (ids: number[]) => Promise<Face[]>
     assignPerson: (faceId: number, name: string) => Promise<any>
     ignoreFace: (faceId: number) => Promise<void>
-    ignoreFaces: (faceIds: number[]) => Promise<void>
     autoNameFaces: (faceIds: number[], name: string, confirm?: boolean) => Promise<void>
     rebuildIndex: () => Promise<{ success: boolean; count?: number; error?: string }>
-    matchFace: (descriptor: any, options?: any) => Promise<any>
     matchBatch: (descriptors: any[], options?: any) => Promise<any[]>
     smartIgnoreSettings: SmartIgnoreSettings | null
     updateSmartIgnoreSettings: (settings: Partial<SmartIgnoreSettings>) => Promise<void>
     // Stats & Indexing
 
 
-    getUnassignedCount: () => Promise<number>
     unassignedCount: number
     refreshUnassignedCount: () => Promise<void>
     findUngroupableFaces: (distanceThreshold?: number) => Promise<{ success: boolean; ungroupable_ids: number[] }>
@@ -61,6 +57,7 @@ export interface SmartIgnoreSettings {
     enableAiSuggestions: boolean;
     aiSuggestionThreshold: number;
     ungroupableDistanceThreshold: number; // Faces farther than this from any named person go to Ungroupable
+    autoIgnoreBackgroundFaces: boolean; // Ignore likely background faces by itself after a scan (off unless turned on)
 }
 
 const PeopleContext = createContext<PeopleContextType | undefined>(undefined)
@@ -168,16 +165,6 @@ export function PeopleProvider({ children }: { children: ReactNode }) {
         }
     }, [])
 
-    const getUnassignedCount = useCallback(async () => {
-        try {
-            // @ts-ignore
-            return await window.ipcRenderer.invoke('ai:getUnassignedCount');
-        } catch (e) {
-            console.error(e);
-            return 0;
-        }
-    }, []);
-
     const fetchFacesByIds = useCallback(async (ids: number[]) => {
         try {
             // Batching to prevent SQLite variable limit (999)
@@ -217,25 +204,6 @@ export function PeopleProvider({ children }: { children: ReactNode }) {
 
 
 
-    const ignoreFaces = useCallback(async (faceIds: number[]) => {
-        try {
-            console.log(`[PeopleContext] Ignoring ${faceIds.length} faces:`, faceIds);
-            // @ts-ignore
-            await window.ipcRenderer.invoke('db:ignoreFaces', faceIds)
-            setFaces(prev => {
-                const next = prev.filter(f => !faceIds.includes(f.id));
-                console.log(`[PeopleContext] Local faces update: Prev=${prev.length}, Next=${next.length}`);
-                if (next.length === prev.length) return prev; // No change, keep reference
-                return next;
-            })
-            refreshUnassignedCount()
-        } catch (e) {
-            console.error("Failed to ignore faces", e)
-        }
-    }, [refreshUnassignedCount])
-
-
-
     const autoNameFaces = useCallback(async (faceIds: number[], name: string, confirm?: boolean) => {
         try {
             // Use batch handler for efficiency
@@ -253,11 +221,6 @@ export function PeopleProvider({ children }: { children: ReactNode }) {
 
 
 
-
-    const matchFace = useCallback(async (descriptor: any, options?: any) => {
-        // @ts-ignore
-        return await window.ipcRenderer.invoke('ai:matchFace', { descriptor, options });
-    }, []);
 
     const matchBatch = useCallback(async (descriptors: any[], options?: any) => {
         // @ts-ignore
@@ -334,22 +297,22 @@ export function PeopleProvider({ children }: { children: ReactNode }) {
     }, [])
 
     const value = React.useMemo(() => ({
-        people, faces, loading,
+        people, loading,
         loadPeople, loadFaces, loadUnnamedFaces,
-        getUnassignedCount, fetchFacesByIds, assignPerson,
-        ignoreFace, ignoreFaces, autoNameFaces,
+        fetchFacesByIds, assignPerson,
+        ignoreFace, autoNameFaces,
         rebuildIndex,
-        matchFace, matchBatch,
+        matchBatch,
         findUngroupableFaces,
         smartIgnoreSettings, updateSmartIgnoreSettings,
         // Stats
         unassignedCount, refreshUnassignedCount,
         peopleScrollPosition, setPeopleScrollPosition
     }), [
-        people, faces, loading, matchFace, matchBatch, smartIgnoreSettings, updateSmartIgnoreSettings,
+        people, loading, matchBatch, smartIgnoreSettings, updateSmartIgnoreSettings,
         unassignedCount,
         loadPeople, loadFaces, loadUnnamedFaces, fetchFacesByIds, assignPerson,
-        ignoreFace, ignoreFaces, autoNameFaces, rebuildIndex, findUngroupableFaces,
+        ignoreFace, autoNameFaces, rebuildIndex, findUngroupableFaces,
         refreshUnassignedCount, peopleScrollPosition
     ])
 

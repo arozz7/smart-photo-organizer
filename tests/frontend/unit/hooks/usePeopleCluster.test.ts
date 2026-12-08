@@ -50,6 +50,32 @@ describe('usePeopleCluster', () => {
         expect(result.current.totalFaces).toBe(6);
     });
 
+    it('shows the groups without waiting for the slow ungroupable-faces search', async () => {
+        // Arrange: the search for ungroupable faces never answers (it takes about 30 s on a large library)
+        let answerUngroupable: (value: unknown) => void = () => undefined;
+        mockIpcRenderer.invoke.mockImplementation((channel) => {
+            if (channel === 'ai:getClusteredFaces') return Promise.resolve({ clusters: [[1, 2]], singles: [3] });
+            if (channel === 'ai:findUngroupableFaces') return new Promise(resolve => { answerUngroupable = resolve; });
+            return Promise.resolve({ success: true });
+        });
+        const { result } = renderHook(() => usePeopleCluster(), { wrapper: TestProviders });
+
+        // Act
+        await act(async () => {
+            await result.current.loadClusteredFaces();
+        });
+
+        // Assert: the groups are shown and loading is over before the search answers
+        expect(result.current.clusters).toHaveLength(1);
+        expect(result.current.isClustering).toBe(false);
+
+        // The late answer is still used
+        await act(async () => {
+            answerUngroupable({ success: true, ungroupable_ids: [3] });
+        });
+        await waitFor(() => expect(result.current.ungroupableFaces).toEqual([3]));
+    });
+
     it('should toggle face selection correctly', async () => {
         // Act
         const { result } = renderHook(() => usePeopleCluster(), {

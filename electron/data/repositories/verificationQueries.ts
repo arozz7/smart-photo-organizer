@@ -32,6 +32,7 @@ const ORPHAN_WHERE = `f.entity_type = 'human'
               AND f.verification_attempts = 0`;
 
 export const SUSPECT_COUNT_SQL = `SELECT COUNT(*) as count FROM faces f WHERE ${SUSPECT_WHERE}`;
+export const ORPHAN_COUNT_SQL = `SELECT COUNT(*) as count FROM faces f WHERE ${ORPHAN_WHERE}`;
 
 export const SUSPECT_LIST_SQL = `
     SELECT f.id, f.photo_id, f.box_json, f.verification_attempts, f.score, f.face_quality,
@@ -42,7 +43,6 @@ export const SUSPECT_LIST_SQL = `
     ORDER BY p.created_at DESC
     LIMIT ?`;
 
-export const ORPHAN_COUNT_SQL = `SELECT COUNT(*) as count FROM faces f WHERE ${ORPHAN_WHERE}`;
 
 export const ORPHAN_LIST_SQL = `
     SELECT f.id, f.photo_id, f.box_json,

@@ -1,10 +1,13 @@
-import { BrowserWindow, screen } from 'electron';
+import { BrowserWindow, nativeTheme, screen } from 'electron';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as fs from 'node:fs/promises';
 import { getWindowBounds, setWindowBounds } from '../store'; // Store uses ConfigService now
 import { pythonProvider } from '../infrastructure/PythonAIProvider';
 import logger from '../logger';
+import { planWindow } from './windowPlacement';
+import { ConfigService } from '../core/services/ConfigService';
+import { firstPaintColor, nativeThemeSource } from '../core/services/appearance';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -68,37 +71,26 @@ export class WindowManager {
     }
 
     static async createMainWindow() {
-        const savedBounds = getWindowBounds();
-        const defaults: { width: number; height: number; x?: number; y?: number } = { width: 1200, height: 800 };
-
-        let bounds = defaults;
-        if (savedBounds && savedBounds.width && savedBounds.height) {
-            const display = screen.getDisplayMatching({
-                x: savedBounds.x || 0,
-                y: savedBounds.y || 0,
-                width: savedBounds.width,
-                height: savedBounds.height
-            });
-
-            if (display) {
-                if (savedBounds.x !== undefined && savedBounds.y !== undefined) {
-                    bounds = { ...defaults, ...savedBounds };
-                } else {
-                    bounds = { ...defaults, width: savedBounds.width, height: savedBounds.height };
-                }
-            }
-        }
+        const plan = planWindow(
+            getWindowBounds(),
+            screen.getAllDisplays().map(display => display.workArea),
+            screen.getPrimaryDisplay().workArea,
+        );
 
         const preloadPath = path.join(__dirname, 'preload.mjs');
+        const appearance = ConfigService.getAppearance();
+        nativeTheme.themeSource = nativeThemeSource(appearance);
 
         this.win = new BrowserWindow({
             icon: path.join(VITE_PUBLIC, 'icon.png'),
-            width: bounds.width,
-            height: bounds.height,
-            x: bounds.x,
-            y: bounds.y,
+            width: plan.width,
+            height: plan.height,
+            x: plan.x,
+            y: plan.y,
+            minWidth: plan.minWidth,
+            minHeight: plan.minHeight,
             show: false,
-            backgroundColor: '#111827',
+            backgroundColor: firstPaintColor(appearance, nativeTheme.shouldUseDarkColors),
             webPreferences: {
                 preload: preloadPath,
                 webSecurity: false,
@@ -111,15 +103,19 @@ export class WindowManager {
         // Use Provider
         pythonProvider.setMainWindow(this.win);
 
+        // The normal size and position are saved (not the maximised ones), with whether the window was maximised.
         const saveBounds = () => {
-            if (!this.win) return;
-            const { x, y, width, height } = this.win.getBounds();
-            setWindowBounds({ x, y, width, height });
+            if (!this.win || this.win.isDestroyed()) return;
+            const { x, y, width, height } = this.win.getNormalBounds();
+            setWindowBounds({ x, y, width, height, maximized: this.win.isMaximized() });
         };
 
         this.win.on('resized', saveBounds);
         this.win.on('moved', saveBounds);
+        this.win.on('maximize', saveBounds);
+        this.win.on('unmaximize', saveBounds);
         this.win.on('close', saveBounds);
+        if (plan.maximized) this.win.maximize();
 
         this.win.setMenu(null);
 

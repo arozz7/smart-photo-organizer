@@ -3,7 +3,6 @@ import {
     ProfileIndex,
     resolvePerPhoto,
     unitVector,
-    l2Distance,
     type ProfileExample,
     type FaceSuggestion,
 } from '../../../../electron/core/services/ProfileSuggester';
@@ -28,12 +27,6 @@ describe('unitVector', () => {
         expect(unitVector([0, 0, 0, 0])).toBeNull();
         expect(unitVector([1, Number.NaN, 0, 0])).toBeNull();
         expect(unitVector([])).toBeNull();
-    });
-});
-
-describe('l2Distance', () => {
-    it('matches 2 * sin(angle / 2) for unit vectors', () => {
-        expect(l2Distance(onCircle(0), onCircle(angleOf(0.9)))).toBeCloseTo(0.9, 5);
     });
 });
 

@@ -49,15 +49,6 @@ export class FaceDataUpgradeService implements IService {
         return result?.value === '1';
     }
 
-    resumeIfNeeded(): boolean {
-        if (this.isActive() && !this.isRunning) {
-            logger.info('[FaceDataUpgradeService] Detected interrupted session, auto-resuming...');
-            this.start();
-            return true;
-        }
-        return false;
-    }
-
     getProgress(): { processed: number; total: number; percentage: number; isRunning: boolean; isPaused: boolean } {
         const db = getDB();
         const processed = parseInt(

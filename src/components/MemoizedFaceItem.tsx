@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { CheckIcon } from '@radix-ui/react-icons';
+import { CheckIcon } from 'lucide-react';
 import FaceThumbnail from './FaceThumbnail';
 import { BlurryFace } from '../types/index';
 
@@ -13,7 +13,7 @@ interface FaceItemProps {
 const FaceItem = ({ face, isSelected, onToggle, onPreview }: FaceItemProps) => {
     return (
         <div
-            className={`relative group w-full h-full rounded-md overflow-hidden cursor-pointer border-2 transition-all ${isSelected ? 'border-red-500 opacity-100 ring-2 ring-red-500/50' : 'border-transparent opacity-80 hover:opacity-100'}`}
+            className={`relative group w-full h-full rounded-md overflow-hidden cursor-pointer border-2 transition ${isSelected ? 'border-danger opacity-100 ring-2 ring-danger/50' : 'border-transparent opacity-80 hover:opacity-100'}`}
             onClick={() => onToggle(face.id)}
         >
             <FaceThumbnail
@@ -27,12 +27,12 @@ const FaceItem = ({ face, isSelected, onToggle, onPreview }: FaceItemProps) => {
                 className="w-full h-full object-cover"
             />
 
-            <div className="absolute top-0 right-0 bg-black/60 text-white text-[10px] px-1 rounded-bl backdrop-blur-sm">
+            <div className="absolute top-0 right-0 bg-black/60 text-white text-[11px] px-1 rounded-bl backdrop-blur-sm">
                 {face.blur_score?.toFixed(1)}
             </div>
 
             {face.person_name && (
-                <div className="absolute bottom-0 left-0 right-0 bg-black/70 text-white text-[10px] px-1 py-0.5 truncate text-center backdrop-blur-sm">
+                <div className="absolute bottom-0 left-0 right-0 bg-black/70 text-white text-[11px] px-1 py-0.5 truncate text-center backdrop-blur-sm">
                     {face.person_name}
                 </div>
             )}
@@ -43,7 +43,7 @@ const FaceItem = ({ face, isSelected, onToggle, onPreview }: FaceItemProps) => {
                         e.stopPropagation();
                         onPreview(face);
                     }}
-                    className="absolute bottom-1 right-1 bg-black/50 hover:bg-indigo-600 text-white rounded-full p-1 hidden group-hover:block z-10"
+                    className="absolute bottom-1 right-1 bg-black/50 hover:bg-accent-hover text-white rounded-full p-1 hidden group-hover:block z-10"
                     title="View Original Photo"
                 >
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
@@ -54,8 +54,8 @@ const FaceItem = ({ face, isSelected, onToggle, onPreview }: FaceItemProps) => {
 
             {/* Selection Checkmark Overlay */}
             {isSelected && (
-                <div className="absolute inset-0 bg-red-500/20 flex items-center justify-center">
-                    <div className="bg-red-500 text-white rounded-full p-1 shadow-lg">
+                <div className="absolute inset-0 bg-danger/20 flex items-center justify-center">
+                    <div className="bg-danger text-surface-0 rounded-full p-1 shadow-lg">
                         <CheckIcon className="w-6 h-6" />
                     </div>
                 </div>

@@ -11,7 +11,7 @@ interface SettingsSectionProps {
 export default function SettingsSection({ title, children, className = 'space-y-4' }: SettingsSectionProps) {
     return (
         <section className={className}>
-            <h3 className="text-xl font-semibold text-indigo-400 border-b border-gray-700 pb-2">{title}</h3>
+            <h3 className="text-xl font-semibold text-accent border-b border-border pb-2">{title}</h3>
             {children}
         </section>
     )

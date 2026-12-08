@@ -7,10 +7,10 @@ export function ProgressBar({ label, done, total }: { label: string; done: numbe
             aria-valuemin={0}
             aria-valuemax={total}
             aria-valuenow={done}
-            className="h-2 rounded-full bg-gray-700 overflow-hidden"
+            className="h-2 rounded-full bg-surface-3 overflow-hidden"
         >
             <div
-                className="h-full w-full origin-left bg-blue-500 transition-transform duration-200 motion-reduce:transition-none"
+                className="h-full w-full origin-left bg-accent transition-transform duration-200 motion-reduce:transition-none"
                 style={{ transform: `scaleX(${total > 0 ? done / total : 0})` }}
             />
         </div>

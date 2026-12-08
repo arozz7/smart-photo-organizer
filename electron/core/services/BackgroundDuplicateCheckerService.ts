@@ -38,6 +38,7 @@ export class BackgroundDuplicateCheckerService implements IService {
 
     /** Do not start another duplicate check before this time (set after a failed one). */
     private retryNotBeforeMs = 0;
+    private hashing = false;
 
     constructor(private readonly aiProvider: PythonAIProvider) {}
 
@@ -47,6 +48,15 @@ export class BackgroundDuplicateCheckerService implements IService {
         this.shouldStop = false;
         this.sleeper.reset();
         this.loopDone = this.loop();
+    }
+
+    /** For the Queues page: whether hashes are being filled in or a check is waiting to run, and a check that failed and will be retried. */
+    getActivity(): { working: boolean; problem: string | null } {
+        const retrying = this.retryNotBeforeMs > Date.now();
+        return {
+            working: this.hashing || (AppStateRepository.isDuplicateCheckDirty() && !retrying),
+            problem: retrying ? 'The last check did not finish; trying again later' : null,
+        };
     }
 
     async stop(): Promise<void> {
@@ -82,6 +92,7 @@ export class BackgroundDuplicateCheckerService implements IService {
                 }
 
                 // --- Hash backfill pass (runs continuously until complete) ---
+                this.hashing = true;
                 const sha256Done = await this.runSha256BackfillBatch();
                 if (sha256Done > 0) {
                     // More SHA-256 work remains — short pause then loop back
@@ -90,6 +101,7 @@ export class BackgroundDuplicateCheckerService implements IService {
                 }
 
                 const phashDone = await this.runPhashBackfillBatch();
+                this.hashing = phashDone > 0;
                 if (phashDone > 0) {
                     // More pHash work remains — short pause then loop back
                     await this.sleep(this.backfillIntervalMs);
@@ -123,6 +135,7 @@ export class BackgroundDuplicateCheckerService implements IService {
                 await this.sleep(this.idleIntervalMs);
 
             } catch (error) {
+                this.hashing = false;
                 logger.error('[BackgroundDuplicateCheckerService] Error in loop:', error);
                 await this.sleep(this.idleIntervalMs);
             }

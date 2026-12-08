@@ -21,7 +21,7 @@ export function SoftwareStatus({ status }: { status: SystemStatus }) {
             >
                 {system.ai_runtime_found ? 'Found' : 'Not installed'}
             </StatusRow>
-            <p className="text-xs text-gray-500 break-all">{system.ai_runtime_path}</p>
+            <p className="text-xs text-text-tertiary break-all">{system.ai_runtime_path}</p>
             <StatusRow label="Graphics memory">
                 {memory
                     ? `${gigabytes(memory.used_bytes)} of ${gigabytes(memory.total_bytes)} GB in use (all apps)`

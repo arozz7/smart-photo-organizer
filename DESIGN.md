@@ -89,7 +89,7 @@ Only `transform` and `opacity`, 100 to 120 ms for hover and toggles, 160 to 200 
 Reassuring, precise and warm; no "100% secure" style promises. Plain words, sentence case, active-voice actions that name what they do ("Delete 3 photos"). A message says what happened and what to do next. Every list and screen has an empty, loading and error state. Original files are never described as deleted unless they are.
 
 ## Components
-Tailwind 4 with the app's own components; Radix primitives for dialog, slider, switch, tabs and tooltip; Virtuoso for long lists; NumberFlow for changing counts. Icons: lucide is the target, drawn with 1.75 to 2 px strokes and round caps as the brand asks. Radix icons and hand-drawn icons remain until the icon slice adds lucide (slice 8); until then no third kind is added.
+Tailwind 4 with the app's own components; Radix primitives for dialog, slider, switch, tabs and tooltip; Virtuoso for long lists; NumberFlow for changing counts. Icons: lucide-react (since 0.8.54; the Radix icon set is removed), drawn with 1.75 to 2 px strokes and round caps as the brand asks. Radix icons and hand-drawn icons remain until the icon slice adds lucide (slice 8); until then no third kind is added.
 
 ## Themes (ours)
 Graphite (dark, default) and Sand (light), plus follow the system. Chosen under Settings, remembered in the app's settings, applied as `data-theme` on the page root with `color-scheme` (slice 6). The window's first-paint colour follows the theme (slice 6). The photo view's backdrop is `stage`, a neutral grey in both themes. A white surround around the photo is not offered yet.

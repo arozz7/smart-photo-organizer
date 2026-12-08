@@ -78,7 +78,6 @@ The application uses a **hybrid architecture**:
 (Based on `electron/main.ts` analysis)
 - `local-resource`: Custom protocol for image serving.
 - `ai:command`: Main channel for sending commands to Python process (JSON-RPC style).
-- `db:query`: (Inferred) Channel for renderer to query SQLite.
 - `scan:start` / `scan:progress`: Controls scanning workflow.
 
 ## 7. Refactoring Considerations
