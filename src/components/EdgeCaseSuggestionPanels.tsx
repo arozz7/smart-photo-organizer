@@ -14,7 +14,7 @@ interface EdgeCaseSuggestionPanelsProps {
     onViewPhoto: (photoId: number) => void
 }
 
-/** The Edge Cases panel of the suggestion lists (Check, Turned faces); nothing for the other filters. */
+/** The Edge Cases panel of the suggestion lists (Check, and Review > Turned faces); nothing for the other views. */
 export default function EdgeCaseSuggestionPanels({ active, suggestions, onViewPhoto }: EdgeCaseSuggestionPanelsProps) {
     const { people, fetchFacesByIds } = usePeople()
     if (active === 'check') {
@@ -24,6 +24,7 @@ export default function EdgeCaseSuggestionPanels({ active, suggestions, onViewPh
             <Check
                 view={checkView}
                 onViewChange={suggestions.setCheckView}
+                hiddenFromReview={suggestions.counts.hiddenFromReview}
                 counts={{ unsure: known(nonFace.overview, nonFace.total), pictures: known(pictures.overview, pictures.total), doubtful: known(doubtful.overview, doubtful.total), groups: junk.ready === null ? undefined : junk.groups.length }}
             >
                 {checkView === 'unsure' && <NonFaceSuggestions ctrl={nonFace} onViewPhoto={onViewPhoto} />}
@@ -33,7 +34,7 @@ export default function EdgeCaseSuggestionPanels({ active, suggestions, onViewPh
             </Check>
         )
     }
-    if (active !== 'profile') return null
+    if (active !== 'review' || suggestions.reviewView !== 'turned') return null
     const personName = suggestions.focusPersonId === null ? null : people.find(person => person.id === suggestions.focusPersonId)?.name ?? `person ${suggestions.focusPersonId}`
     return <ProfileSuggestions ctrl={suggestions.profile} onViewPhoto={onViewPhoto} personName={personName} onShowEveryone={suggestions.showEveryone} />
 }

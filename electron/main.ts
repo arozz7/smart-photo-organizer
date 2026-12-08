@@ -60,6 +60,8 @@ import { WindowManager } from './windows/windowManager';
 import { BackgroundBucketingService } from './core/services/BackgroundBucketingService';
 import { BackgroundVerificationService } from './core/services/BackgroundVerificationService';
 import { BackgroundPropagationService } from './core/services/BackgroundPropagationService';
+import { BackgroundFaceIgnoreService } from './core/services/BackgroundFaceIgnoreService';
+import { createBackgroundFaceIgnoreDeps } from './core/services/BackgroundFaceIgnoreDeps';
 import { BackgroundDuplicateCheckerService } from './core/services/BackgroundDuplicateCheckerService';
 import { BackgroundFileIdentityService } from './core/services/BackgroundFileIdentityService';
 import { BackgroundCaptionService } from './core/services/BackgroundCaptionService';
@@ -205,6 +207,10 @@ app.whenReady().then(async () => {
   const propagationService = new BackgroundPropagationService();
   propagationService.start();
 
+  // Ignores the faces the background check marks as likely background after a scan, only when the user turned that on in Settings
+  const faceIgnoreService = new BackgroundFaceIgnoreService(createBackgroundFaceIgnoreDeps(pythonProvider));
+  faceIgnoreService.start();
+
   // Start Background Duplicate Checker Service (Phase 107)
   const duplicateCheckerService = new BackgroundDuplicateCheckerService(pythonProvider);
   duplicateCheckerService.start();
@@ -243,6 +249,7 @@ app.whenReady().then(async () => {
   serviceManager.register('BackgroundBucketingService', bucketingService);
   serviceManager.register('BackgroundVerificationService', verificationService);
   serviceManager.register('BackgroundPropagationService', propagationService);
+  serviceManager.register('BackgroundFaceIgnoreService', faceIgnoreService);
   serviceManager.register('BackgroundDuplicateCheckerService', duplicateCheckerService);
   serviceManager.register('BackgroundFileIdentityService', fileIdentityService);
   serviceManager.register('BackgroundCaptionService', captionService);

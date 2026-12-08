@@ -1,9 +1,7 @@
 ﻿{
     "maxLintWarnings":  60,
     "oversizedFiles":  {
-                           "electron/data/repositories/FaceRepository.ts":  1156,
-                           "electron/ipc/dbHandlers.ts":  1137,
-                           "src/views/People.tsx":  1303,
-                           "tests/backend/unit/repositories/FaceRepository.test.ts":  936
+                           "electron/data/repositories/FaceRepository.ts":  935,
+                           "src/views/People.tsx":  1032
                        }
 }

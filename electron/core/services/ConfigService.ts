@@ -111,6 +111,8 @@ export interface SmartIgnoreSettings {
     lowQualityThresholdBoost: number;
     /** Faces farther than this L2 distance from any named person go to Ungroupable. Default: 1.0 */
     ungroupableDistanceThreshold: number;
+    /** Ignore the faces the background check marks as likely background, by itself after a scan. Default: off */
+    autoIgnoreBackgroundFaces: boolean;
 }
 
 export interface DashboardWidgetConfig {
@@ -196,7 +198,8 @@ export const DEFAULT_CONFIG: AppConfig = {
         maxSamplesPerPerson: 50,
         enableQualityAdjustedThresholds: true,
         lowQualityThresholdBoost: 0.15,
-        ungroupableDistanceThreshold: 1.0
+        ungroupableDistanceThreshold: 1.0,
+        autoIgnoreBackgroundFaces: false
     },
     dashboard: {
         widgets: [

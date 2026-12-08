@@ -145,6 +145,8 @@ Settings > Database Management has **Face Verification**, **Captions and Smart T
 
 #### Face Verification
 
+**People > Edge Cases** has three tabs. **Review** holds the faces that still need a name, with a switch between **Groups**, **Single faces** (faces without a group, with the faces the background check marks as *likely background* first, labelled; the button **Ignore all likely background faces (N)** shows a few of them and asks before it ignores them, and Set aside > Ignored brings them back) and **Turned faces**. **Check** holds the faces that may not be faces, and **Set aside** the faces you ignored or removed. Settings > Person Identification has *Ignore likely background faces automatically*, **off** unless you turn it on: after a scan, while the app is idle, it does what the button does and never touches a face that has a person.
+
 In the background the vision model is asked about uncertain detections and about faces that matched nobody. It is often wrong about real faces, so a "not a face" answer **never ignores a face**: it is listed under **People > Edge Cases > Check > Unsure detections > Background check**, where you choose **Ignore** (can be undone) or **Keep**. Until you decide, the face stays as it was, and it is not asked about again. A box that holds several people may still be split into one face each.
 
 #### Remove: not a face

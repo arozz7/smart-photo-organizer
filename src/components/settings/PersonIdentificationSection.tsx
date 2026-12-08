@@ -43,7 +43,7 @@ export default function PersonIdentificationSection() {
                         Ungroupable Distance: <span className="text-accent">{(smartIgnoreSettings?.ungroupableDistanceThreshold ?? 1.0).toFixed(2)}</span>
                     </label>
                     <p className="text-xs text-text-secondary mb-3">
-                        Faces farther than this from any named person are shown separately for quick ignore. Higher = more aggressive filtering.
+                        Faces farther than this from any named person are listed in Review &gt; Single faces. Higher = more aggressive filtering.
                     </p>
                     <input
                         type="range"
@@ -58,6 +58,15 @@ export default function PersonIdentificationSection() {
                         <span>Conservative (0.7)</span>
                         <span>Aggressive (1.3)</span>
                     </div>
+                </div>
+
+                <div className="pt-4 border-t border-border">
+                    <SettingsToggle
+                        label="Ignore likely background faces automatically"
+                        description="After a scan, ignore the faces that appear in few photos and look unlike everyone you named. Off by default. Nothing is deleted: Set aside > Ignored shows them as ignored by the background check and can bring them back. The button in Review > Single faces does the same on demand."
+                        value={smartIgnoreSettings?.autoIgnoreBackgroundFaces ?? false}
+                        onChange={(val) => updateSmartIgnoreSettings({ autoIgnoreBackgroundFaces: val })}
+                    />
                 </div>
             </div>
         </SettingsSection>

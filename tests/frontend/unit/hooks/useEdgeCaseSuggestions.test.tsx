@@ -42,17 +42,18 @@ const mount = async (reloadReview?: () => void) => {
 };
 
 describe('useEdgeCaseSuggestions', () => {
-    it('opens on Review Needed and loads no turned faces until that tab is chosen', async () => {
+    it('opens on Review > Groups and loads no turned faces until Turned faces is chosen', async () => {
         const { result } = await mount();
 
-        expect(result.current.activeFilter).toBe('unnamed');
+        expect(result.current.activeFilter).toBe('review');
+        expect(result.current.reviewView).toBe('groups');
         expect(channels().filter(name => name.startsWith('profile:'))).toEqual([]);
     });
 
-    it('loads the turned faces when the tab is chosen', async () => {
+    it('loads the turned faces when Turned faces is chosen', async () => {
         const { result } = await mount();
 
-        await act(async () => { result.current.setActiveFilter('profile'); await Promise.resolve(); });
+        await act(async () => { result.current.setReviewView('turned'); await Promise.resolve(); });
         await act(async () => { await Promise.resolve(); });
 
         expect(channels()).toContain('profile:getOverview');
@@ -64,13 +65,15 @@ describe('useEdgeCaseSuggestions', () => {
 
         const first = await mount();
 
-        expect(first.result.current.activeFilter).toBe('profile');
+        expect(first.result.current.activeFilter).toBe('review');
+        expect(first.result.current.reviewView).toBe('turned');
         expect(first.result.current.focusPersonId).toBe(7);
         expect(invoke).toHaveBeenCalledWith('profile:list', { offset: 0, limit: 100, personId: 7 });
         expect(pendingEdgeCaseIntent()).toBeNull();
 
         const second = await mount();
-        expect(second.result.current.activeFilter).toBe('unnamed');
+        expect(second.result.current.activeFilter).toBe('review');
+        expect(second.result.current.reviewView).toBe('groups');
         expect(second.result.current.focusPersonId).toBeNull();
     });
 
@@ -84,10 +87,10 @@ describe('useEdgeCaseSuggestions', () => {
     });
 
     describe('Review Needed after changes made in the other lists', () => {
-        it('counts the faces hidden from Review Needed, for the notice under the tabs', async () => {
+        it('counts the faces Review leaves out, for the note in Check', async () => {
             const { result } = await mount();
 
-            expect(result.current.counts).toEqual({ check: 20, profile: undefined, hidden: 7, hiddenPictures: 4 });
+            expect(result.current.counts).toEqual({ check: 20, profile: undefined, hiddenFromReview: 11 });
         });
 
         it('reloads Review Needed when the user goes back to it after changing what is hidden, and not when nothing changed', async () => {
@@ -95,16 +98,16 @@ describe('useEdgeCaseSuggestions', () => {
             const { result } = await mount(reloadReview);
 
             await act(async () => { result.current.setActiveFilter('check'); await Promise.resolve(); });
-            await act(async () => { result.current.setActiveFilter('unnamed'); await Promise.resolve(); });
+            await act(async () => { result.current.setActiveFilter('review'); await Promise.resolve(); });
             expect(reloadReview).not.toHaveBeenCalled();
 
             await act(async () => { result.current.setActiveFilter('check'); await Promise.resolve(); });
             await act(async () => { await result.current.nonFace.setHideFromReview(false); });
-            await act(async () => { result.current.setActiveFilter('unnamed'); await Promise.resolve(); });
+            await act(async () => { result.current.setActiveFilter('review'); await Promise.resolve(); });
             expect(reloadReview).toHaveBeenCalledTimes(1);
 
             await act(async () => { result.current.setActiveFilter('check'); await Promise.resolve(); });
-            await act(async () => { result.current.setActiveFilter('unnamed'); await Promise.resolve(); });
+            await act(async () => { result.current.setActiveFilter('review'); await Promise.resolve(); });
             expect(reloadReview).toHaveBeenCalledTimes(1);
         });
     });
@@ -126,7 +129,7 @@ describe('useEdgeCaseSuggestions', () => {
             await act(async () => { result.current.setActiveFilter('check'); result.current.setCheckView('pictures'); await Promise.resolve(); });
             await act(async () => { await result.current.pictures.setHideFromReview(false); });
 
-            await act(async () => { result.current.setActiveFilter('unnamed'); await Promise.resolve(); });
+            await act(async () => { result.current.setActiveFilter('review'); await Promise.resolve(); });
 
             expect(reloadReview).toHaveBeenCalledTimes(1);
         });

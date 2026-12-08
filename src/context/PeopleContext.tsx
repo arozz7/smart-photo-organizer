@@ -57,6 +57,7 @@ export interface SmartIgnoreSettings {
     enableAiSuggestions: boolean;
     aiSuggestionThreshold: number;
     ungroupableDistanceThreshold: number; // Faces farther than this from any named person go to Ungroupable
+    autoIgnoreBackgroundFaces: boolean; // Ignore likely background faces by itself after a scan (off unless turned on)
 }
 
 const PeopleContext = createContext<PeopleContextType | undefined>(undefined)

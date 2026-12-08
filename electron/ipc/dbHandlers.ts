@@ -14,6 +14,7 @@ import { pythonProvider } from '../infrastructure/PythonAIProvider';
 import { getDB } from '../db';
 import { ConfigService } from '../core/services/ConfigService';
 import { getIgnoredFaceCleanupService } from '../core/services/IgnoredFaceCleanupDeps';
+import { backgroundCheckOptions } from '../core/services/BackgroundFaceIgnoreDeps';
 
 export function registerDBHandlers() {
     // --- METRICS & STATS ---
@@ -400,11 +401,7 @@ export function registerDBHandlers() {
     ipcMain.handle('db:detectBackgroundFaces', async (_, options) => {
         try {
             const settings = ConfigService.getSmartIgnoreSettings();
-            const merged = {
-                minPhotoAppearances: options?.minPhotoAppearances ?? settings.minPhotoAppearances,
-                maxClusterSize: options?.maxClusterSize ?? settings.maxClusterSize,
-                centroidDistanceThreshold: options?.centroidDistanceThreshold ?? settings.centroidDistanceThreshold
-            };
+            const merged = backgroundCheckOptions(settings, options);
 
             // Wrap provider with 5-minute timeout for heavy DBSCAN processing
             const timeoutProvider = {

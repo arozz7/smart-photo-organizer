@@ -10,11 +10,12 @@ import { usePeopleCluster } from '../hooks/usePeopleCluster'
 import { useBuckets } from '../hooks/useBuckets'
 import { useDiscoveryMerge } from '../hooks/useDiscoveryMerge'
 import { useIgnoredFaces } from '../hooks/useIgnoredFaces'
-import { useBackgroundFaces } from '../hooks/useBackgroundFaces'
-import { useFetchedFaces } from '../hooks/useFetchedFaces'
+import { useSingleFaces } from '../hooks/useSingleFaces'
 import EdgeCaseFilters from '../components/EdgeCaseFilters'
 import EdgeCaseSuggestionPanels from '../components/EdgeCaseSuggestionPanels'
 import SetAside from '../components/SetAside'
+import Review from '../components/Review'
+import SingleFaces from '../components/SingleFaces'
 import IgnoredFaces from '../components/IgnoredFaces'
 import RemovedFaces from '../components/RemovedFaces'
 import { useEdgeCaseSuggestions, pendingEdgeCaseTab } from '../hooks/useEdgeCaseSuggestions'
@@ -144,12 +145,8 @@ export default function People() {
     const { activeFilter: activeEdgeFilter, setActiveFilter: setActiveEdgeFilter } = edge;
     // Both Set aside lists load when the tab opens, so the tab's count is the sum of the two.
     const ignoredCtrl = useIgnoredFaces({ enabled: activeEdgeFilter === 'setaside' });
-    const { candidates: backgroundFaces, ...bgCtrl } = useBackgroundFaces({ enabled: activeEdgeFilter === 'background' });
-    const { faces: ungroupableFetched, loadMore: loadMoreUngroupable } = useFetchedFaces({
-        ids: ungroupableFaces,
-        enabled: activeEdgeFilter === 'ungroupable'
-    });
-    // usePeopleCluster (called above) supplies the ungroupable face ids; useFetchedFaces loads the faces to render.
+    // usePeopleCluster (called above) supplies the ids of the faces without a group; the hook loads the faces and the background check.
+    const single = useSingleFaces({ enabled: activeEdgeFilter === 'review' && edge.reviewView === 'single', ungroupableIds: ungroupableFaces, onReviewChanged: edge.markReviewOutOfDate });
 
     // --- Controllers for Buckets Tabs ---
 
@@ -270,7 +267,7 @@ export default function People() {
 
     // Effect for Unnamed Tab Keydown
     useEffect(() => {
-        if (activeTab !== 'unnamed' || activeEdgeFilter !== 'unnamed') return;
+        if (activeTab !== 'unnamed' || activeEdgeFilter !== 'review' || edge.reviewView !== 'groups') return;
 
         // @ts-ignore
         const handler = (e: KeyboardEvent) => handleKeyDown(e, {
@@ -296,7 +293,7 @@ export default function People() {
 
         window.addEventListener('keydown', handler);
         return () => window.removeEventListener('keydown', handler);
-    }, [activeTab, activeEdgeFilter, shownGroupByIndex, handleOpenNaming, handleIgnoreGroup, handleConfirmName]);
+    }, [activeTab, activeEdgeFilter, edge.reviewView, shownGroupByIndex, handleOpenNaming, handleIgnoreGroup, handleConfirmName]);
 
     // --- Bulk Action Handlers (Discoveries) ---
     const handleBulkIgnoreDiscoveries = async () => {
@@ -354,9 +351,7 @@ export default function People() {
 
     // Pending bucket naming state (supports multiple buckets for bulk actions)
     const [pendingBucketNaming, setPendingBucketNaming] = useState<{ buckets: any[], type: 'suggestion' | 'discovery' } | null>(null);
-    const [pendingBackgroundNaming, setPendingBackgroundNaming] = useState<boolean>(false);
-    const [pendingUngroupableNaming, setPendingUngroupableNaming] = useState<boolean>(false);
-    const [selectedUngroupableIds, setSelectedUngroupableIds] = useState<Set<number>>(new Set());
+    const [pendingSingleNaming, setPendingSingleNaming] = useState<boolean>(false);
     const [selectedFaceForDebug, setSelectedFaceForDebug] = useState<number | null>(null)
 
     // Single faces batch loading
@@ -426,54 +421,10 @@ export default function People() {
         }
     }, [activeTab, people.length, peopleScrollPosition])
 
-    const handleOpenBackgroundNaming = () => {
-        if (bgCtrl.selectedIds.size === 0) return;
-
-        // Convert candidates to minimal Face objects for the modal preview
-        const selectedCandidates = backgroundFaces.filter(c => bgCtrl.selectedIds.has(c.faceId));
-        const facesForModal: Face[] = selectedCandidates.map(c => ({
-            id: c.faceId,
-            box: c.box,
-            file_path: c.file_path,
-            photo_id: c.photo_id,
-            preview_cache_path: c.preview_cache_path || undefined,
-            width: c.photo_width,
-            height: c.photo_height,
-            person_id: null
-        }));
-
-        setPendingBackgroundNaming(true);
-        setNamingGroup({ faces: facesForModal, name: '' });
-    }
-
-    // --- Ungroupable Actions ---
-    const toggleUngroupableSelection = (id: number) => {
-        const next = new Set(selectedUngroupableIds);
-        if (next.has(id)) next.delete(id);
-        else next.add(id);
-        setSelectedUngroupableIds(next);
-    }
-
-    const selectAllLoadedUngroupable = () => {
-        const next = new Set(ungroupableFetched.map(f => f.id));
-        setSelectedUngroupableIds(next);
-    }
-
-    const clearUngroupableSelection = () => {
-        setSelectedUngroupableIds(new Set());
-    }
-
-    const handleOpenUngroupableNaming = () => {
-        if (selectedUngroupableIds.size === 0) return;
-        const faces = ungroupableFetched.filter(f => selectedUngroupableIds.has(f.id));
-        setPendingUngroupableNaming(true);
+    const handleOpenSingleNaming = (faces: Face[]) => {
+        if (faces.length === 0) return;
+        setPendingSingleNaming(true);
         setNamingGroup({ faces, name: '' });
-    }
-
-    const handleIgnoreUngroupable = async () => {
-        if (selectedUngroupableIds.size === 0) return;
-        await handleIgnoreGroup(Array.from(selectedUngroupableIds));
-        clearUngroupableSelection();
     }
 
     return (
@@ -753,23 +704,25 @@ export default function People() {
                         <div className="flex items-center justify-between gap-4 mb-4">
                             <EdgeCaseFilters
                                 activeFilter={activeEdgeFilter}
-                                onOpenCheck={(view) => { edge.setCheckView(view); setActiveEdgeFilter('check'); }}
                                 onFilterChange={(f) => {
                                     setActiveEdgeFilter(f);
                                     if (f === 'setaside') ignoredCtrl.controller.clearSelection();
-                                    if (f === 'background') bgCtrl.selectNone();
                                 }}
                                 counts={{
-                                    unnamed: totalUnassigned,
+                                    review: totalUnassigned,
                                     setaside: edge.removed.counts ? (ignoredCtrl.counts?.total ?? ignoredCtrl.totalCount) + edge.removed.counts.total : undefined,
-                                    ungroupable: ungroupableFaces.length,
-                                    background: bgCtrl.totalCandidates,
-                                    ...edge.counts
+                                    check: edge.counts.check,
                                 }}
                             />
                         </div>
 
-                        {activeEdgeFilter === 'unnamed' && (
+                        {activeEdgeFilter === 'review' && (
+                            <Review
+                                view={edge.reviewView}
+                                onViewChange={edge.setReviewView}
+                                counts={{ groups: clusters.length, single: single.total, turned: edge.counts.profile }}
+                            >
+                        {edge.reviewView === 'groups' && (
                             <>
 
                                 {/* Standardized Toolbar for Unnamed Faces (using usePeopleCluster's exposed controller props) */}
@@ -915,11 +868,11 @@ export default function People() {
                                 {ungroupableFaces.length > 0 && (
                                     <div className="mt-8 pt-8 border-t border-border/50 text-center">
                                         <button
-                                            onClick={() => setActiveEdgeFilter('ungroupable')}
+                                            onClick={() => edge.setReviewView('single')}
                                             className="text-sm text-text-tertiary hover:text-text-secondary transition-colors flex items-center justify-center gap-2 mx-auto"
                                         >
                                             <span className="w-2 h-2 rounded-full bg-surface-2"></span>
-                                            View {ungroupableFaces.length} ungroupable faces
+                                            View {ungroupableFaces.length} single faces
                                         </button>
                                     </div>
                                 )}
@@ -985,6 +938,18 @@ export default function People() {
                             </>
                         )}
 
+                                {edge.reviewView === 'single' && (
+                                    <SingleFaces
+                                        ctrl={single}
+                                        containerRef={gridSizes.ungroupable.containerRef}
+                                        gridStyle={gridSizes.ungroupable.gridStyle}
+                                        onName={handleOpenSingleNaming}
+                                        onViewPhoto={viewPhoto}
+                                    />
+                                )}
+                            </Review>
+                        )}
+
                         {activeEdgeFilter === 'setaside' && (
                             <SetAside
                                 view={edge.setAsideView}
@@ -998,159 +963,8 @@ export default function People() {
                             </SetAside>
                         )}
 
-                        {activeEdgeFilter === 'background' && (
-                            <div className="space-y-4">
-                                <div className="flex justify-between items-center bg-surface-1/30 p-4 rounded-xl border border-border/50">
-                                    <div className="text-sm text-text-secondary">{bgCtrl.selectedIds.size} selected</div>
-                                    <div className="flex gap-2">
-                                        <button onClick={bgCtrl.selectAllLoaded} className="text-xs text-accent">Select All Loaded</button>
-                                        <button onClick={bgCtrl.selectNone} className="text-xs text-text-tertiary hover:text-text-secondary">Deselect</button>
-                                    </div>
-                                    {/* Ignore button removed from here, moved to FAB */}
-                                </div>
-                                <div ref={gridSizes.background.containerRef} style={gridSizes.background.gridStyle}>
-                                    {backgroundFaces.map(c => (
-                                        <div key={c.faceId} className={`aspect-square rounded-lg overflow-hidden border-2 cursor-pointer relative group ${bgCtrl.selectedIds.has(c.faceId) ? 'border-danger' : 'border-transparent hover:border-border'}`} onClick={() => bgCtrl.toggleSelection(c.faceId)}>
-                                            <FaceThumbnail
-                                                src={`local-resource://${encodeURIComponent(c.file_path || '')}`}
-                                                fallbackSrc={`local-resource://${encodeURIComponent(c.preview_cache_path || c.file_path || '')}`}
-                                                box={c.box}
-                                                originalImageWidth={c.photo_width}
-                                                useServerCrop={true}
-                                                className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity"
-                                            />
-                                            <div className="absolute top-1 right-1 bg-black/60 backdrop-blur rounded px-1.5 py-0.5 text-[11px] text-white/80 font-mono">{c.nearestPersonDistance.toFixed(2)}</div>
-                                            {bgCtrl.selectedIds.has(c.faceId) && <div className="absolute inset-0 bg-danger/20 flex items-center justify-center">✓</div>}
-                                            <button
-                                                className="absolute bottom-1 right-1 p-1 bg-black/50 text-white rounded-full opacity-0 group-hover:opacity-100 transition hover:bg-accent-hover z-20 shadow-lg"
-                                                title="View Original Photo"
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    viewPhoto(c.photo_id);
-                                                }}
-                                            >
-                                                <EyeIcon className="w-3 h-3" />
-                                            </button>
-                                        </div>
-                                    ))}
-                                </div>
-                                {bgCtrl.hasMore && (
-                                    <div className="flex justify-center mt-8">
-                                        <button onClick={bgCtrl.loadMore} className="px-6 py-2 bg-surface-1 hover:bg-surface-3 rounded-full text-sm font-medium transition-colors">Load More</button>
-                                    </div>
-                                )}
-
-                                {/* Floating Action Bar for Background Faces */}
-                                {bgCtrl.selectedIds.size > 0 && (
-                                    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 animate-fade-in-up">
-                                        <FloatingActionBar
-                                            selectedCount={bgCtrl.selectedIds.size}
-                                            onClearSelection={bgCtrl.selectNone}
-                                        >
-                                            <FloatingActionButton
-                                                label="Name"
-                                                icon={
-                                                    <UserIcon className="w-4 h-4" />
-                                                }
-                                                onClick={handleOpenBackgroundNaming}
-                                            />
-                                            <div className="h-4 w-px bg-surface-2 mx-2" />
-                                            <FloatingActionButton
-                                                label="Ignore"
-                                                icon={
-                                                    <BanIcon className="w-4 h-4" />
-                                                }
-                                                onClick={() => bgCtrl.handleIgnoreSelected()}
-                                                variant="danger"
-                                            />
-                                        </FloatingActionBar>
-                                    </div>
-                                )}
-                            </div>
-                        )}
-
                         <EdgeCaseSuggestionPanels active={activeEdgeFilter} suggestions={edge} onViewPhoto={viewPhoto} />
 
-                        {activeEdgeFilter === 'ungroupable' && (
-                            <div className="space-y-4">
-                                <div className="bg-surface-1/30 p-4 rounded-xl border border-border/50 flex justify-between items-center">
-                                    <div className="flex gap-4 items-center">
-                                        <span className="text-sm text-text-secondary">Faces that could not be clustered ({ungroupableFaces.length})</span>
-                                        <div className="text-sm text-text-tertiary">{selectedUngroupableIds.size} selected</div>
-                                    </div>
-                                    <div className="flex gap-2">
-                                        <button onClick={selectAllLoadedUngroupable} className="text-xs text-accent">Select All Loaded</button>
-                                        <button onClick={clearUngroupableSelection} className="text-xs text-text-tertiary hover:text-text-secondary">Deselect</button>
-                                    </div>
-                                </div>
-                                <div ref={gridSizes.ungroupable.containerRef} style={gridSizes.ungroupable.gridStyle}>
-                                    {ungroupableFetched.map(face => (
-                                        <div
-                                            key={face.id}
-                                            className={`aspect-square rounded-lg overflow-hidden border cursor-pointer relative group transition-colors ${selectedUngroupableIds.has(face.id) ? 'border-accent' : 'border-border hover:border-border-strong'
-                                                }`}
-                                            onClick={() => toggleUngroupableSelection(face.id)}
-                                        >
-                                            <FaceThumbnail
-                                                src={`local-resource://${encodeURIComponent(face.file_path || '')}`}
-                                                fallbackSrc={`local-resource://${encodeURIComponent(face.preview_cache_path || face.file_path || '')}`}
-                                                box={face.box}
-                                                originalImageWidth={face.width}
-                                                useServerCrop={true}
-                                                className={`w-full h-full object-cover ${selectedUngroupableIds.has(face.id) ? 'opacity-80' : ''}`}
-                                            />
-                                            {selectedUngroupableIds.has(face.id) && <div className="absolute inset-0 bg-accent/30 flex items-center justify-center">✓</div>}
-                                            <button
-                                                className="absolute bottom-1 right-1 p-1 bg-black/50 text-white rounded-full opacity-0 group-hover:opacity-100 transition hover:bg-accent-hover z-20 shadow-lg"
-                                                title="View Original Photo"
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    viewPhoto(face.photo_id);
-                                                }}
-                                            >
-                                                <EyeIcon className="w-3 h-3" />
-                                            </button>
-                                        </div>
-                                    ))}
-                                </div>
-                                {loadMoreUngroupable && (
-                                    <div className="flex justify-center mt-8">
-                                        <button
-                                            onClick={loadMoreUngroupable}
-                                            className="px-6 py-2 bg-surface-1 hover:bg-surface-3 rounded-full text-sm font-medium transition-colors"
-                                        >
-                                            Load More
-                                        </button>
-                                    </div>
-                                )}
-
-                                {selectedUngroupableIds.size > 0 && (
-                                    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 animate-fade-in-up">
-                                        <FloatingActionBar
-                                            selectedCount={selectedUngroupableIds.size}
-                                            onClearSelection={clearUngroupableSelection}
-                                        >
-                                            <FloatingActionButton
-                                                label="Name"
-                                                icon={
-                                                    <UserIcon className="w-4 h-4" />
-                                                }
-                                                onClick={handleOpenUngroupableNaming}
-                                            />
-                                            <div className="h-4 w-px bg-surface-2 mx-2" />
-                                            <FloatingActionButton
-                                                label="Ignore"
-                                                icon={
-                                                    <BanIcon className="w-4 h-4" />
-                                                }
-                                                onClick={handleIgnoreUngroupable}
-                                                variant="danger"
-                                            />
-                                        </FloatingActionBar>
-                                    </div>
-                                )}
-                            </div>
-                        )}
                     </div>
                 )}
 
@@ -1162,8 +976,7 @@ export default function People() {
                     onOpenChange={(open) => {
                         if (!open) {
                             setNamingGroup(null);
-                            setPendingBackgroundNaming(false);
-                            setPendingUngroupableNaming(false);
+                            setPendingSingleNaming(false);
                         }
                     }}
                     faces={namingGroup?.faces || []}
@@ -1179,13 +992,10 @@ export default function People() {
                                 discoveriesController.clearSelection();
                             }
                             setPendingBucketNaming(null);
-                        } else if (pendingBackgroundNaming) {
-                            await bgCtrl.handleNameSelected(name);
-                            setPendingBackgroundNaming(false);
-                        } else if (pendingUngroupableNaming) {
-                            await handleConfirmName(ids, name); // Existing handler works for IDs
-                            setPendingUngroupableNaming(false);
-                            clearUngroupableSelection();
+                        } else if (pendingSingleNaming) {
+                            await handleConfirmName(ids, name);
+                            single.dropFaces(ids);
+                            setPendingSingleNaming(false);
                         } else {
                             await handleConfirmName(ids, name);
                         }

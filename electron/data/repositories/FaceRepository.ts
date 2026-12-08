@@ -93,6 +93,18 @@ export class FaceRepository {
         db.prepare(query).run(source, ...ids);
     }
 
+    /**
+     * Ignores those of the faces that have no person and are neither ignored nor removed (a face may have been named or ignored since the list was made).
+     * Returns how many it ignored.
+     */
+    static ignoreUnnamedFaces(ids: number[], source: 'user' | 'background_verification'): number {
+        if (ids.length === 0) return 0;
+        const placeholders = ids.map(() => '?').join(',');
+        const query = `UPDATE faces SET is_ignored = 1, ignore_source = ?
+                       WHERE id IN (${placeholders}) AND person_id IS NULL AND is_ignored = 0 AND removed_at IS NULL`;
+        return getDB().prepare(query).run(source, ...ids).changes;
+    }
+
     static restoreFaces(ids: number[], personId?: number | null) {
         const db = getDB();
         if (ids.length === 0) return;
