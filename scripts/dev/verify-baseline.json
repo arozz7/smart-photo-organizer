@@ -2,6 +2,6 @@
     "maxLintWarnings":  60,
     "oversizedFiles":  {
                            "electron/data/repositories/FaceRepository.ts":  935,
-                           "src/views/People.tsx":  1032
+                           "src/views/People.tsx":  954
                        }
 }

@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useRef, useLayoutEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { BanIcon, CheckIcon, EyeIcon, RefreshCwIcon, SearchIcon, Trash2Icon, UserIcon } from 'lucide-react'
+import { BanIcon, RefreshCwIcon, SearchIcon, Trash2Icon, UserIcon } from 'lucide-react'
 import { EmptyState } from '../components/ui/EmptyState'
 import { usePeopleGridSize } from '../hooks/usePeopleGridSize'
 import { usePeople } from '../context/PeopleContext'
@@ -29,7 +29,6 @@ import { ClusterToolbar, ClusterToolbarButton } from '../components/ClusterToolb
 import { useClusterController } from '../hooks/useClusterController'
 import ClusteringSettingsModal from '../components/ClusteringSettingsModal'
 import FaceDebugModal from '../components/FaceDebugModal'
-import FaceThumbnail from '../components/FaceThumbnail'
 import { Face, FaceBucket } from '../types'
 import { FloatingActionBar, FloatingActionButton } from '../components/FloatingActionBar'
 import { usePoseFilter } from '../hooks/usePoseFilter'
@@ -53,7 +52,7 @@ export default function People() {
     const { addToast } = useToast()
     const { viewPhoto } = useScan()
     const gridSizes = usePeopleGridSize()
-    const { mode: poseFilterMode, setMode: setPoseFilterMode, filterByPose } = usePoseFilter()
+    const { mode: poseFilterMode, setMode: setPoseFilterMode } = usePoseFilter()
 
     // Existing hook for "Unnamed Faces" tab (Legacy + Controller internal)
     const {
@@ -354,20 +353,6 @@ export default function People() {
     const [pendingSingleNaming, setPendingSingleNaming] = useState<boolean>(false);
     const [selectedFaceForDebug, setSelectedFaceForDebug] = useState<number | null>(null)
 
-    // Single faces batch loading
-    const [visibleSingleFaces, setVisibleSingleFaces] = useState<Face[]>([])
-
-    useEffect(() => {
-        if (activeTab === 'unnamed' && singles.length > 0) {
-            const idsToLoad = singles.slice(0, 100)
-            // Avoid reloading if we already have the right faces? 
-            // Naive check: if first ID matches. Better: assume fetch is cheap enough or check length.
-            // Actually singles array reference changes on update.
-            fetchFacesByIds(idsToLoad).then(faces => setVisibleSingleFaces(faces))
-        } else {
-            setVisibleSingleFaces([])
-        }
-    }, [activeTab, singles, fetchFacesByIds])
     useEffect(() => {
         refreshBuckets()
     }, [refreshBuckets])
@@ -798,69 +783,6 @@ export default function People() {
                                             focusedIndex={focusedClusterIndex}
                                             onFocus={setFocusedClusterIndex}
                                         />
-
-                                        {/* Singles Section */}
-                                        {singles.length > 0 && (
-                                            <div className="mt-8">
-                                                <div className="flex items-center justify-between mb-4">
-                                                    <h3 className="text-lg font-medium text-text-secondary">
-                                                        Single Faces ({filterByPose(visibleSingleFaces).length}{poseFilterMode !== 'all' ? ` / ${singles.length}` : ''})
-                                                    </h3>
-                                                    {singles.length > 50 && (
-                                                        <button
-                                                            onClick={() => handleAutoAssign(singles)}
-                                                            className="text-xs text-accent"
-                                                        >
-                                                            Check all singles
-                                                        </button>
-                                                    )}
-                                                </div>
-                                                <div ref={gridSizes.singles.containerRef} style={gridSizes.singles.gridStyle}>
-                                                    {filterByPose(visibleSingleFaces).map(face => (
-                                                        <div
-                                                            key={face.id}
-                                                            className={`aspect-square rounded-lg overflow-hidden border cursor-pointer relative group ${selectedFaceIds.has(face.id)
-                                                                ? 'border-accent ring-2 ring-accent/50'
-                                                                : 'border-border hover:border-border-strong'
-                                                                }`}
-                                                            onClick={() => toggleFace(face.id)}
-                                                        >
-                                                            <FaceThumbnail
-                                                                src={`local-resource://${encodeURIComponent(face.file_path || '')}`}
-                                                                fallbackSrc={`local-resource://${encodeURIComponent(face.preview_cache_path || face.file_path || '')}`}
-                                                                box={face.box}
-                                                                originalImageWidth={face.width}
-                                                                useServerCrop={true}
-                                                                className="w-full h-full object-cover"
-                                                            />
-
-                                                            {selectedFaceIds.has(face.id) && (
-                                                                <div className="absolute inset-0 bg-accent/30 flex items-center justify-center">
-                                                                    <div className="bg-accent rounded-full p-1">
-                                                                        <CheckIcon className="w-3 h-3 text-text-primary" />
-                                                                    </div>
-                                                                </div>
-                                                            )}
-                                                            <button
-                                                                className="absolute bottom-1 right-1 p-1 bg-black/50 text-white rounded-full opacity-0 group-hover:opacity-100 transition hover:bg-accent-hover z-20 shadow-lg"
-                                                                title="View Original Photo"
-                                                                onClick={(e) => {
-                                                                    e.stopPropagation();
-                                                                    viewPhoto(face.photo_id);
-                                                                }}
-                                                            >
-                                                                <EyeIcon className="w-3 h-3" />
-                                                            </button>
-                                                        </div>
-                                                    ))}
-                                                    {singles.length > 100 && (
-                                                        <div className="flex items-center justify-center bg-surface-1/50 rounded-lg text-xs text-text-tertiary aspect-square">
-                                                            +{singles.length - 100} more
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            </div>
-                                        )}
                                     </>
                                 )}
 
