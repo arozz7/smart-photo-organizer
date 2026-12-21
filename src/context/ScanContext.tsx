@@ -21,7 +21,6 @@ interface ScanContextType {
     availableTags: any[]
     loadTags: () => Promise<void>
     availableFolders: any[]
-    loadFolders: () => Promise<void>
     availablePeople: any[]
     loadPeople: () => Promise<void>
     // From useScanErrors

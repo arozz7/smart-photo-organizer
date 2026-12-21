@@ -16,9 +16,9 @@ export default function RecentActivityWidget({ photos }: RecentActivityWidgetPro
 
     if (photos.length === 0) {
         return (
-            <div className="bg-gray-800 rounded-lg border border-gray-700 p-6">
-                <h3 className="text-lg font-semibold text-white mb-2">Recent Activity</h3>
-                <div className="flex flex-col items-center justify-center py-8 text-gray-500">
+            <div className="bg-surface-1 rounded-lg border border-border p-6">
+                <h3 className="text-lg font-semibold text-text-primary mb-2">Recent Activity</h3>
+                <div className="flex flex-col items-center justify-center py-8 text-text-tertiary">
                     <span className="text-3xl mb-3">🔍</span>
                     <p className="text-sm">No scans yet. Start a scan to see activity here!</p>
                 </div>
@@ -31,11 +31,11 @@ export default function RecentActivityWidget({ photos }: RecentActivityWidgetPro
     const recentCount = photos.filter(p => p.scan_timestamp > oneHourAgo).length;
 
     return (
-        <div className="bg-gray-800 rounded-lg border border-gray-700 p-6">
+        <div className="bg-surface-1 rounded-lg border border-border p-6">
             <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-semibold text-white">Recent Activity</h3>
+                <h3 className="text-lg font-semibold text-text-primary">Recent Activity</h3>
                 {recentCount > 0 && (
-                    <span className="text-xs text-gray-400">{recentCount} scanned in the last hour</span>
+                    <span className="text-xs text-text-secondary">{recentCount} scanned in the last hour</span>
                 )}
             </div>
 
@@ -46,7 +46,7 @@ export default function RecentActivityWidget({ photos }: RecentActivityWidgetPro
                         <button
                             key={photo.id}
                             onClick={() => viewPhoto(photo.id)}
-                            className="aspect-square rounded-md overflow-hidden bg-gray-900 hover:ring-2 hover:ring-indigo-500 transition-all group cursor-pointer"
+                            className="aspect-square rounded-md overflow-hidden bg-surface-0 hover:ring-2 hover:ring-accent transition group cursor-pointer"
                             style={{ animationDelay: `${index * 50}ms` }}
                         >
                             <img

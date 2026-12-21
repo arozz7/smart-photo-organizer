@@ -1,4 +1,31 @@
 @import "tailwindcss";
+@import "./styles/tokens.css";
+
+/* Colour tokens (values in styles/tokens.css) as Tailwind colour names: bg-surface-1, text-text-primary, border-border, ... */
+@theme inline {
+  --color-surface-0: var(--surface-0);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-tertiary: var(--text-tertiary);
+  --color-accent: var(--accent);
+  --color-accent-contrast: var(--accent-contrast);
+  --color-accent-subtle: var(--accent-subtle);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+  --color-scrim: var(--scrim);
+  --color-stage: var(--stage);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+}
+
 
 @theme {
   --font-sans: "Inter Variable", "Inter", "system-ui", "sans-serif";
@@ -21,9 +48,41 @@
   .z-tooltip    { z-index: var(--z-tooltip); }
 }
 
-@layer base {
-  *:focus-visible {
-    outline: 2px solid var(--color-indigo-500);
-    outline-offset: 2px;
+/* Not in a layer and !important, so a class that removes the outline (outline-none) cannot take the keyboard focus ring away. */
+*:focus-visible {
+  outline: 2px solid var(--accent) !important;
+  outline-offset: 2px;
+}
+
+/* Reduced motion: nothing moves for show; spinners keep turning because they say that work is going on. */
+@media (prefers-reduced-motion: reduce) {
+  *:not(.animate-spin), *:not(.animate-spin)::before, *:not(.animate-spin)::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
+}
+
+/* Hover and pressed fills are derived from the tokens by a rule, not tokens of their own (shared guidelines; the mixing shares are checked in tests/frontend/unit/tokens). */
+@utility bg-accent-hover {
+  background-color: color-mix(in srgb, var(--accent), var(--text-primary) 12%);
+}
+@utility bg-accent-pressed {
+  background-color: color-mix(in srgb, var(--accent), var(--text-primary) 24%);
+}
+@utility bg-pressed {
+  background-color: color-mix(in srgb, var(--surface-3), var(--text-primary) 8%);
+}
+@utility bg-danger-hover {
+  background-color: color-mix(in srgb, var(--surface-1), var(--danger) 6%);
+}
+@utility bg-danger-pressed {
+  background-color: color-mix(in srgb, var(--surface-1), var(--danger) 10%);
+}
+
+/* Icons without a size class of their own are 16 px (lucide's own default is 24 px; the previous icon set drew 15 px). */
+svg.lucide:not([class*="w-"]):not([class*="size-"]) {
+  width: 1rem;
+  height: 1rem;
 }

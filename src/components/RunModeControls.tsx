@@ -25,7 +25,7 @@ interface RunModeControlsProps {
 
 export function RunModeControls({ settings, onMode, onAwayMinutes }: RunModeControlsProps) {
     return (
-        <div className="flex items-center gap-4 flex-wrap mb-3 text-sm text-gray-300">
+        <div className="flex items-center gap-4 flex-wrap mb-3 text-sm text-text-secondary">
             <label className="flex items-center gap-2">
                 Run
                 <select
@@ -33,7 +33,7 @@ export function RunModeControls({ settings, onMode, onAwayMinutes }: RunModeCont
                     value={settings?.mode ?? 'away'}
                     disabled={!settings}
                     onChange={event => onMode(event.target.value as RunMode)}
-                    className="bg-gray-900 border border-gray-600 rounded px-2 py-1 text-white"
+                    className="bg-surface-0 border border-border-strong rounded px-2 py-1 text-text-primary"
                 >
                     {MODES.map(mode => <option key={mode.value} value={mode.value}>{mode.label}</option>)}
                 </select>
@@ -45,7 +45,7 @@ export function RunModeControls({ settings, onMode, onAwayMinutes }: RunModeCont
                         aria-label="Minutes away"
                         value={settings.awayMinutes}
                         onChange={event => onAwayMinutes(Number(event.target.value))}
-                        className="bg-gray-900 border border-gray-600 rounded px-2 py-1 text-white"
+                        className="bg-surface-0 border border-border-strong rounded px-2 py-1 text-text-primary"
                     >
                         {AWAY_MINUTES.map(minutes => <option key={minutes} value={minutes}>{minutes} {minutes === 1 ? 'minute' : 'minutes'}</option>)}
                     </select>

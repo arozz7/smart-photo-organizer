@@ -44,6 +44,13 @@ describe('doubtfulHandlers', () => {
         expect(failed.error).toContain('db locked');
     });
 
+    it('accepts the review of the turned faces the grouping pass confirmed as a turn choice', async () => {
+        service.setTurn.mockReturnValue(true);
+
+        expect((await handler('doubtful:setTurn')({}, { turn: 'grouped-turned' })).success).toBe(true);
+        expect(service.setTurn).toHaveBeenCalledWith('grouped-turned');
+    });
+
     describe('setMinScore', () => {
         it('saves a valid cut-off and returns the new overview', async () => {
             service.setMinScore.mockReturnValue(true);

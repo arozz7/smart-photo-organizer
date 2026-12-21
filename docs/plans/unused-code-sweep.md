@@ -52,3 +52,11 @@ Left alone: about 280 declarations marked `export` that only their own file uses
 One branch, one commit per group, A to G. For each: full `verify.ps1`; for E a rebuilt engine; at the end a built app. Tests that only cover removed code are removed with it.
 
 **Keeping it clean:** turn the search into `scripts/dev/unused-code.cjs`, run by `verify.ps1`, with the kept exceptions listed, so new unused code fails the check. First it has to learn the two ways handlers are registered that it now misses (through a helper, and with a built-up name such as `${prefix}:getStatus`).
+
+## Status (2026-12-05)
+Done, one commit per group on branch `chore/unused-code-sweep`: A (channels), B (age and pose backfill), C (window files), D (methods, exports and
+properties, in three commits), E (engine commands and helpers, with the web server mode), F (old face-model files and packages), G (one-off scripts, done earlier).
+Decision 1: web server mode removed. Decision 2: nothing left to do (the new repository tracks no model files). Decision 3: `resumeIfNeeded` removed,
+not connected: stopping an upgrade leaves its "active" flag set, so connecting it would restart an upgrade the user had stopped.
+Still open: the `scripts/dev/unused-code.cjs` check, and the rebuilt engine and app (done once at the end).
+Kept: `vector_store.add_vectors` (only a test uses it now) and `AppStateRepository.recordCleanShutdown` (writes a flag nothing reads), both noted in their change logs.

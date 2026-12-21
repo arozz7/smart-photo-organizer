@@ -6,10 +6,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Smart Photo Organizer</title>
     <style>
+        /* The colours of the app's two themes (src/styles/tokens.css); the main process passes the one in use as ?theme=graphite|sand. */
+        :root {
+            --surface-0: #121212;
+            --text-primary: #ececec;
+            --text-tertiary: #969696;
+            --border: #333333;
+            --accent: #89977d;
+        }
+
+        [data-theme="sand"] {
+            --surface-0: #f5f0e7;
+            --text-primary: #282b28;
+            --text-tertiary: #555c68;
+            --border: #cfc2a8;
+            --accent: #555e4e;
+        }
+
         body {
-            background-color: #111827;
-            /* Tailwind gray-900 */
-            color: white;
+            background-color: var(--surface-0);
+            color: var(--text-primary);
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -39,17 +55,15 @@
             font-size: 1.5rem;
             font-weight: 600;
             margin: 0;
-            color: #e5e7eb;
-            /* gray-200 */
+            color: var(--text-primary);
         }
 
         .loader {
             width: 40px;
             height: 40px;
-            border: 3px solid rgba(255, 255, 255, 0.1);
+            border: 3px solid var(--border);
             border-radius: 50%;
-            border-top-color: #3b82f6;
-            /* blue-500 */
+            border-top-color: var(--accent);
             animation: spin 1s ease-in-out infinite;
         }
 
@@ -79,12 +93,13 @@
 </head>
 
 <body>
+    <script>document.documentElement.dataset.theme = new URLSearchParams(location.search).get('theme') === 'sand' ? 'sand' : 'graphite'</script>
     <div class="container">
         <!-- Using /icon.png. Ensure this exists in public folder. -->
         <img src="icon.png" alt="Logo" class="logo">
         <h1>Smart Photo Organizer</h1>
         <div class="loader"></div>
-        <div id="status" style="margin-top: 10px; font-size: 0.9rem; color: #9ca3af;">Initializing...</div>
+        <div id="status" style="margin-top: 10px; font-size: 0.9rem; color: var(--text-tertiary);">Initializing...</div>
     </div>
 </body>
 

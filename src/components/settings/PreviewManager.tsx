@@ -64,16 +64,16 @@ export default function PreviewManager() {
     }
 
     return (
-        <div className="bg-gray-800 p-6 rounded-lg border border-gray-700 space-y-4">
+        <div className="bg-surface-1 p-6 rounded-lg border border-border space-y-4">
             <div>
-                <h4 className="font-medium text-white">Cache Statistics</h4>
+                <h4 className="font-medium text-text-primary">Cache Statistics</h4>
                 {stats ? (
-                    <div className="text-sm text-gray-400 mt-1 flex gap-6">
+                    <div className="text-sm text-text-secondary mt-1 flex gap-6">
                         <span><strong>Files:</strong> {stats.count}</span>
                         <span><strong>Size:</strong> {formatSize(stats.size)}</span>
                     </div>
                 ) : (
-                    <p className="text-sm text-gray-500">Loading stats...</p>
+                    <p className="text-sm text-text-tertiary">Loading stats...</p>
                 )}
             </div>
 
@@ -81,26 +81,26 @@ export default function PreviewManager() {
                 <button
                     disabled={loading}
                     onClick={() => handleCleanup(30)}
-                    className="px-3 py-1.5 rounded text-xs font-medium bg-gray-700 hover:bg-gray-600 text-white transition-colors"
+                    className="px-3 py-1.5 rounded text-xs font-medium bg-surface-2 hover:bg-surface-3 text-text-primary transition-colors"
                 >
                     Clear {'>'} 30 Days
                 </button>
                 <button
                     disabled={loading}
                     onClick={() => handleCleanup(7)}
-                    className="px-3 py-1.5 rounded text-xs font-medium bg-gray-700 hover:bg-gray-600 text-white transition-colors"
+                    className="px-3 py-1.5 rounded text-xs font-medium bg-surface-2 hover:bg-surface-3 text-text-primary transition-colors"
                 >
                     Clear {'>'} 7 Days
                 </button>
                 <button
                     disabled={loading}
                     onClick={() => handleCleanup(0)}
-                    className="px-3 py-1.5 rounded text-xs font-medium bg-red-900/40 hover:bg-red-900/60 text-red-200 border border-red-800/50 transition-colors"
+                    className="px-3 py-1.5 rounded text-xs font-medium bg-danger/10 hover:bg-danger/15 text-danger border border-danger/50 transition-colors"
                 >
                     Clear All
                 </button>
             </div>
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-text-tertiary">
                 Clearing previews will not delete original photos. Previews will be regenerated as needed.
             </p>
         </div>

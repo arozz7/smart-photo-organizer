@@ -26,7 +26,7 @@ function Progress({ status }: { status: FaceRepairStatus }) {
     return (
         <>
             <ProgressBar label="Blurry face repair progress" done={status.done} total={status.done + status.waiting} />
-            <div className="flex justify-between gap-4 text-xs text-gray-400 tabular-nums">
+            <div className="flex justify-between gap-4 text-xs text-text-secondary tabular-nums">
                 <span>{format(status.done)} done, {format(status.waiting)} left</span>
                 <span>{timeLeft(status)}</span>
             </div>
@@ -46,22 +46,22 @@ export function FaceRepairRow() {
         <div className="space-y-1 text-sm">
             <StatusRow label="Blurry face repair" tone={tone}>{words}</StatusRow>
             {off && status.waiting > 0 && (
-                <p className="text-xs text-gray-400">
+                <p className="text-xs text-text-secondary">
                     {format(status.waiting)} faces were described by a model the app no longer uses, so they cannot be
                     matched. Repairing reads their photos again and keeps names. Your library is backed up first.
                 </p>
             )}
             {(!off || status.done > 0) && <Progress status={status} />}
             {status.skipped > 0 && (
-                <p className="text-xs text-gray-400">
+                <p className="text-xs text-text-secondary">
                     {format(status.skipped)} faces could not be read. They can be tried again once the others are done.
                 </p>
             )}
-            {status.error && <p role="alert" className="text-xs text-red-400">{status.error}</p>}
+            {status.error && <p role="alert" className="text-xs text-danger">{status.error}</p>}
             <button
                 onClick={off ? start : pause}
                 disabled={busy}
-                className="px-3 py-1 rounded border border-gray-600 bg-gray-700 hover:bg-gray-600 text-gray-100 disabled:opacity-50"
+                className="px-3 py-1 rounded border border-border-strong bg-surface-2 hover:bg-surface-3 text-text-primary disabled:opacity-50"
             >
                 {off ? startLabel : 'Pause'}
             </button>

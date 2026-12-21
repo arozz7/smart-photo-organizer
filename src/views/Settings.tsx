@@ -7,20 +7,23 @@ import EraGenerationSection from '../components/settings/EraGenerationSection';
 import DatabaseManagementSection from '../components/settings/DatabaseManagementSection';
 import IntegrationsSection from '../components/settings/IntegrationsSection';
 import HealthLogsSection from '../components/settings/HealthLogsSection';
+import AppearanceSection from '../components/settings/AppearanceSection';
 import { useAiSettings } from '../hooks/useAiSettings';
 
 export default function Settings() {
     const ai = useAiSettings();
 
     return (
-        <div className="p-8 h-full overflow-y-auto bg-gray-900 text-gray-100 relative">
-            <h2 className="text-3xl font-bold mb-8 text-white flex items-center justify-between">
+        <div className="p-8 h-full overflow-y-auto bg-surface-0 text-text-primary relative">
+            <h2 className="text-3xl font-bold mb-8 text-text-primary flex items-center justify-between">
                 <span>Settings</span>
             </h2>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-6xl w-full">
                 {/* Left Column */}
                 <div className="space-y-8">
+                    <AppearanceSection />
+
                     <LibraryStorageSection />
 
                     <AiPerformanceSection

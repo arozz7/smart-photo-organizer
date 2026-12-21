@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import Database from 'better-sqlite3';
 import { applyLegacyBaseline } from '../../../../electron/data/migrations/legacyBaseline';
 import { faceFlagsMigration } from '../../../../electron/data/migrations/003_faceFlags';
+import { removedFacesMigration } from '../../../../electron/data/migrations/014_removedFaces';
 
 let testDb: Database.Database;
 vi.mock('../../../../electron/db', () => ({ getDB: () => testDb }));
@@ -28,6 +29,7 @@ describe('CheckSuggestionRepository (faces the background check answered "no" fo
         testDb = new Database(':memory:');
         applyLegacyBaseline(testDb);
         faceFlagsMigration.up(testDb);
+        removedFacesMigration.up(testDb);
         testDb.prepare(`INSERT INTO photos (id, file_path, preview_cache_path, width, height) VALUES (1, 'a.jpg', 'p.jpg', 400, 300)`).run();
     });
     afterEach(() => testDb.close());

@@ -160,7 +160,11 @@ export class FaceVisibilityService implements IService {
     // ---- status and control --------------------------------------------------------------------------------------
 
     getStatus(): VisibilityStatus {
-        const { candidates, scored, failed } = this.deps.counts();
+        return this.statusFor(this.deps.counts());
+    }
+
+    /** The status for counts the caller already has (counting takes about a second on a large library, so a page that asks often reuses them). */
+    statusFor({ candidates, scored, failed }: VisibilityCounts): VisibilityStatus {
         const remaining = Math.max(0, candidates - scored - failed);
         return { mode: this.mode(), awayMinutes: this.awayMinutes(), state: this.state(remaining), candidates, scored, failed, remaining, lastError: this.lastError };
     }

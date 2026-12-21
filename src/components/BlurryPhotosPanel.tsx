@@ -110,19 +110,19 @@ export default function BlurryPhotosPanel() {
         <div className="h-full flex flex-col p-6 gap-4">
             {/* Header */}
             <div>
-                <h2 className="text-xl font-semibold text-white">Blurry Photo Export</h2>
-                <p className="text-sm text-gray-400 mt-1">
+                <h2 className="text-xl font-semibold text-text-primary">Blurry Photo Export</h2>
+                <p className="text-sm text-text-secondary mt-1">
                     Find photos below a sharpness threshold and export the list as CSV.
                 </p>
             </div>
 
             {/* Controls */}
-            <div className="flex flex-wrap items-end gap-6 bg-gray-800/60 rounded-lg p-4 border border-gray-700">
+            <div className="flex flex-wrap items-end gap-6 bg-surface-1/60 rounded-lg p-4 border border-border">
                 {/* Threshold */}
                 <div className="flex flex-col gap-1 min-w-[200px]">
-                    <label className="text-xs text-gray-400 font-medium">
-                        Blur threshold: <span className="text-white font-semibold">{threshold}</span>
-                        <span className="text-gray-500 ml-1">(lower = blurrier)</span>
+                    <label className="text-xs text-text-secondary font-medium">
+                        Blur threshold: <span className="text-text-primary font-semibold">{threshold}</span>
+                        <span className="text-text-tertiary ml-1">(lower = blurrier)</span>
                     </label>
                     <input
                         type="range"
@@ -131,10 +131,10 @@ export default function BlurryPhotosPanel() {
                         step={1}
                         value={threshold}
                         onChange={e => setThreshold(Number(e.target.value))}
-                        className="w-full accent-indigo-500"
+                        className="w-full accent-accent"
                         aria-label="Blur threshold"
                     />
-                    <div className="flex justify-between text-xs text-gray-500">
+                    <div className="flex justify-between text-xs text-text-tertiary">
                         <span>1 (very blurry)</span>
                         <span>500 (sharp)</span>
                     </div>
@@ -142,16 +142,16 @@ export default function BlurryPhotosPanel() {
 
                 {/* Group by */}
                 <div className="flex flex-col gap-1">
-                    <label className="text-xs text-gray-400 font-medium">Group by</label>
-                    <div className="flex rounded-md overflow-hidden border border-gray-600">
+                    <label className="text-xs text-text-secondary font-medium">Group by</label>
+                    <div className="flex rounded-md overflow-hidden border border-border-strong">
                         {(['folder', 'location', 'none'] as GroupBy[]).map(g => (
                             <button
                                 key={g}
                                 onClick={() => setGroupBy(g)}
                                 className={`px-3 py-1.5 text-xs capitalize transition-colors ${
                                     groupBy === g
-                                        ? 'bg-indigo-600 text-white'
-                                        : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
+                                        ? 'bg-accent text-accent-contrast'
+                                        : 'bg-surface-2 text-text-secondary hover:bg-surface-3'
                                 }`}
                             >
                                 {g}
@@ -162,14 +162,14 @@ export default function BlurryPhotosPanel() {
 
                 {/* Stats + Export */}
                 <div className="flex items-center gap-3 ml-auto">
-                    <div className="text-sm text-gray-300">
-                        <span className="font-semibold text-white">{total.toLocaleString()}</span>
+                    <div className="text-sm text-text-secondary">
+                        <span className="font-semibold text-text-primary">{total.toLocaleString()}</span>
                         {' '}blurry photo{total !== 1 ? 's' : ''}
                     </div>
                     <button
                         onClick={() => exportCsv(photos)}
                         disabled={photos.length === 0}
-                        className="px-4 py-1.5 rounded-md text-sm font-medium bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-white transition-colors"
+                        className="px-4 py-1.5 rounded-md text-sm font-medium bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed text-accent-contrast transition-colors"
                     >
                         Export CSV ({photos.length.toLocaleString()})
                     </button>
@@ -179,26 +179,26 @@ export default function BlurryPhotosPanel() {
             {/* List */}
             <div className="flex-1 overflow-y-auto space-y-4">
                 {loading && photos.length === 0 && (
-                    <div className="text-center text-gray-400 py-12">Loading...</div>
+                    <div className="text-center text-text-secondary py-12">Loading...</div>
                 )}
                 {!loading && photos.length === 0 && (
-                    <div className="text-center text-gray-400 py-12">
+                    <div className="text-center text-text-secondary py-12">
                         No photos below threshold {threshold}.
                     </div>
                 )}
                 {grouped.map(group => (
                     <div key={group.label}>
                         {groupBy !== 'none' && (
-                            <div className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1 px-1 flex items-center gap-2">
+                            <div className="text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1 px-1 flex items-center gap-2">
                                 <span className="truncate max-w-lg" title={group.label}>{group.label}</span>
-                                <span className="text-gray-500 font-normal normal-case tracking-normal">
+                                <span className="text-text-tertiary font-normal normal-case tracking-normal">
                                     ({group.photos.length})
                                 </span>
                             </div>
                         )}
-                        <div className="bg-gray-800/40 rounded-lg border border-gray-700 overflow-hidden">
+                        <div className="bg-surface-1/40 rounded-lg border border-border overflow-hidden">
                             <table className="w-full text-sm">
-                                <thead className="bg-gray-700/50 text-gray-400 text-xs">
+                                <thead className="bg-surface-2/50 text-text-secondary text-xs">
                                     <tr>
                                         <th className="text-left px-3 py-2 font-medium">File</th>
                                         <th className="text-left px-3 py-2 font-medium w-24">Score</th>
@@ -208,26 +208,26 @@ export default function BlurryPhotosPanel() {
                                         )}
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-gray-700/50">
+                                <tbody className="divide-y divide-border/50">
                                     {group.photos.map(p => (
-                                        <tr key={p.id} className="hover:bg-gray-700/30 transition-colors">
-                                            <td className="px-3 py-1.5 text-gray-200 font-mono text-xs truncate max-w-xs" title={p.file_path}>
+                                        <tr key={p.id} className="hover:bg-surface-3/30 transition-colors">
+                                            <td className="px-3 py-1.5 text-text-primary font-mono text-xs truncate max-w-xs" title={p.file_path}>
                                                 {p.file_path.split(/[\\/]/).pop()}
                                             </td>
                                             <td className="px-3 py-1.5 tabular-nums">
                                                 <span className={`font-semibold ${
-                                                    p.blur_score < 10 ? 'text-red-400'
-                                                    : p.blur_score < 25 ? 'text-orange-400'
-                                                    : 'text-yellow-400'
+                                                    p.blur_score < 10 ? 'text-danger'
+                                                    : p.blur_score < 25 ? 'text-warning'
+                                                    : 'text-warning'
                                                 }`}>
                                                     {p.blur_score.toFixed(1)}
                                                 </span>
                                             </td>
-                                            <td className="px-3 py-1.5 text-gray-400 text-xs">
+                                            <td className="px-3 py-1.5 text-text-secondary text-xs">
                                                 {p.date_taken ? p.date_taken.slice(0, 10) : '—'}
                                             </td>
                                             {groupBy !== 'folder' && (
-                                                <td className="px-3 py-1.5 text-gray-500 text-xs truncate max-w-xs" title={p.folder}>
+                                                <td className="px-3 py-1.5 text-text-tertiary text-xs truncate max-w-xs" title={p.folder}>
                                                     {p.folder.split(/[\\/]/).slice(-2).join('/')}
                                                 </td>
                                             )}
@@ -244,7 +244,7 @@ export default function BlurryPhotosPanel() {
                         <button
                             onClick={handleLoadMore}
                             disabled={loading}
-                            className="px-4 py-1.5 text-sm text-gray-300 hover:text-white bg-gray-700 hover:bg-gray-600 rounded-md transition-colors disabled:opacity-40"
+                            className="px-4 py-1.5 text-sm text-text-secondary hover:text-text-primary bg-surface-2 hover:bg-surface-3 rounded-md transition-colors disabled:opacity-40"
                         >
                             {loading ? 'Loading…' : `Load more (${total - photos.length} remaining)`}
                         </button>

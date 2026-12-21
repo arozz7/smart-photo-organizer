@@ -70,6 +70,12 @@ export class ClusterCache {
         this.store.save(this.entry);
     }
 
+    /** The groups last remembered, as a copy, for a page that only looks at them; null before any grouping was made. */
+    groups(): ClusterGroups | null {
+        const entry = this.current();
+        return entry ? { clusters: entry.clusters.map(c => [...c]), singles: [...entry.singles] } : null;
+    }
+
     private current(): CachedClustering | null {
         if (this.entry === undefined) this.entry = this.store.load();
         return this.entry;

@@ -11,16 +11,16 @@ export function PerformanceCard({ history, stats }: { history: ScanRecord[]; sta
     const scans = stats?.total_scans ?? 0
 
     return (
-        <div className="bg-gray-800 p-6 rounded-lg border border-gray-700 space-y-4">
+        <div className="bg-surface-1 p-6 rounded-lg border border-border space-y-4">
             <div className="flex justify-between items-center">
-                <h3 className="text-lg font-medium text-white">Performance</h3>
+                <h3 className="text-lg font-medium text-text-primary">Performance</h3>
                 {scanMetrics && (
-                    <span className="text-xs text-gray-400">Last: {new Date(scanMetrics.lastUpdate).toLocaleTimeString()}</span>
+                    <span className="text-xs text-text-secondary">Last: {new Date(scanMetrics.lastUpdate).toLocaleTimeString()}</span>
                 )}
             </div>
 
             {!stats || scans === 0 ? (
-                <p className="text-sm text-gray-500">{stats ? 'Nothing has been scanned yet.' : 'Reading the scan record...'}</p>
+                <p className="text-sm text-text-tertiary">{stats ? 'Nothing has been scanned yet.' : 'Reading the scan record...'}</p>
             ) : (
                 <>
                     <div className="grid grid-cols-2 gap-4">
@@ -38,7 +38,7 @@ export function PerformanceCard({ history, stats }: { history: ScanRecord[]; sta
                     <SpeedLine history={history} />
                     {scanMetrics
                         ? <TimeSplitBar load={scanMetrics.load} faces={scanMetrics.scan} tags={scanMetrics.tag} />
-                        : <p className="text-xs text-gray-500">Where the time goes is shown after the first scan of this session.</p>}
+                        : <p className="text-xs text-text-tertiary">Where the time goes is shown after the first scan of this session.</p>}
                 </>
             )}
         </div>
@@ -47,10 +47,10 @@ export function PerformanceCard({ history, stats }: { history: ScanRecord[]; sta
 
 function Figure({ label, value, note }: { label: string; value: string; note?: string }) {
     return (
-        <div className="bg-gray-900/50 p-3 rounded">
-            <div className="text-xs text-gray-400">{label}</div>
-            <div className="text-xl font-bold text-white tabular-nums">{value}</div>
-            {note && <div className="text-xs text-gray-500 mt-1">{note}</div>}
+        <div className="bg-surface-0/50 p-3 rounded">
+            <div className="text-xs text-text-secondary">{label}</div>
+            <div className="text-xl font-bold text-text-primary tabular-nums">{value}</div>
+            {note && <div className="text-xs text-text-tertiary mt-1">{note}</div>}
         </div>
     )
 }

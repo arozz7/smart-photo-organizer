@@ -186,12 +186,6 @@ def get_torch():
         print(f"[AI_INIT] Unexpected error importing torch: {e}", file=sys.stderr)
         return None
 
-def get_transformers():
-    try:
-        from transformers import AutoProcessor, AutoModelForVision2Seq
-        return AutoProcessor, AutoModelForVision2Seq
-    except ImportError:
-        return None, None
 
 def get_faiss():
     try:

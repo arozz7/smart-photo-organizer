@@ -25,22 +25,22 @@ interface FaceDataHealth {
 
 function ProgressBar({ label, percent }: { label: string; percent: number }) {
     const isComplete = percent >= 100;
-    const barColor = isComplete ? 'bg-green-500' : percent > 50 ? 'bg-indigo-500' : 'bg-amber-500';
+    const barColor = isComplete ? 'bg-success' : percent > 50 ? 'bg-accent' : 'bg-warning';
 
     return (
         <div className="flex items-center gap-3">
-            <span className="w-24 text-sm text-gray-300 truncate">{label}</span>
-            <div className="flex-1 bg-gray-700 rounded-full h-2.5 relative">
+            <span className="w-24 text-sm text-text-secondary truncate">{label}</span>
+            <div className="flex-1 bg-surface-2 rounded-full h-2.5 relative">
                 <div
-                    className={`h-2.5 rounded-full transition-all duration-500 ${barColor}`}
+                    className={`h-2.5 rounded-full transition duration-500 ${barColor}`}
                     style={{ width: `${Math.min(percent, 100)}%` }}
                 />
             </div>
-            <span className="w-12 text-right text-sm font-mono text-gray-400">
+            <span className="w-12 text-right text-sm font-mono text-text-secondary">
                 {percent}%
             </span>
             {isComplete && (
-                <span className="text-green-400 text-sm">✓</span>
+                <span className="text-success text-sm">✓</span>
             )}
         </div>
     );
@@ -82,8 +82,8 @@ export function FaceDataHealthCard() {
 
     if (!health) {
         return (
-            <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700">
-                <p className="text-gray-400 text-sm">Loading face data health...</p>
+            <div className="bg-surface-1/50 rounded-lg p-4 border border-border">
+                <p className="text-text-secondary text-sm">Loading face data health...</p>
             </div>
         );
     }
@@ -91,14 +91,14 @@ export function FaceDataHealthCard() {
     // All complete state (only if not running)
     if (!needsUpgrade && !isRunning) {
         return (
-            <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700">
+            <div className="bg-surface-1/50 rounded-lg p-4 border border-border">
                 <div className="flex items-center gap-3 mb-4">
-                    <div className="p-2 bg-green-500/20 rounded-lg">
-                        <span className="text-green-400 text-lg">✓</span>
+                    <div className="p-2 bg-success/20 rounded-lg">
+                        <span className="text-success text-lg">✓</span>
                     </div>
                     <div>
-                        <h3 className="font-medium text-white">Face Data Complete</h3>
-                        <p className="text-sm text-gray-400">
+                        <h3 className="font-medium text-text-primary">Face Data Complete</h3>
+                        <p className="text-sm text-text-secondary">
                             All eligible faces ({health.eligibleTotal.toLocaleString()}) have complete data
                         </p>
                     </div>
@@ -114,16 +114,16 @@ export function FaceDataHealthCard() {
     }
 
     return (
-        <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700">
+        <div className="bg-surface-1/50 rounded-lg p-4 border border-border">
             {/* Header */}
             <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-3">
-                    <div className="p-2 bg-indigo-500/20 rounded-lg">
-                        <span className="text-indigo-400 text-lg">⚙</span>
+                    <div className="p-2 bg-accent-subtle rounded-lg">
+                        <span className="text-accent text-lg">⚙</span>
                     </div>
                     <div>
-                        <h3 className="font-medium text-white">Face Data Health</h3>
-                        <p className="text-sm text-gray-400">
+                        <h3 className="font-medium text-text-primary">Face Data Health</h3>
+                        <p className="text-sm text-text-secondary">
                             {health.eligibleTotal.toLocaleString()} eligible faces
                         </p>
                     </div>
@@ -133,7 +133,7 @@ export function FaceDataHealthCard() {
                 {!isRunning ? (
                     <button
                         onClick={start}
-                        className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg flex items-center gap-2 text-sm font-medium transition-colors"
+                        className="px-4 py-2 bg-accent hover:bg-accent-hover text-accent-contrast rounded-lg flex items-center gap-2 text-sm font-medium transition-colors"
                     >
                         ▶ Upgrade Missing
                     </button>
@@ -141,13 +141,13 @@ export function FaceDataHealthCard() {
                     <div className="flex gap-2">
                         <button
                             onClick={isPaused ? resume : pause}
-                            className="px-3 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg text-sm font-medium border border-gray-600"
+                            className="px-3 py-2 bg-surface-2 hover:bg-surface-3 text-text-primary rounded-lg text-sm font-medium border border-border-strong"
                         >
                             {isPaused ? 'Resume' : 'Pause'}
                         </button>
                         <button
                             onClick={stop}
-                            className="px-3 py-2 bg-red-900/40 hover:bg-red-900/60 text-red-200 rounded-lg text-sm font-medium border border-red-800/50"
+                            className="px-3 py-2 bg-danger/10 hover:bg-danger/15 text-danger rounded-lg text-sm font-medium border border-danger/50"
                         >
                             Cancel
                         </button>
@@ -165,18 +165,18 @@ export function FaceDataHealthCard() {
 
             {/* Processing status */}
             {isRunning && status && (
-                <div className="bg-black/30 rounded p-3">
+                <div className="bg-surface-0 rounded p-3">
                     <div className="flex justify-between text-sm mb-1">
-                        <span className={`text-indigo-400 ${isPaused ? '' : 'animate-pulse'}`}>
+                        <span className={`text-accent ${isPaused ? '' : 'animate-pulse'}`}>
                             {isPaused ? 'PAUSED' : 'Processing...'}
                         </span>
-                        <span className="text-white font-mono">
+                        <span className="text-text-primary font-mono">
                             {status.percentage}% ({status.processed} / {status.total})
                         </span>
                     </div>
-                    <div className="w-full bg-gray-700 rounded-full h-2">
+                    <div className="w-full bg-surface-2 rounded-full h-2">
                         <div
-                            className="bg-indigo-500 h-2 rounded-full transition-all duration-300"
+                            className="bg-accent h-2 rounded-full transition duration-300"
                             style={{ width: `${status.percentage}%` }}
                         />
                     </div>

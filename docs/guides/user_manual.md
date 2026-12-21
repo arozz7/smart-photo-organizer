@@ -8,6 +8,7 @@ Welcome to the **Smart Photo Organizer**! This guide will help you navigate the 
 
 When you first open the application, you'll need to tell it where to store its data and where your photos are.
 
+0.  **Choose a look (optional):** In **Settings > Appearance** pick **Graphite** (dark), **Sand** (light) or **Follow the system**. It applies at once and is remembered.
 1.  **Select Library Path:** Go to the **Settings** tab. Here you can choose a directory where the application will store its database, preview images, and AI indices. 
     > [!TIP]
     > Choose a drive with plenty of space if you have a large photo library, as preview images can take up significant storage over time.
@@ -87,7 +88,8 @@ The AI automatically detects faces during the scan. Your job is to give them nam
     - **Ungroup:** If a suggested group contains mixed faces, click the **"Ungroup"** button on the row to break it apart and return the faces to the "Unmatched" pool for individual sorting.
     - **Group by AI Suggestion:** Switch to this mode to have the AI automatically group faces by who it thinks they are.
         - **Smart Grouping:** The AI preserves coherent clusters (e.g., 50 faces from the same event) and tags the entire group with a suggestion (e.g., "Suggested: Mom").
-        - **Bulk Action:** Clicking "Accept" on a group assigns **all** faces in that cluster at once.
+        - **Bulk Action:** Clicking "Accept" on a group assigns **all** faces in that cluster at once. A group holds at most 30 faces, so every face can be looked at first.
+        - **When a group gets a name:** only when at least half of the faces checked (and at least three) point to the same person. The row shows how many ("12 of 20 faces checked match"). One lucky face no longer names a group; a group without agreement has no Accept button, so name its faces yourself or use Ungroup.
 ## ⚡ 4.1 High-Density Review UX (Power Users)
 When managing libraries with 10,000+ unnamed faces, use these tools to speed up your workflow:
 
@@ -101,13 +103,14 @@ When managing libraries with 10,000+ unnamed faces, use these tools to speed up 
 #### 🔍 Filtering & Searching
 *   **Progressive Loading:** Scroll down to the bottom of the list and click **"Show More"** to load the next 100 groups. This keeps the interface fast while managing massive datasets.
 *   **Cluster Size Filters:** Toggle buttons in the toolbar to focus on **Large (10+)**, **Medium (5-9)**, or **Small (2-4)** groups.
-*   **Find Ungroupable Faces:** A specialized tool to find faces that definitely *don't* belong to your current people.
+*   **Single faces:** Faces without a group are in **People > Edge Cases > Review > Single faces** (see below).
 *   **View Original Photo:** Hover over any face thumbnail — including ungrouped single faces — to reveal an eye icon button. Click it to open the full photo in the Photo Detail view.
 
 > [!IMPORTANT]
-> **Understanding Filters: Background vs. Ungroupable**
-> *   **Background Filter:** A "trash disposal" for mass noise. It finds people who only appear once or twice in your library (strangers in crowds, blurry background faces) so you can bulk-ignore them.
-> *   **Ungroupable Search:** A "sorting tool" to find potential new people. It looks for faces that have clear AI data but are far (distant) from your *Identified People*.
+> **Single faces (People > Edge Cases > Review > Single faces)**
+> One list of the faces that have no group: faces far from everyone you named, and faces the **background check** marks as *likely background* (they appear in few photos and look unlike every person you named). The likely-background faces come first, with a label. Click faces to select them, then **Name** or **Ignore**. The button **Ignore all likely background faces (N)** shows how many there are, a few of them, and asks before it ignores them all. Nothing is deleted: **Set aside > Ignored** lists them and **Restore** brings them back. The check takes a while, so it starts when you open this view and the button appears when it is done.
+>
+> **Automatic ignoring (Settings > Person Identification).** *Ignore likely background faces automatically* is **off** unless you turn it on. When on, it does what the button does once after each scan (and once when you turn it on), only while the app is otherwise idle, in small batches, and it stops when a scan starts. It never touches a face that has a person. These faces show in Set aside > Ignored as ignored by the background check, so you can look at them or restore them any time.
 
 ### 🧠 4.2 Automated Suggestions & Discoveries
 The app works in the background to organize your photos even when you aren't naming them.
@@ -154,6 +157,24 @@ Controls how internally consistent a group must be to survive. This catches "cha
 | **High (0.85–1.00)** | Loose — allows more spread within a group. Use if same-person groups are being over-split. |
 
 > If you see groups that contain faces of clearly different people, lower the Cluster Purity value and run Regroup again.
+
+#### Pose buttons (Review)
+The **All Poses / Frontal (up to 30°) / Profile (over 45°)** buttons above the groups narrow every group, and the Single Faces list, to faces of that head turn. A group then reads "N of M faces", and a group with no face of that turn is hidden. Select, Accept, Name and Ignore (and the A, N and X keys) act only on the faces you see. Under **Profile** the suggested name still comes from the whole group (its forward-facing faces), so Accept gives that name to the turned faces shown; Undo works as always. Faces between 30° and 45° show only under All Poses.
+
+#### Remove: not a face (Review and Check)
+**Ignore** hides a face but keeps its data. **Remove: not a face** (the bin icon on a group, **Remove Selected** above the groups, **Remove** in the selection bar) deletes the data of the faces for good; only the place of the box in the photo is kept, so a later scan does not find the same hand, flower or pattern again. The same button is in **People > Edge Cases > Check > Unsure detections**, **Pictures?** (faces in Review) and **Doubtful faces**. It asks first and says how many faces it will remove. **It cannot be undone**, so use Ignore for faces you might want back. A face that belongs to a person is never removed from Review or Check > Unsure detections; in Doubtful faces it is first taken out of its person and then removed.
+
+**Clean up ignored faces (Settings > Database Management).** Removes the data of faces you or the background check already ignored, so they stop taking space and showing up in searches. Tick *Ignored by you* and/or *Ignored by the background check* (the counts are shown), press **Remove ignored faces** and confirm. The app first makes a copy of your library in the `backups` folder (it needs free disk space about the size of the library; without it nothing is removed), then removes in batches and shows how many are done. **Stop** ends it after the batch in progress, and what was removed stays removed. Do not start it while the re-check of ignored faces is running; it will tell you. The faces of a person are never removed. You can run it again later.
+
+**Edge Cases has three tabs.** **Review** (faces that still need a name, with a switch between **Groups**, **Single faces** and **Turned faces**), **Check** (faces that may not be faces) and **Set aside** (faces you ignored or removed). **Turned faces** are faces seen from the side, with the person whose turned faces they resemble; the *Find profile views* button on a person's page opens it for that person.
+
+**Check (People > Edge Cases).** One tab for faces that may not be faces, with a switch between the reasons: **Unsure detections** (boxes the detector was unsure about), **Look like pictures** (a billboard, poster, framed photo or screen), **Doubtful, already named** (faces assigned to a person where the vision model finds no clear face) and **Whole groups** (see below). Each reason has its own list and buttons: **Keep** (it is a face), **Ignore** and **Remove: not a face** (it always asks first). The counts are shown on each choice and added up on the tab. Check also tells you how many faces Review leaves out while they are listed there.
+
+**Whole groups (Check > Whole groups).** Review groups where most faces look like non-faces, so you can deal with a whole group at once instead of one by one. A face looks like a non-face when the detector was unsure of it (below the cut-off of Unsure detections) or the vision check found no clear face; faces turned 45° or more never count, because real side views often look like that. A choice above the list sets how much of a group must look like that (50%, 65%, 80% or 100%; 80% is the start). Every face of a group is shown, so check them first. Select groups or faces, then press **Ignore** (hides them; undo it in Set aside > Ignored) or **Remove: not a face** (deletes their data for good; it asks first and says how many faces). The icons on a group do the same for that group. If the list says to open Review first, open Review > Groups so the groups are made, then come back. The count for this reason appears after you open it.
+
+**Set aside (People > Edge Cases).** One tab for the faces you threw out, with a switch between **Ignored** (faces you or the background check ignored; a choice above the list shows all of them, only the ones you ignored, or only the ones the background check rejected, each with its count; select and press **Restore Selected** to put them back in Review, or **Group Similar** to see them in groups) and **Removed** (below). The tab shows a dash for its count until you have opened it once.
+
+**Removed (Set aside > Removed).** Shows the faces removed as "not a face", cut from their photos again, with a count and a choice by who ignored them before (you or the background check). It is read only and the faces take part in no matching or searching. To bring faces back, select them and press **Restore**: the app deletes the removed record and scans its photo again; the face is found again with a new description and returns to Review (this takes a moment per photo, and runs in the background). The old description cannot come back.
 
 #### Advanced Options
 
@@ -401,6 +422,10 @@ Other Fine-Tuning controls:
 
 -   **Queue Management:** In the **Queues** tab, you can watch the AI working in real-time.
     -   **Manual Start:** The AI Queue starts in a **Paused** state to prevent slowing down your system on startup. Click **"Resume"** to begin processing pending tasks.
+    -   **Pause button (status bar):** pauses only the scan queue (photos waiting for AI analysis). Background jobs are not paused by it; set them under Settings > Database Management.
+    -   **Background work:** a card on the Queues tab lists each background job and its state (running, waiting for a scan, waiting until you are away, cannot run and why, off, or nothing to do).
+    -   **Turned faces (People > Edge Cases > Review):** its search for a likely person starts when you open it, so it shows a dash instead of a number until then; a dash is not a zero.
+    -   **Doubtful, already named (People > Edge Cases > Check):** the Head turn choice "Turned, assigned by grouping (review)" lists turned faces the grouping pass assigned earlier, for you to Keep, send back to suggestions, or mark Not a face.
 
 ---
 

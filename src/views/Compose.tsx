@@ -14,7 +14,7 @@ import {
     sortableKeyboardCoordinates,
     verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
-import { PlusIcon } from '@radix-ui/react-icons'
+import { PlusIcon } from 'lucide-react'
 import { useCompositor } from '../hooks/useCompositor'
 import { LayerSpec, LayerTransform } from '../types/compositor'
 import LayerRow from '../components/LayerRow'
@@ -221,17 +221,17 @@ export default function Compose() {
     // ---------------------------------------------------------------------------
 
     return (
-        <div className="h-full flex flex-col bg-gray-900 text-gray-100 overflow-hidden">
+        <div className="h-full flex flex-col bg-surface-0 text-text-primary overflow-hidden">
 
             {/* Header */}
-            <div className="flex items-center gap-4 px-6 py-3 border-b border-gray-700 flex-shrink-0">
-                <h1 className="text-lg font-semibold text-white">Compositing Workspace</h1>
-                <span className="text-xs text-gray-500">
+            <div className="flex items-center gap-4 px-6 py-3 border-b border-border flex-shrink-0">
+                <h1 className="text-lg font-semibold text-text-primary">Compositing Workspace</h1>
+                <span className="text-xs text-text-tertiary">
                     Canvas {state.canvasWidth} × {state.canvasHeight}px
                 </span>
                 <button
                     onClick={() => navigate('/create')}
-                    className="ml-auto text-xs text-gray-400 hover:text-white transition-colors"
+                    className="ml-auto text-xs text-text-secondary hover:text-text-primary transition-colors"
                 >
                     ← Creative Tools
                 </button>
@@ -241,12 +241,12 @@ export default function Compose() {
             <div className="flex-1 flex min-h-0 overflow-hidden">
 
                 {/* Canvas preview */}
-                <div className="flex-[3] flex flex-col min-h-0 border-r border-gray-700">
-                    <div className="flex-1 flex items-center justify-center bg-gray-950 relative overflow-hidden">
+                <div className="flex-[3] flex flex-col min-h-0 border-r border-border">
+                    <div className="flex-1 flex items-center justify-center bg-surface-0 relative overflow-hidden">
 
                         {state.isCompositing && (
-                            <div className="absolute inset-0 flex items-center justify-center bg-black/50 z-10">
-                                <span className="text-white text-sm">Compositing…</span>
+                            <div className="absolute inset-0 flex items-center justify-center bg-scrim z-10">
+                                <span className="text-text-primary text-sm">Compositing…</span>
                             </div>
                         )}
 
@@ -278,12 +278,12 @@ export default function Compose() {
                                 </div>
                             </div>
                         ) : (
-                            <div className="flex flex-col items-center gap-3 text-gray-600">
+                            <div className="flex flex-col items-center gap-3 text-text-tertiary">
                                 <div className="text-5xl">🎨</div>
                                 <p className="text-sm">Add a layer to begin compositing</p>
                                 <button
                                     onClick={() => setPickerOpen(true)}
-                                    className="mt-2 flex items-center gap-2 px-4 py-2 rounded-md bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium transition-colors"
+                                    className="mt-2 flex items-center gap-2 px-4 py-2 rounded-md bg-accent hover:bg-accent-hover text-accent-contrast text-sm font-medium transition-colors"
                                 >
                                     <PlusIcon className="w-4 h-4" />
                                     Add from Library
@@ -292,7 +292,7 @@ export default function Compose() {
                         )}
 
                         {state.error && (
-                            <div className="absolute bottom-4 left-4 right-4 px-3 py-2 rounded-md bg-red-900/80 border border-red-700 text-red-300 text-sm">
+                            <div className="absolute bottom-4 left-4 right-4 px-3 py-2 rounded-md bg-danger/10 border border-danger text-danger text-sm">
                                 {state.error}
                             </div>
                         )}
@@ -300,11 +300,11 @@ export default function Compose() {
 
                     {/* Canvas footer actions */}
                     {state.resultB64 && (
-                        <div className="flex items-center gap-3 px-4 py-2 border-t border-gray-700 bg-gray-800/60 flex-shrink-0">
+                        <div className="flex items-center gap-3 px-4 py-2 border-t border-border bg-surface-1/60 flex-shrink-0">
                             <a
                                 href={`data:image/png;base64,${state.resultB64}`}
                                 download="composition.png"
-                                className="px-3 py-1.5 rounded-md text-sm font-medium bg-indigo-600 hover:bg-indigo-500 text-white transition-colors"
+                                className="px-3 py-1.5 rounded-md text-sm font-medium bg-accent hover:bg-accent-hover text-accent-contrast transition-colors"
                             >
                                 ↓ Download PNG
                             </a>
@@ -315,7 +315,7 @@ export default function Compose() {
                                         await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
                                     } catch { /* non-critical */ }
                                 }}
-                                className="px-3 py-1.5 rounded-md text-sm bg-gray-700 hover:bg-gray-600 text-white transition-colors"
+                                className="px-3 py-1.5 rounded-md text-sm bg-surface-2 hover:bg-surface-3 text-text-primary transition-colors"
                             >
                                 Copy to Clipboard
                             </button>
@@ -327,15 +327,15 @@ export default function Compose() {
                 <div className="flex-[2] flex flex-col min-h-0 min-w-[280px] max-w-[360px]">
 
                     {/* Tab bar */}
-                    <div className="flex border-b border-gray-700 bg-gray-800/60 flex-shrink-0">
+                    <div className="flex border-b border-border bg-surface-1/60 flex-shrink-0">
                         {(['layers', 'adjustments'] as const).map(tab => (
                             <button
                                 key={tab}
                                 onClick={() => setActiveTab(tab)}
                                 className={`flex-1 py-2 text-xs font-semibold uppercase tracking-wider transition-colors ${
                                     activeTab === tab
-                                        ? 'text-indigo-400 border-b-2 border-indigo-500'
-                                        : 'text-gray-500 hover:text-gray-300'
+                                        ? 'text-accent border-b-2 border-accent'
+                                        : 'text-text-tertiary hover:text-text-secondary'
                                 }`}
                             >
                                 {tab === 'layers' ? `Layers (${state.layers.length})` : 'Adjustments'}
@@ -345,7 +345,7 @@ export default function Compose() {
                             <button
                                 onClick={() => setPickerOpen(true)}
                                 disabled={loadingLayer}
-                                className="flex items-center gap-1 px-2.5 py-2 text-xs font-medium bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-white transition-colors flex-shrink-0"
+                                className="flex items-center gap-1 px-2.5 py-2 text-xs font-medium bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed text-accent-contrast transition-colors flex-shrink-0"
                                 aria-label="Add layer from library"
                             >
                                 <PlusIcon className="w-3.5 h-3.5" />
@@ -359,7 +359,7 @@ export default function Compose() {
                         <>
                             <div className="flex-1 overflow-y-auto p-3 space-y-2">
                                 {state.layers.length === 0 ? (
-                                    <div className="flex flex-col items-center justify-center h-full gap-2 text-gray-600">
+                                    <div className="flex flex-col items-center justify-center h-full gap-2 text-text-tertiary">
                                         <div className="text-3xl">📋</div>
                                         <p className="text-xs text-center">
                                             No layers yet.<br />Pick a photo from Library or send a segment from Creative Tools.
@@ -390,8 +390,8 @@ export default function Compose() {
                                 )}
                             </div>
                             {state.layers.length > 0 && (
-                                <div className="px-4 py-2 border-t border-gray-700 flex-shrink-0">
-                                    <p className="text-xs text-gray-600">
+                                <div className="px-4 py-2 border-t border-border flex-shrink-0">
+                                    <p className="text-xs text-text-tertiary">
                                         Higher layers render on top · drag to reorder · click to select for adjustments
                                     </p>
                                 </div>
@@ -405,7 +405,7 @@ export default function Compose() {
                         return (
                             <div className="flex-1 overflow-y-auto">
                                 {!activeLayerId ? (
-                                    <div className="flex flex-col items-center justify-center h-full gap-2 text-gray-600 px-4">
+                                    <div className="flex flex-col items-center justify-center h-full gap-2 text-text-tertiary px-4">
                                         <p className="text-xs text-center">
                                             Select a layer in the Layers tab to apply adjustments.
                                         </p>

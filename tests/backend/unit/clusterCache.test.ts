@@ -16,6 +16,18 @@ describe('ClusterCache', () => {
         expect(new ClusterCache(memoryStore()).lookup([1, 2, 3], KEY)).toBeNull();
     });
 
+    it('shows the remembered groups without asking for them again, as a copy, and nothing before any were remembered', () => {
+        const cache = new ClusterCache(memoryStore());
+        expect(cache.groups()).toBeNull();
+
+        cache.remember([1, 2, 3, 4, 5, 6, 7], KEY, result);
+        const shown = cache.groups()!;
+        shown.clusters[0].push(99);
+
+        expect(shown.singles).toEqual([6, 7]);
+        expect(cache.groups()!.clusters).toEqual([[1, 2, 3], [4, 5]]);
+    });
+
     it('gives back the remembered clusters for the same faces and options', () => {
         const cache = new ClusterCache(memoryStore());
         cache.remember([1, 2, 3, 4, 5, 6, 7], KEY, result);

@@ -75,13 +75,20 @@ function parseBox(json: string | null): DoubtfulTile['box'] {
     }
 }
 
-/** Which head turns the list shows: faces turned less than TURN_LIMIT degrees (or with no angle), faces turned at least that far, or all. */
-export type TurnFilter = 'frontal' | 'turned' | 'all';
+/**
+ * Which head turns the list shows: faces turned less than TURN_LIMIT degrees (or with no angle), faces turned at least that far, or all.
+ * 'grouped-turned' is a review of its own: turned faces the grouping pass assigned (and confirmed) before turned faces were left out of
+ * suggestions. They are listed whatever the model scored them, so the caller passes a cut-off below every score.
+ */
+export type TurnFilter = 'frontal' | 'turned' | 'all' | 'grouped-turned';
+/** The assignment source the grouping pass wrote (it is the only route that confirmed faces from turned suggestions). */
+const GROUPING_SOURCE = 'auto_suggestion';
 export const TURN_LIMIT_DEGREES = 45;
 
 function turnClause(turn: TurnFilter): string {
     if (turn === 'frontal') return `AND (f.pose_yaw IS NULL OR ABS(f.pose_yaw) < ${TURN_LIMIT_DEGREES})`;
     if (turn === 'turned') return `AND ABS(f.pose_yaw) >= ${TURN_LIMIT_DEGREES}`;
+    if (turn === 'grouped-turned') return `AND f.assignment_source = '${GROUPING_SOURCE}' AND ABS(f.pose_yaw) >= ${TURN_LIMIT_DEGREES}`;
     return '';
 }
 

@@ -41,12 +41,6 @@ export class DuplicateGroupRepository {
         ).get(id) as DuplicateGroup | undefined;
     }
 
-    static getPendingGroups(): DuplicateGroup[] {
-        return getDB().prepare(
-            `SELECT * FROM duplicate_groups WHERE status = 'pending' ORDER BY created_at DESC`
-        ).all() as DuplicateGroup[];
-    }
-
     static getGroupsWithPhotos(
         status: DuplicateGroupStatus = 'pending',
         limit = 50,
@@ -116,11 +110,5 @@ export class DuplicateGroupRepository {
             HAVING cnt = ?
         `).get(...photoIds, photoIds.length) as { duplicate_group_id: number } | undefined;
         return row?.duplicate_group_id ?? null;
-    }
-
-    static deleteGroup(groupId: number) {
-        // Unlink photos first (ON DELETE SET NULL handles it, but explicit is safer)
-        getDB().prepare('UPDATE photos SET duplicate_group_id = NULL WHERE duplicate_group_id = ?').run(groupId);
-        getDB().prepare('DELETE FROM duplicate_groups WHERE id = ?').run(groupId);
     }
 }

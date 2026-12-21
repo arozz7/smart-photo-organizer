@@ -23,7 +23,6 @@ interface QueueConfig {
 
 interface AIContextType {
     isModelLoading: boolean;
-    isModelReady: boolean;
     isProcessing: boolean; // Exposed status
     processingQueue: any[];
     addToQueue: (photos: any[], autoStart?: boolean) => void;
@@ -42,8 +41,6 @@ interface AIContextType {
     calculatingBlur: boolean;
     blurProgress: { current: number; total: number };
     calculateBlurScores: () => Promise<void>;
-    // Clustering
-    clusterFaces: (faceIds?: number[]) => Promise<{ success: boolean; clusters?: number[][]; error?: any }>;
     // System Status
     systemStatus: SystemStatus | null;
     fetchSystemStatus: () => Promise<void>;
@@ -60,7 +57,6 @@ interface AIContextType {
 
 const AIContext = createContext<AIContextType>({
     isModelLoading: false,
-    isModelReady: false, // Always true now as Python is managed by Main
     isProcessing: false,
     processingQueue: [],
     addToQueue: () => { },
@@ -76,7 +72,6 @@ const AIContext = createContext<AIContextType>({
     calculatingBlur: false,
     blurProgress: { current: 0, total: 0 },
     calculateBlurScores: async () => { },
-    clusterFaces: async () => ({ success: false }),
     systemStatus: null,
     fetchSystemStatus: async () => { },
     aiMode: 'UNKNOWN',
@@ -96,7 +91,6 @@ export const AIProvider: React.FC<{ children: React.ReactNode }> = ({ children }
     const { showAlert } = useAlert();
     const { addToast } = useToast();
     const [isModelLoading] = useState(false);
-    const [isModelReady] = useState(true);
 
     const [processingQueue, setProcessingQueue] = useState<any[]>([]);
     const [isProcessing, setIsProcessing] = useState(false);
@@ -277,17 +271,6 @@ export const AIProvider: React.FC<{ children: React.ReactNode }> = ({ children }
         } finally {
             setCalculatingBlur(false);
             setBlurProgress({ current: 0, total: 0 });
-        }
-    };
-
-    const clusterFaces = async (faceIds?: number[]) => {
-        try {
-            // @ts-ignore
-            const res = await window.ipcRenderer.invoke('ai:clusterFaces', { faceIds });
-            return res;
-        } catch (e) {
-            console.error("Cluster Faces Error:", e);
-            return { success: false, error: e };
         }
     };
 
@@ -788,7 +771,6 @@ export const AIProvider: React.FC<{ children: React.ReactNode }> = ({ children }
     return (
         <AIContext.Provider value={{
             isModelLoading,
-            isModelReady,
             processingQueue,
             addToQueue,
             clearQueue,
@@ -803,7 +785,6 @@ export const AIProvider: React.FC<{ children: React.ReactNode }> = ({ children }
             calculatingBlur,
             blurProgress,
             calculateBlurScores,
-            clusterFaces,
             systemStatus,
             fetchSystemStatus,
             aiMode,

@@ -1,12 +1,5 @@
 export { ConfigService } from './core/services/ConfigService';
-import { ConfigService, AISettings } from './core/services/ConfigService';
-
-// Re-export Schema for compatibility if needed
-export type StoreSchema = {
-    aiSettings: AISettings;
-    libraryPath: string;
-    windowBounds: any;
-}
+import { ConfigService } from './core/services/ConfigService';
 
 export function getAISettings() {
     return ConfigService.getAISettings();

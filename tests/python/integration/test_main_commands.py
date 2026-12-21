@@ -45,30 +45,7 @@ def test_ping_reports_a_real_ai_mode_even_before_any_photo_was_processed(mocker)
 
     assert response["aiMode"] in ("GPU", "CPU", "SAFE_MODE")
 
-def test_health_check_command(mock_ai_modules):
-    cmd = {"type": "health_check", "payload": {}}
-    response = main.handle_command(cmd)
-    
-    assert response["type"] == "health_check"
-    assert response["status"] == "ok"
-    assert "models" in response
-    assert "insightface" in response
 
-def test_add_to_index_delegation(mocker):
-    mock_add = mocker.patch('facelib.vector_store.add_vectors', return_value=5)
-    
-    cmd = {
-        "type": "add_to_index",
-        "payload": {
-            "vectors": [[0.1]*512]*5,
-            "ids": [1, 2, 3, 4, 5]
-        }
-    }
-    response = main.handle_command(cmd)
-    
-    assert response["success"] is True
-    assert response["count"] == 5
-    mock_add.assert_called_once()
 
 def test_analyze_image_mocked(mocker, mock_ai_modules):
     # Mock image loading

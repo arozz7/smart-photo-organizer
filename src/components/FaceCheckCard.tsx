@@ -25,16 +25,16 @@ export function FaceCheckCard({ title, description, noun, channelPrefix }: FaceC
     const percent = status && status.candidates > 0 ? Math.min(100, Math.round((checked / status.candidates) * 100)) : 0
 
     return (
-        <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700">
+        <div className="bg-surface-1/50 rounded-lg p-4 border border-border">
             <div className="flex items-center justify-between gap-4 mb-3 flex-wrap">
                 <div className="max-w-xl">
-                    <h3 className="font-medium text-white">{title}</h3>
-                    <p className="text-sm text-gray-400">{description}</p>
+                    <h3 className="font-medium text-text-primary">{title}</h3>
+                    <p className="text-sm text-text-secondary">{description}</p>
                 </div>
                 <button
                     onClick={() => void runNow()}
                     disabled={!status || status.state === 'scoring' || status.remaining === 0}
-                    className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white rounded-lg text-sm font-medium transition-colors whitespace-nowrap"
+                    className="px-4 py-2 bg-accent hover:bg-accent-hover disabled:opacity-50 text-accent-contrast rounded-lg text-sm font-medium transition-colors whitespace-nowrap"
                 >
                     {status?.state === 'scoring' ? 'Checking...' : 'Run now'}
                 </button>
@@ -44,18 +44,18 @@ export function FaceCheckCard({ title, description, noun, channelPrefix }: FaceC
 
             {status && status.candidates > 0 && (
                 <div className="mb-3">
-                    <div className="h-2 bg-black/30 rounded overflow-hidden">
-                        <div className="h-full bg-indigo-500 transition-all" style={{ width: `${percent}%` }} />
+                    <div className="h-2 bg-surface-3 rounded overflow-hidden">
+                        <div className="h-full bg-accent transition" style={{ width: `${percent}%` }} />
                     </div>
-                    <p className="text-sm text-indigo-300 mt-1">
+                    <p className="text-sm text-accent mt-1">
                         {checked.toLocaleString()} of {status.candidates.toLocaleString()} {noun}s checked
                         {status.failed > 0 ? ` (${status.failed.toLocaleString()} could not be read)` : ''}.
                     </p>
                 </div>
             )}
 
-            {status && <p className="text-xs text-gray-400">{describeState(status, noun)}</p>}
-            {message && <p className="text-sm text-amber-300 mt-2">{message}</p>}
+            {status && <p className="text-xs text-text-secondary">{describeState(status, noun)}</p>}
+            {message && <p className="text-sm text-warning mt-2">{message}</p>}
         </div>
     )
 }

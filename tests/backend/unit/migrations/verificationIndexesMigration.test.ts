@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import Database from 'better-sqlite3';
 import { verificationIndexesMigration } from '../../../../electron/data/migrations/006_verificationIndexes';
 import { MIGRATIONS } from '../../../../electron/data/migrations';
-import { SUSPECT_COUNT_SQL, SUSPECT_LIST_SQL, ORPHAN_COUNT_SQL, ORPHAN_LIST_SQL } from '../../../../electron/data/repositories/verificationQueries';
+import { SUSPECT_COUNT_SQL, SUSPECT_LIST_SQL, ORPHAN_LIST_SQL } from '../../../../electron/data/repositories/verificationQueries';
 
 /** The columns these queries read, as in the real library. */
 function createLibrary(): Database.Database {
@@ -35,7 +35,6 @@ describe('006_verificationIndexes migration', () => {
     it.each([
         ['counting suspect faces', SUSPECT_COUNT_SQL, 'idx_faces_suspect'],
         ['listing suspect faces', SUSPECT_LIST_SQL, 'idx_faces_suspect'],
-        ['counting orphaned faces', ORPHAN_COUNT_SQL, 'idx_faces_orphan'],
         ['listing orphaned faces', ORPHAN_LIST_SQL, 'idx_faces_orphan'],
     ])('makes %s use its index instead of reading every face', (_name, sql, index) => {
         verificationIndexesMigration.up(db);
@@ -55,14 +54,14 @@ describe('006_verificationIndexes migration', () => {
                 (6, 1, 'human', 0, 'unknown', NULL);
             UPDATE faces SET person_id = 9 WHERE id = 5;
         `);
-        const before = [SUSPECT_COUNT_SQL, ORPHAN_COUNT_SQL].map(sql => db.prepare(sql).get());
+        const before = [SUSPECT_COUNT_SQL].map(sql => db.prepare(sql).get());
         const beforeLists = [SUSPECT_LIST_SQL, ORPHAN_LIST_SQL].map(sql => db.prepare(sql).all(10));
 
         verificationIndexesMigration.up(db);
 
-        expect([SUSPECT_COUNT_SQL, ORPHAN_COUNT_SQL].map(sql => db.prepare(sql).get())).toEqual(before);
+        expect([SUSPECT_COUNT_SQL].map(sql => db.prepare(sql).get())).toEqual(before);
         expect([SUSPECT_LIST_SQL, ORPHAN_LIST_SQL].map(sql => db.prepare(sql).all(10))).toEqual(beforeLists);
-        expect(before).toEqual([{ count: 2 }, { count: 1 }]);
+        expect(before).toEqual([{ count: 2 }]);
     });
 
     it('no longer asks about an uncertain face the check has already answered "no" for', () => {

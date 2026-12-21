@@ -1,5 +1,8 @@
 import { ClusterCache, clusterOptionsKey, type ClusterOptions } from './clusterCache';
 
+/** Largest group Review Needed shows; a bigger one is split. Small enough to look at every face before naming the group. */
+export const REVIEW_GROUP_MAX_SIZE = 30;
+
 export type ClusterParams = ClusterOptions;
 
 export interface ClusterFace {

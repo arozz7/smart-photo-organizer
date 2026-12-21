@@ -1,10 +1,7 @@
 import { useState, useRef } from 'react'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import {
-    EyeOpenIcon, EyeNoneIcon, TrashIcon, ArrowUpIcon,
-    ArrowDownIcon, DragHandleDots2Icon,
-} from '@radix-ui/react-icons'
+import { ArrowDownIcon, ArrowUpIcon, EyeIcon, EyeOffIcon, GripVerticalIcon, Trash2Icon } from 'lucide-react'
 import { LayerSpec } from '../types/compositor'
 
 interface Props {
@@ -62,36 +59,36 @@ export default function LayerRow({
             onClick={onSelect}
             className={`flex items-center gap-2 px-3 py-2 rounded-md border transition-colors ${
                 isActive
-                    ? 'bg-gray-800 border-indigo-500'
+                    ? 'bg-surface-1 border-accent'
                     : isBackground
-                        ? 'bg-gray-800 border-gray-600'
-                        : 'bg-gray-750 border-gray-700 hover:border-gray-600'
+                        ? 'bg-surface-1 border-border-strong'
+                        : 'bg-surface-3 border-border hover:border-border-strong'
             } ${onSelect ? 'cursor-pointer' : ''}`}
         >
             {/* Drag Handle */}
             <button
                 {...attributes}
                 {...listeners}
-                className="text-gray-500 hover:text-gray-300 cursor-grab active:cursor-grabbing touch-none flex-shrink-0"
+                className="text-text-tertiary hover:text-text-secondary cursor-grab active:cursor-grabbing touch-none flex-shrink-0"
                 title="Drag to reorder"
                 aria-label="Drag layer to reorder"
             >
-                <DragHandleDots2Icon className="w-4 h-4" />
+                <GripVerticalIcon className="w-4 h-4" />
             </button>
 
             {/* Visibility Toggle */}
             <button
                 onClick={() => onUpdate({ visible: !layer.visible })}
                 className={`flex-shrink-0 transition-colors ${
-                    layer.visible ? 'text-gray-300 hover:text-white' : 'text-gray-600 hover:text-gray-400'
+                    layer.visible ? 'text-text-secondary hover:text-text-primary' : 'text-text-tertiary hover:text-text-secondary'
                 }`}
                 title={layer.visible ? 'Hide layer' : 'Show layer'}
                 aria-label={layer.visible ? 'Hide layer' : 'Show layer'}
             >
                 {layer.visible ? (
-                    <EyeOpenIcon className="w-4 h-4" />
+                    <EyeIcon className="w-4 h-4" />
                 ) : (
-                    <EyeNoneIcon className="w-4 h-4" />
+                    <EyeOffIcon className="w-4 h-4" />
                 )}
             </button>
 
@@ -108,19 +105,19 @@ export default function LayerRow({
                             if (e.key === 'Enter') handleNameSubmit()
                             if (e.key === 'Escape') { setEditing(false); setDraftName(layer.name) }
                         }}
-                        className="w-full bg-gray-900 border border-indigo-500 rounded px-1.5 py-0.5 text-xs text-white focus:outline-none"
+                        className="w-full bg-surface-0 border border-accent rounded px-1.5 py-0.5 text-xs text-text-primary focus:outline-none"
                         autoFocus
                         aria-label="Layer name"
                     />
                 ) : (
                     <button
                         onClick={() => { setEditing(true); setDraftName(layer.name) }}
-                        className="w-full text-left text-xs text-gray-200 truncate hover:text-white transition-colors"
+                        className="w-full text-left text-xs text-text-primary truncate hover:text-text-primary transition-colors"
                         title={`Click to rename: ${layer.name}`}
                         aria-label={`Layer name: ${layer.name}. Click to rename.`}
                     >
                         {isBackground && (
-                            <span className="text-gray-500 mr-1">[BG]</span>
+                            <span className="text-text-tertiary mr-1">[BG]</span>
                         )}
                         {layer.name}
                     </button>
@@ -136,10 +133,10 @@ export default function LayerRow({
                     step={0.05}
                     value={layer.opacity}
                     onChange={e => onUpdate({ opacity: Number(e.target.value) })}
-                    className="w-14 accent-indigo-500"
+                    className="w-14 accent-accent"
                     aria-label={`Layer opacity: ${Math.round(layer.opacity * 100)}%`}
                 />
-                <span className="text-xs text-gray-400 w-7 tabular-nums text-right">
+                <span className="text-xs text-text-secondary w-7 tabular-nums text-right">
                     {Math.round(layer.opacity * 100)}%
                 </span>
             </div>
@@ -147,7 +144,7 @@ export default function LayerRow({
             {/* Z-order quick actions */}
             <button
                 onClick={onBringToFront}
-                className="flex-shrink-0 text-gray-500 hover:text-indigo-300 transition-colors"
+                className="flex-shrink-0 text-text-tertiary hover:text-accent transition-colors"
                 title="Bring to front"
                 aria-label="Bring layer to front"
             >
@@ -156,7 +153,7 @@ export default function LayerRow({
             <button
                 onClick={onSendToBack}
                 disabled={isBackground}
-                className="flex-shrink-0 text-gray-500 hover:text-indigo-300 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                className="flex-shrink-0 text-text-tertiary hover:text-accent disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                 title="Send to back"
                 aria-label="Send layer to back"
             >
@@ -167,11 +164,11 @@ export default function LayerRow({
             <button
                 onClick={onRemove}
                 disabled={isBackground}
-                className="flex-shrink-0 text-gray-600 hover:text-red-400 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                className="flex-shrink-0 text-text-tertiary hover:text-danger disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                 title={isBackground ? 'Background layer cannot be deleted' : 'Remove layer'}
                 aria-label={isBackground ? 'Background layer cannot be deleted' : 'Remove layer'}
             >
-                <TrashIcon className="w-4 h-4" />
+                <Trash2Icon className="w-4 h-4" />
             </button>
         </div>
     )

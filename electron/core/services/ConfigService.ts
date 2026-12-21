@@ -1,3 +1,4 @@
+import { parseAppearance, type Appearance } from './appearance';
 import { app } from 'electron';
 import path from 'node:path';
 import * as fs from 'node:fs';
@@ -70,11 +71,13 @@ export interface AdvancedFaceConfig {
     strictFalsePositiveMode?: boolean; // Default false
 }
 
+/** The main window's normal (not maximised) size and position, and whether it was maximised. Without a position the system places it. */
 export interface WindowBounds {
     width: number;
     height: number;
-    x: number;
-    y: number;
+    x?: number;
+    y?: number;
+    maximized?: boolean;
 }
 
 export interface QueueConfig {
@@ -108,6 +111,8 @@ export interface SmartIgnoreSettings {
     lowQualityThresholdBoost: number;
     /** Faces farther than this L2 distance from any named person go to Ungroupable. Default: 1.0 */
     ungroupableDistanceThreshold: number;
+    /** Ignore the faces the background check marks as likely background, by itself after a scan. Default: off */
+    autoIgnoreBackgroundFaces: boolean;
 }
 
 export interface DashboardWidgetConfig {
@@ -141,6 +146,8 @@ export interface AppConfig {
     sendTo?: Partial<SendToSettings>;
     /** Where the folder and file pickers last succeeded; see pickerFolders.ts. Missing means the OS default. */
     lastPickerFolders?: PickerFolders;
+    /** The look of the app: 'graphite', 'sand' or 'system'; see appearance.ts. Missing means Graphite. */
+    appearance?: string;
 }
 
 // Default Config
@@ -176,7 +183,7 @@ export const DEFAULT_CONFIG: AppConfig = {
         autoAssignThreshold: 0.7,       // Scan-time auto-assign distance (what the code already fell back to)
         reviewThreshold: 0.9            // Scan-time review tier distance (what the code already fell back to)
     },
-    windowBounds: { width: 1200, height: 800, x: 0, y: 0 },
+    windowBounds: { width: 1200, height: 800 },
     firstRun: true,
     queue: { batchSize: 0, cooldownSeconds: 60 },
     smartIgnore: {
@@ -191,7 +198,8 @@ export const DEFAULT_CONFIG: AppConfig = {
         maxSamplesPerPerson: 50,
         enableQualityAdjustedThresholds: true,
         lowQualityThresholdBoost: 0.15,
-        ungroupableDistanceThreshold: 1.0
+        ungroupableDistanceThreshold: 1.0,
+        autoIgnoreBackgroundFaces: false
     },
     dashboard: {
         widgets: [
@@ -323,6 +331,14 @@ export class ConfigService {
     }
 
     // Legacy Helpers
+    static getAppearance(): Appearance { return parseAppearance(this.getSettings().appearance); }
+
+    static setAppearance(appearance: Appearance) {
+        this.load();
+        this.config.appearance = appearance;
+        this.save();
+    }
+
     static getAISettings(): AISettings { return this.getSettings().aiSettings; }
 
     static setAISettings(settings: Partial<AISettings>) {

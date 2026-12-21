@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { GearIcon } from '@radix-ui/react-icons'
+import { SettingsIcon } from 'lucide-react'
 import { useDashboard } from '../context/DashboardContext'
 import WidgetGrid from '../components/dashboard/WidgetGrid'
 import WidgetCustomizationModal from '../components/dashboard/WidgetCustomizationModal'
@@ -29,25 +29,25 @@ export default function Home() {
     };
 
     return (
-        <div className="flex flex-col h-full bg-gray-900">
+        <div className="flex flex-col h-full bg-surface-0">
             {/* Header */}
-            <header className="h-14 border-b border-gray-700 flex items-center px-6 bg-gray-800/50 backdrop-blur shrink-0">
+            <header className="h-14 border-b border-border flex items-center px-6 bg-surface-1/50 backdrop-blur shrink-0">
                 <div>
-                    <h2 className="text-lg font-semibold text-white">Home</h2>
+                    <h2 className="text-lg font-semibold text-text-primary">Home</h2>
                 </div>
-                <span className="ml-3 text-sm text-gray-400">{dateString}</span>
+                <span className="ml-3 text-sm text-text-secondary">{dateString}</span>
                 <div className="ml-auto flex items-center gap-2">
                     <button
                         onClick={() => setCustomizeOpen(true)}
-                        className="p-2 rounded-md text-gray-400 hover:text-white hover:bg-gray-700 transition-colors"
+                        className="p-2 rounded-md text-text-secondary hover:text-text-primary hover:bg-surface-3 transition-colors"
                         title="Customize dashboard"
                     >
-                        <GearIcon className="w-4 h-4" />
+                        <SettingsIcon className="w-4 h-4" />
                     </button>
                     <button
                         onClick={refresh}
                         disabled={loading}
-                        className="text-sm text-gray-400 hover:text-white transition-colors disabled:opacity-50"
+                        className="text-sm text-text-secondary hover:text-text-primary transition-colors disabled:opacity-50"
                     >
                         {loading ? 'Refreshing...' : 'Refresh'}
                     </button>
@@ -58,7 +58,7 @@ export default function Home() {
             <div className="flex-1 overflow-auto p-6">
                 {loading && !loaded ? (
                     <div className="flex items-center justify-center h-full">
-                        <div className="text-gray-500 text-sm">Loading dashboard...</div>
+                        <div className="text-text-tertiary text-sm">Loading dashboard...</div>
                     </div>
                 ) : (
                     <WidgetGrid />

@@ -31,14 +31,6 @@ DEFAULT_MODULES = ['detection', 'recognition', 'landmark_3d_68', 'genderage']
 DET_THRESH = 0.7 # Increased further to eliminate background noise (windows/patterns)
 NMS_THRESH = 0.65 # High overlap allowed
 
-def clear_model_cache():
-    """Clear the model cache to free VRAM"""
-    global APP_CACHE, app
-    logger.info(f"Clearing model cache ({len(APP_CACHE)} items)...")
-    APP_CACHE.clear()
-    app = None
-    import gc
-    gc.collect()
 
 def init_insightface(providers=None, ctx_id=0, allowed_modules=None, det_size=(1280, 1280), det_thresh=None, nms_thresh=None):
     global app, AI_MODE, CURRENT_PROVIDERS, ALLOWED_MODULES, APP_CACHE
@@ -160,25 +152,6 @@ def get_ai_mode() -> str:
         return "CPU"
 
 
-def calculate_mean_embedding(descriptors):
-    """
-    Calculates the mean embedding from a list of descriptors.
-    descriptors: List of 512-d lists or numpy arrays.
-    Returns: 512-d list (mean vector).
-    """
-    if not descriptors:
-        return []
-    
-    # Convert to numpy array for easy mean calc
-    arr = np.array(descriptors)
-    mean_vec = np.mean(arr, axis=0)
-    
-    # Normalize
-    norm = np.linalg.norm(mean_vec)
-    if norm > 0:
-        mean_vec = mean_vec / norm
-        
-    return mean_vec.tolist()
 
 def split_oversized_cluster(cluster_ids, X_normalized, id_to_idx, max_size=25):
     """

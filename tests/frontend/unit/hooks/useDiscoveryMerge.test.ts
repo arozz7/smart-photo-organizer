@@ -77,7 +77,7 @@ describe('useDiscoveryMerge', () => {
         // Group A has 4 faces total. Max size 3.
         // Should split into [Bucket 1 (2 faces)] + [Bucket 2 (2 faces)] -> Wait.
         // Merge logic: Bucket 1 (2) + Bucket 2 (2) = 4 > 3? 
-        // Logic in useMergedBuckets:
+        // Merge logic:
         // if (current + next <= max) merge; else push current, start new.
         // 2 + 2 = 4 > 3. So they will NOT merge.
 

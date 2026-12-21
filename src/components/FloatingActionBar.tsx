@@ -10,8 +10,8 @@ export function FloatingActionBar({ selectedCount, onClearSelection, children }:
     if (selectedCount === 0) return null;
 
     return (
-        <div className="fixed bottom-10 left-1/2 -translate-x-1/2 bg-gray-900/95 border border-gray-700 shadow-2xl rounded-full px-6 py-3 flex items-center gap-4 z-sticky animate-in slide-in-from-bottom-4 fade-in duration-200 backdrop-blur-md">
-            <div className="text-sm font-medium text-white border-r border-gray-700 pr-4 whitespace-nowrap">
+        <div className="fixed bottom-10 left-1/2 -translate-x-1/2 bg-surface-0/95 border border-border shadow-2xl rounded-full px-6 py-3 flex items-center gap-4 z-sticky animate-in slide-in-from-bottom-4 fade-in duration-200 backdrop-blur-md">
+            <div className="text-sm font-medium text-text-primary border-r border-border pr-4 whitespace-nowrap">
                 {selectedCount} selected
             </div>
 
@@ -19,10 +19,10 @@ export function FloatingActionBar({ selectedCount, onClearSelection, children }:
                 {children}
             </div>
 
-            <div className="border-l border-gray-700 pl-4">
+            <div className="border-l border-border pl-4">
                 <button
                     onClick={onClearSelection}
-                    className="text-xs text-gray-400 hover:text-gray-200 transition-colors whitespace-nowrap"
+                    className="text-xs text-text-secondary hover:text-text-primary transition-colors whitespace-nowrap"
                 >
                     Cancel
                 </button>
@@ -49,10 +49,10 @@ export function FloatingActionButton({
     loading
 }: ActionButtonProps) {
     const variants = {
-        default: 'text-indigo-400 hover:text-indigo-300',
-        primary: 'text-indigo-400 hover:text-indigo-300',
-        danger: 'text-red-400 hover:text-red-300',
-        success: 'text-green-400 hover:text-green-300'
+        default: 'text-accent',
+        primary: 'text-accent',
+        danger: 'text-danger',
+        success: 'text-success'
     };
 
     return (

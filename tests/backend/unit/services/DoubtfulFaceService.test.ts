@@ -86,6 +86,50 @@ describe('DoubtfulFaceService', () => {
         });
     });
 
+    describe('the turned faces the grouping pass confirmed', () => {
+        const REVIEW = 'grouped-turned';
+
+        it('is one of the turn choices, and is saved like the others', () => {
+            expect(service.setTurn(REVIEW)).toBe(true);
+
+            expect(service.getTurn()).toBe(REVIEW);
+        });
+
+        it('ignores the saved cut-off, since the model scored these faces low and the cut-off would hide most of them', () => {
+            service.setMinScore(4);
+            service.setTurn(REVIEW);
+
+            service.list(0, 10);
+            service.getOverview();
+
+            const [minScore] = vi.mocked(deps.list).mock.calls.at(-1)!;
+            expect(minScore).toBeLessThan(-100);
+            expect(deps.peopleAtLeast).toHaveBeenLastCalledWith(minScore, REVIEW);
+            expect(service.getMinScore()).toBe(4);
+        });
+
+        it('counts the faces with no cut-off, and uses no cut-off for the actions', async () => {
+            service.setTurn(REVIEW);
+            const overview = service.getOverview();
+            await service.ignore([1]);
+            await service.unassign([2]);
+            await service.keep([3]);
+
+            const [scores] = vi.mocked(deps.countAtLeast).mock.calls.at(-1)!;
+            expect(overview.current.total).toBe(Math.round(100 - Math.min(...scores) * 10));
+            for (const call of [deps.ignore, deps.unassign, deps.keep]) expect(vi.mocked(call).mock.calls[0][1]).toBeLessThan(-100);
+        });
+
+        it('leaves the other choices on the saved cut-off', () => {
+            service.setMinScore(4);
+            service.setTurn('turned');
+
+            service.list(0, 10);
+
+            expect(vi.mocked(deps.list).mock.calls.at(-1)![0]).toBe(4);
+        });
+    });
+
     describe('overview', () => {
         it('shows what each cut-off would give, the people at the chosen cut-off and how far the check has got', () => {
             const overview = service.getOverview();

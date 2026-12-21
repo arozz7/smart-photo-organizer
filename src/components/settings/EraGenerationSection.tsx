@@ -11,10 +11,10 @@ interface EraGenerationSectionProps {
 export default function EraGenerationSection({ eraConfig, onMergeThresholdChange, onMinFacesChange }: EraGenerationSectionProps) {
     return (
         <SettingsSection title="Era Generation">
-            <div className="bg-gray-800 p-6 rounded-lg border border-gray-700 space-y-6">
+            <div className="bg-surface-1 p-6 rounded-lg border border-border space-y-6">
                 <div>
-                    <h4 className="font-medium text-white mb-1">Merge Similarity Threshold</h4>
-                    <p className="text-sm text-gray-400 mb-3">
+                    <h4 className="font-medium text-text-primary mb-1">Merge Similarity Threshold</h4>
+                    <p className="text-sm text-text-secondary mb-3">
                         How similar two eras must be to merge. (0.6 = Strict, 1.3+ = Force Merge).
                     </p>
                     <div className="flex items-center gap-4">
@@ -25,15 +25,15 @@ export default function EraGenerationSection({ eraConfig, onMergeThresholdChange
                             step="0.05"
                             value={eraConfig.mergeThreshold}
                             onChange={(e) => onMergeThresholdChange(parseFloat(e.target.value))}
-                            className="w-full accent-indigo-500"
+                            className="w-full accent-accent"
                         />
-                        <span className="text-sm font-mono text-indigo-400 w-12 text-right">{eraConfig.mergeThreshold.toFixed(2)}</span>
+                        <span className="text-sm font-mono text-accent w-12 text-right">{eraConfig.mergeThreshold.toFixed(2)}</span>
                     </div>
                 </div>
 
                 <div>
-                    <h4 className="font-medium text-white mb-1">Minimum Faces per Era</h4>
-                    <p className="text-sm text-gray-400 mb-3">
+                    <h4 className="font-medium text-text-primary mb-1">Minimum Faces per Era</h4>
+                    <p className="text-sm text-text-secondary mb-3">
                         Minimum number of confirmed faces required to justify creating a separate Era.
                     </p>
                     <div className="flex items-center gap-4">
@@ -44,9 +44,9 @@ export default function EraGenerationSection({ eraConfig, onMergeThresholdChange
                             step="10"
                             value={eraConfig.minFaces}
                             onChange={(e) => onMinFacesChange(parseInt(e.target.value))}
-                            className="w-full accent-indigo-500"
+                            className="w-full accent-accent"
                         />
-                        <span className="text-sm font-mono text-indigo-400 w-12 text-right">{eraConfig.minFaces}</span>
+                        <span className="text-sm font-mono text-accent w-12 text-right">{eraConfig.minFaces}</span>
                     </div>
                 </div>
             </div>

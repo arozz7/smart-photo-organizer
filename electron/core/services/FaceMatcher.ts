@@ -31,67 +31,6 @@ export interface MatchOptions {
 export class FaceMatcher {
 
     /**
-     * Modular formula for matching a descriptor against the entire library.
-     * Uses a Hybrid Strategy: Centroids first, then FAISS fallback.
-     */
-    static async matchFace(descriptor: any, options: MatchOptions = {}): Promise<FaceMatch | null> {
-        const settings = getAISettings();
-        const threshold = options.threshold ?? settings.faceSimilarityThreshold ?? 0.65;
-
-        let descArray: number[] = [];
-        if (descriptor instanceof Buffer || descriptor instanceof Uint8Array) {
-            descArray = Array.from(new Float32Array(descriptor.buffer, descriptor.byteOffset, descriptor.byteLength / 4));
-        } else if (typeof descriptor === 'string') {
-            descArray = JSON.parse(descriptor);
-        } else if (Array.isArray(descriptor)) {
-            descArray = descriptor;
-        } else {
-            return null;
-        }
-
-        // 1. Try Centroid Matching (Highly Reliable)
-        const candidates = options.candidatePeople ?? PersonRepository.getPeopleWithDescriptors();
-        const centroidMatch = this.matchAgainstCentroids(descArray, candidates, threshold);
-
-        if (centroidMatch) return { ...centroidMatch, matchType: 'centroid' };
-
-        // 2. Fallback to FAISS (Individual Face matching)
-        if (options.searchFn) {
-            const faissResults = await options.searchFn([descArray], options.topK ?? 5, threshold * threshold); // FAISS reports squared L2
-
-            if (faissResults.length > 0 && faissResults[0].length > 0) {
-                const matches = faissResults[0];
-                const matchedFaceIds = matches.map(m => m.id);
-
-                const db = getDB();
-                const placeholders = matchedFaceIds.map(() => '?').join(',');
-                const rows = db.prepare(`
-                    SELECT f.person_id, p.name 
-                    FROM faces f 
-                    JOIN people p ON f.person_id = p.id 
-                    WHERE f.id IN (${placeholders}) AND f.person_id IS NOT NULL 
-                    LIMIT 1
-                `).all(...matchedFaceIds) as { person_id: number, name: string }[];
-
-                if (rows.length > 0) {
-                    const bestMatch = matches[0]; // Already sorted by distance
-                    const distance = Math.sqrt(bestMatch?.distance ?? 0); // squared L2 from FAISS -> L2
-
-                    return {
-                        personId: rows[0].person_id,
-                        personName: rows[0].name,
-                        similarity: 1 / (1 + distance),
-                        distance,
-                        matchType: 'faiss'
-                    };
-                }
-            }
-        }
-
-        return null;
-    }
-
-    /**
      * Efficient batch matching for multiple descriptors.
      */
     static async matchBatch(descriptors: any[], options: MatchOptions = {}): Promise<(FaceMatch | null)[]> {
@@ -133,7 +72,7 @@ export class FaceMatcher {
         logger.info(`[FaceService] FAISS fallback: ${pendingIndices.length} of ${parsedDescriptors.length} need FAISS lookup`);
         if (pendingIndices.length > 0 && options.searchFn) {
             const pendingDescriptors = pendingIndices.map(i => parsedDescriptors[i]);
-            // NOTE: FAISS compares/returns SQUARED L2; matchFace converts, this scan path does not (see aiChangeLog/fix-match-distance-setting.md)
+            // NOTE: FAISS compares/returns SQUARED L2; this scan path does not convert it (see aiChangeLog/fix-match-distance-setting.md)
             // A timeout/failure here must degrade to "no FAISS matches" rather
             // than aborting the whole batch — callers (e.g. per-photo scan
             // classification) must still complete so downstream state (queue

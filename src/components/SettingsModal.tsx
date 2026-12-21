@@ -5,7 +5,7 @@ import * as Slider from '@radix-ui/react-slider';
 import * as Switch from '@radix-ui/react-switch';
 import * as Tooltip from '@radix-ui/react-tooltip';
 import * as Tabs from '@radix-ui/react-tabs';
-import { InfoCircledIcon, DownloadIcon, Cross2Icon } from '@radix-ui/react-icons';
+import { DownloadIcon, InfoIcon, XIcon } from 'lucide-react';
 import { useAlert } from '../context/AlertContext';
 import ModelDownloader from './ModelDownloader';
 import { usePendingVerifications } from '../hooks/usePendingVerifications';
@@ -175,21 +175,21 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ open, onOpenChange }) => 
     return (
         <Dialog.Root open={open} onOpenChange={onOpenChange}>
             <Dialog.Portal>
-                <Dialog.Overlay className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50" />
-                <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-lg bg-gray-900 border border-gray-700 p-0 rounded-lg shadow-xl z-50 overflow-hidden flex flex-col max-h-[90vh]">
+                <Dialog.Overlay className="fixed inset-0 bg-scrim backdrop-blur-sm z-50" />
+                <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-lg bg-surface-0 border border-border p-0 rounded-lg shadow-xl z-50 overflow-hidden flex flex-col max-h-[90vh]">
 
                     {/* Header */}
-                    <div className="px-6 py-4 border-b border-gray-800 flex justify-between items-center bg-gray-900">
-                        <Dialog.Title className="text-xl font-bold text-white">Settings</Dialog.Title>
+                    <div className="px-6 py-4 border-b border-border flex justify-between items-center bg-surface-0">
+                        <Dialog.Title className="text-xl font-bold text-text-primary">Settings</Dialog.Title>
                         <Dialog.Close asChild>
-                            <button className="text-gray-400 hover:text-white" aria-label="Close">
-                                <Cross2Icon />
+                            <button className="text-text-secondary hover:text-text-primary" aria-label="Close">
+                                <XIcon />
                             </button>
                         </Dialog.Close>
                     </div>
 
                     <Tabs.Root defaultValue="general" className="flex-1 flex flex-col min-h-0">
-                        <div className="px-6 border-b border-gray-800 bg-gray-900/50">
+                        <div className="px-6 border-b border-border bg-surface-0/50">
                             <Tabs.List className="flex gap-6">
                                 <TabTrigger value="general">General</TabTrigger>
                                 <TabTrigger value="advanced">Advanced Face</TabTrigger>
@@ -202,10 +202,10 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ open, onOpenChange }) => 
                             <Tabs.Content value="general" className="space-y-6 focus:outline-none">
                                 <div className="space-y-6">
                                     <div className="flex items-center justify-between">
-                                        <h3 className="text-lg font-semibold text-blue-400">Detection & Recognition</h3>
+                                        <h3 className="text-lg font-semibold text-info">Detection & Recognition</h3>
                                         <button
                                             onClick={() => setDownloaderOpen(true)}
-                                            className="flex items-center gap-2 px-3 py-1 bg-blue-600/20 hover:bg-blue-600/30 text-blue-400 rounded text-xs transition-colors font-medium border border-blue-500/30"
+                                            className="flex items-center gap-2 px-3 py-1 bg-info/20 hover:bg-info/15 text-info rounded text-xs transition-colors font-medium border border-info/30"
                                         >
                                             <DownloadIcon className="w-3 h-3" />
                                             Manage Models
@@ -236,27 +236,27 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ open, onOpenChange }) => 
                                         tooltip="Faces below this sharpness score will be IGNORED during scanning. Use this to prevent blurry faces from cluttering your People list. Typical blurry photos are < 20."
                                     />
 
-                                    <div className="flex items-center justify-between p-4 bg-gray-800/50 rounded-lg border border-gray-700/50">
+                                    <div className="flex items-center justify-between p-4 bg-surface-1/50 rounded-lg border border-border/50">
                                         <div className="flex flex-col gap-1">
                                             <div className="flex items-center gap-2">
-                                                <label className="text-sm font-medium text-gray-200">Hide Unnamed Faces</label>
+                                                <label className="text-sm font-medium text-text-primary">Hide Unnamed Faces</label>
                                                 <InfoTooltip text="If enabled, face bounding boxes on photos will only show for people you have already named. You can still toggle this manually in the photo viewer." />
                                             </div>
-                                            <p className="text-xs text-gray-500">Hide anonymous face crops by default in the photo detail view.</p>
+                                            <p className="text-xs text-text-tertiary">Hide anonymous face crops by default in the photo detail view.</p>
                                         </div>
                                         <Switch.Root
                                             checked={settings.hideUnnamedFacesByDefault}
                                             onCheckedChange={(checked) => setSettings(prev => ({ ...prev, hideUnnamedFacesByDefault: checked }))}
-                                            className="w-10 h-5 bg-gray-600 rounded-full relative data-[state=checked]:bg-indigo-600 transition-colors flex-shrink-0"
+                                            className="w-10 h-5 bg-surface-3 rounded-full relative data-[state=checked]:bg-accent transition-colors flex-shrink-0"
                                         >
-                                            <Switch.Thumb className="block w-4 h-4 bg-white rounded-full shadow transition-transform translate-x-0.5 data-[state=checked]:translate-x-[22px]" />
+                                            <Switch.Thumb className="block w-4 h-4 bg-text-primary rounded-full shadow transition-transform translate-x-0.5 data-[state=checked]:translate-x-[22px]" />
                                         </Switch.Root>
                                     </div>
 
                                     {/* Smart Tiering Section */}
-                                    <div className="pt-4 border-t border-gray-800">
-                                        <h3 className="text-lg font-semibold text-amber-400 mb-2">Face Matching Thresholds</h3>
-                                        <p className="text-xs text-gray-500 mb-4">
+                                    <div className="pt-4 border-t border-border">
+                                        <h3 className="text-lg font-semibold text-warning mb-2">Face Matching Thresholds</h3>
+                                        <p className="text-xs text-text-tertiary mb-4">
                                             Controls how strict face matching is during scanning. <strong>Lower values = stricter matching</strong> (fewer but more confident matches). Changes apply to future scans.
                                         </p>
 
@@ -283,11 +283,11 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ open, onOpenChange }) => 
 
                             <Tabs.Content value="advanced" className="space-y-6 focus:outline-none">
                                 <div className="space-y-6">
-                                    <div className="p-3 bg-red-900/20 border border-red-500/20 rounded text-sm text-red-200">
+                                    <div className="p-3 bg-danger/20 border border-danger/20 rounded text-sm text-danger">
                                         <strong>Warning:</strong> These settings affect how the AI detects faces. Changing them may cause missed faces or false positives (seeing faces in trees). Valid ONLY for new scans.
                                     </div>
 
-                                    <h3 className="text-lg font-semibold text-purple-400">Detection Sensitivity</h3>
+                                    <h3 className="text-lg font-semibold text-accent">Detection Sensitivity</h3>
 
                                     <SettingSlider
                                         label="Standard Mode Sensitivity"
@@ -305,8 +305,8 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ open, onOpenChange }) => 
                                         tooltip="Confidence threshold for Macro mode (0.05 - 0.80). Lower values (e.g. 0.25) help find sleeping/closed-eye faces, but significantly increase ghost faces (false positives). Default: 0.25"
                                     />
 
-                                    <div className="pt-4 border-t border-gray-800">
-                                        <h3 className="text-lg font-semibold text-purple-400 mb-4">Filtering & Logic</h3>
+                                    <div className="pt-4 border-t border-border">
+                                        <h3 className="text-lg font-semibold text-accent mb-4">Filtering & Logic</h3>
 
                                         <SettingSlider
                                             label="Minimum Face Size (px)"
@@ -324,47 +324,47 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ open, onOpenChange }) => 
                                             tooltip="Overlap Threshold (0.10 - 0.90). Determines how much two faces can overlap. Lower values (e.g. 0.3) merge overlapping boxes more aggressively (fewer duplicates). Higher values allow faces to be closer together. Default: 0.30"
                                         />
 
-                                        <div className="flex items-center justify-between p-3 mt-4 bg-gray-800/50 rounded-lg border border-gray-700/50">
+                                        <div className="flex items-center justify-between p-3 mt-4 bg-surface-1/50 rounded-lg border border-border/50">
                                             <div className="flex flex-col gap-1">
                                                 <div className="flex items-center gap-2">
-                                                    <label className="text-sm font-medium text-gray-200">Deep Composition Scan</label>
+                                                    <label className="text-sm font-medium text-text-primary">Deep Composition Scan</label>
                                                     <InfoTooltip text="In Macro Mode, adds an extra scan pass at 160px resolution. Essential for detecting very large faces that fill the entire frame, but adds processing time." />
                                                 </div>
                                             </div>
                                             <Switch.Root
                                                 checked={advancedSettings.enableMacroLowRes}
                                                 onCheckedChange={(checked) => setAdvancedSettings(prev => ({ ...prev, enableMacroLowRes: checked }))}
-                                                className="w-10 h-5 bg-gray-600 rounded-full relative data-[state=checked]:bg-indigo-600 transition-colors flex-shrink-0"
+                                                className="w-10 h-5 bg-surface-3 rounded-full relative data-[state=checked]:bg-accent transition-colors flex-shrink-0"
                                             >
-                                                <Switch.Thumb className="block w-4 h-4 bg-white rounded-full shadow transition-transform translate-x-0.5 data-[state=checked]:translate-x-[22px]" />
+                                                <Switch.Thumb className="block w-4 h-4 bg-text-primary rounded-full shadow transition-transform translate-x-0.5 data-[state=checked]:translate-x-[22px]" />
                                             </Switch.Root>
                                         </div>
 
-                                        <div className="flex items-center justify-between p-3 mt-2 bg-gray-800/50 rounded-lg border border-gray-700/50">
+                                        <div className="flex items-center justify-between p-3 mt-2 bg-surface-1/50 rounded-lg border border-border/50">
                                             <div className="flex flex-col gap-1">
                                                 <div className="flex items-center gap-2">
-                                                    <label className="text-sm font-medium text-gray-200">Rotation Augmentation (TTA)</label>
+                                                    <label className="text-sm font-medium text-text-primary">Rotation Augmentation (TTA)</label>
                                                     <InfoTooltip text="Test Time Augmentation. In Macro Mode, rotates the image 90, 180, and 270 degrees to find sideways or upside-down faces. Significantly increases scan time." />
                                                 </div>
                                             </div>
                                             <Switch.Root
                                                 checked={advancedSettings.enableTTA}
                                                 onCheckedChange={(checked) => setAdvancedSettings(prev => ({ ...prev, enableTTA: checked }))}
-                                                className="w-10 h-5 bg-gray-600 rounded-full relative data-[state=checked]:bg-indigo-600 transition-colors flex-shrink-0"
+                                                className="w-10 h-5 bg-surface-3 rounded-full relative data-[state=checked]:bg-accent transition-colors flex-shrink-0"
                                             >
-                                                <Switch.Thumb className="block w-4 h-4 bg-white rounded-full shadow transition-transform translate-x-0.5 data-[state=checked]:translate-x-[22px]" />
+                                                <Switch.Thumb className="block w-4 h-4 bg-text-primary rounded-full shadow transition-transform translate-x-0.5 data-[state=checked]:translate-x-[22px]" />
                                             </Switch.Root>
                                         </div>
 
                                         {/* [Phase 104] Strict False Positive Mode */}
-                                        <div className="pt-4 border-t border-gray-800">
-                                            <h3 className="text-lg font-semibold text-yellow-400 mb-2">False Positive Reduction</h3>
-                                            <p className="text-xs text-gray-500 mb-4">
+                                        <div className="pt-4 border-t border-border">
+                                            <h3 className="text-lg font-semibold text-warning mb-2">False Positive Reduction</h3>
+                                            <p className="text-xs text-text-tertiary mb-4">
                                                 Raises the auto-accept threshold (0.70 → 0.75) and requires a frontal-face anchor for clustering. Reduces cartoon and object false positives at the cost of occasionally missing low-confidence real faces.
                                             </p>
                                             <div className="flex items-center justify-between">
                                                 <div className="flex items-center gap-2">
-                                                    <label className="text-sm font-medium text-gray-200">Strict False Positive Mode</label>
+                                                    <label className="text-sm font-medium text-text-primary">Strict False Positive Mode</label>
                                                     <InfoTooltip text="When enabled: detection score threshold raised to 0.75, and clustering requires at least one frontal face per group. Off by default. Re-scan your library after changing this setting." />
                                                 </div>
                                                 <Switch.Root
@@ -374,17 +374,17 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ open, onOpenChange }) => 
                                                         strictFalsePositiveMode: checked,
                                                         scoreThresholdAccept: checked ? STRICT_ACCEPT_THRESHOLD : DEFAULT_ACCEPT_THRESHOLD
                                                     }))}
-                                                    className="w-10 h-5 bg-gray-600 rounded-full relative data-[state=checked]:bg-yellow-600 transition-colors flex-shrink-0"
+                                                    className="w-10 h-5 bg-surface-3 rounded-full relative data-[state=checked]:bg-warning transition-colors flex-shrink-0"
                                                 >
-                                                    <Switch.Thumb className="block w-4 h-4 bg-white rounded-full shadow transition-transform translate-x-0.5 data-[state=checked]:translate-x-[22px]" />
+                                                    <Switch.Thumb className="block w-4 h-4 bg-text-primary rounded-full shadow transition-transform translate-x-0.5 data-[state=checked]:translate-x-[22px]" />
                                                 </Switch.Root>
                                             </div>
                                         </div>
 
                                         {/* [Phase 57] VLM Verification Threshold */}
-                                        <div className="pt-4 border-t border-gray-800">
-                                            <h3 className="text-lg font-semibold text-green-400 mb-2">VLM Verification</h3>
-                                            <p className="text-xs text-gray-500 mb-4">
+                                        <div className="pt-4 border-t border-border">
+                                            <h3 className="text-lg font-semibold text-success mb-2">VLM Verification</h3>
+                                            <p className="text-xs text-text-tertiary mb-4">
                                                 Faces with detection scores below this threshold are marked as 'suspect' and checked by the vision model. Those it answers "not a face" for are suggested to you; none is ignored by the check.
                                             </p>
 
@@ -402,7 +402,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ open, onOpenChange }) => 
 
                             <Tabs.Content value="tagging" className="space-y-6 focus:outline-none">
                                 <div className="space-y-6">
-                                    <div className="p-3 bg-blue-900/20 border border-blue-500/20 rounded text-sm text-blue-200">
+                                    <div className="p-3 bg-info/20 border border-info/20 rounded text-sm text-info">
                                         To enable/disable <strong>Smart Tags</strong>, use the main <strong>AI Performance Profile</strong> settings.
                                     </div>
 
@@ -418,14 +418,14 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ open, onOpenChange }) => 
                                         <div className="flex flex-col space-y-2">
                                             <div className="flex items-center justify-between">
                                                 <div className="flex items-center gap-2">
-                                                    <label className="text-sm font-medium text-gray-300">Max Tagging Tokens</label>
+                                                    <label className="text-sm font-medium text-text-secondary">Max Tagging Tokens</label>
                                                     <InfoTooltip text="Maximum length of the generated description/tags. 100 is usually enough for concise tags." />
                                                 </div>
-                                                <span className="text-xs text-blue-400 font-mono bg-blue-900/30 px-2 py-0.5 rounded border border-blue-500/20">{settings.vlmMaxTokens}</span>
+                                                <span className="text-xs text-info font-mono bg-info/10 px-2 py-0.5 rounded border border-info/20">{settings.vlmMaxTokens}</span>
                                             </div>
                                             <input
                                                 type="number"
-                                                className="bg-gray-800 border border-gray-600 rounded px-2 py-1 text-white text-sm w-full focus:outline-none focus:border-purple-500"
+                                                className="bg-surface-1 border border-border-strong rounded px-2 py-1 text-text-primary text-sm w-full focus:outline-none focus:border-accent"
                                                 value={settings.vlmMaxTokens}
                                                 onChange={(e) => handleChange('vlmMaxTokens', parseInt(e.target.value))}
                                             />
@@ -436,7 +436,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ open, onOpenChange }) => 
 
                             <Tabs.Content value="maintenance" className="space-y-6 focus:outline-none">
                                 <div className="space-y-4">
-                                    <h3 className="text-lg font-semibold text-orange-400">Troubleshooting</h3>
+                                    <h3 className="text-lg font-semibold text-warning">Troubleshooting</h3>
 
                                     <div className="grid grid-cols-2 gap-3">
                                         <button
@@ -446,10 +446,10 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ open, onOpenChange }) => 
                                                 // @ts-ignore
                                                 window.ipcRenderer.invoke('os:showInFolder', path);
                                             }}
-                                            className="flex flex-col items-center justify-center gap-2 p-4 bg-gray-800 border border-gray-700 rounded hover:bg-gray-750 transition-colors group"
+                                            className="flex flex-col items-center justify-center gap-2 p-4 bg-surface-1 border border-border rounded hover:bg-surface-3 transition-colors group"
                                         >
-                                            <span className="text-sm font-semibold text-gray-300 group-hover:text-white">View Logs</span>
-                                            <span className="text-xs text-gray-500">Open Log Folder</span>
+                                            <span className="text-sm font-semibold text-text-secondary group-hover:text-text-primary">View Logs</span>
+                                            <span className="text-xs text-text-tertiary">Open Log Folder</span>
                                         </button>
 
                                         <button
@@ -459,46 +459,46 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ open, onOpenChange }) => 
                                                 // @ts-ignore
                                                 window.ipcRenderer.invoke('os:openFolder', path);
                                             }}
-                                            className="flex flex-col items-center justify-center gap-2 p-4 bg-gray-800 border border-gray-700 rounded hover:bg-gray-750 transition-colors group"
+                                            className="flex flex-col items-center justify-center gap-2 p-4 bg-surface-1 border border-border rounded hover:bg-surface-3 transition-colors group"
                                         >
-                                            <span className="text-sm font-semibold text-gray-300 group-hover:text-white">Open App Data</span>
-                                            <span className="text-xs text-gray-500">Database & Assets</span>
+                                            <span className="text-sm font-semibold text-text-secondary group-hover:text-text-primary">Open App Data</span>
+                                            <span className="text-xs text-text-tertiary">Database & Assets</span>
                                         </button>
                                     </div>
 
                                     {/* [Phase 56] VLM Verification Status */}
-                                    <div className="border-t border-gray-800 pt-6 mt-2">
-                                        <h3 className="text-lg font-semibold text-purple-400 mb-3">Face Verification</h3>
+                                    <div className="border-t border-border pt-6 mt-2">
+                                        <h3 className="text-lg font-semibold text-accent mb-3">Face Verification</h3>
 
-                                        <div className="p-4 bg-gray-800/50 rounded-lg border border-gray-700/50 space-y-3">
+                                        <div className="p-4 bg-surface-1/50 rounded-lg border border-border/50 space-y-3">
                                             <div className="flex items-center justify-between">
                                                 <div className="flex flex-col gap-1">
-                                                    <span className="text-sm font-medium text-gray-200">Pending Verifications</span>
-                                                    <span className="text-xs text-gray-500">Low-confidence faces awaiting VLM verification</span>
+                                                    <span className="text-sm font-medium text-text-primary">Pending Verifications</span>
+                                                    <span className="text-xs text-text-tertiary">Low-confidence faces awaiting VLM verification</span>
                                                 </div>
-                                                <span className={`text-lg font-bold ${pendingVerifications > 0 ? 'text-amber-400' : 'text-green-400'}`}>
+                                                <span className={`text-lg font-bold ${pendingVerifications > 0 ? 'text-warning' : 'text-success'}`}>
                                                     {pendingVerifications}
                                                 </span>
                                             </div>
 
                                             <button
                                                 onClick={handleAuditLowConfidence}
-                                                className="w-full px-4 py-2 bg-purple-600/20 border border-purple-500/30 hover:bg-purple-600/30 hover:border-purple-500/50 rounded text-sm transition-all text-purple-300 font-medium"
+                                                className="w-full px-4 py-2 bg-accent-subtle border border-accent/30 hover:bg-accent-subtle hover:border-accent/50 rounded text-sm transition text-accent font-medium"
                                             >
                                                 Audit Low Confidence Faces
                                             </button>
 
-                                            <p className="text-xs text-gray-500 leading-relaxed">
+                                            <p className="text-xs text-text-tertiary leading-relaxed">
                                                 This will mark all existing faces with detection score &lt; 0.45 as "suspect" for background VLM verification.
-                                                Those the background check answers "not a face" for are listed under People &gt; Edge Cases &gt; Not a Face? &gt; Background check for you to decide.
+                                                Those the background check answers "not a face" for are listed under People &gt; Edge Cases &gt; Check &gt; Unsure detections &gt; Background check for you to decide.
                                             </p>
                                         </div>
                                     </div>
 
-                                    <div className="border-t border-gray-800 pt-6 mt-2">
+                                    <div className="border-t border-border pt-6 mt-2">
                                         <button
                                             onClick={handleReset}
-                                            className="w-full px-4 py-3 bg-gray-800 border border-gray-600 hover:bg-red-900/30 hover:border-red-800 hover:text-red-200 rounded text-sm transition-all text-gray-400"
+                                            className="w-full px-4 py-3 bg-surface-1 border border-border-strong hover:bg-danger/15 hover:border-danger hover:text-danger rounded text-sm transition text-text-secondary"
                                         >
                                             Reset All Settings to Defaults
                                         </button>
@@ -509,16 +509,16 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ open, onOpenChange }) => 
                     </Tabs.Root>
 
                     {/* Footer */}
-                    <div className="p-6 border-t border-gray-800 bg-gray-900 flex justify-end gap-3">
+                    <div className="p-6 border-t border-border bg-surface-0 flex justify-end gap-3">
                         <button
                             onClick={() => onOpenChange(false)}
-                            className="px-4 py-2 bg-gray-800 hover:bg-gray-700 rounded text-sm transition-colors text-white"
+                            className="px-4 py-2 bg-surface-1 hover:bg-surface-3 rounded text-sm transition-colors text-text-primary"
                         >
                             Cancel
                         </button>
                         <button
                             onClick={handleSave}
-                            className="px-6 py-2 bg-blue-600 hover:bg-blue-500 rounded text-sm font-medium transition-colors text-white"
+                            className="px-6 py-2 bg-info hover:bg-info/90 rounded text-sm font-medium transition-colors text-surface-0"
                         >
                             {loading ? 'Saving...' : 'Save Changes'}
                         </button>
@@ -534,7 +534,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ open, onOpenChange }) => 
 const TabTrigger: React.FC<{ value: string, children: React.ReactNode }> = ({ value, children }) => (
     <Tabs.Trigger
         value={value}
-        className="px-1 py-3 text-sm font-medium text-gray-400 hover:text-gray-200 border-b-2 border-transparent data-[state=active]:text-blue-400 data-[state=active]:border-blue-500 transition-all outline-none"
+        className="px-1 py-3 text-sm font-medium text-text-secondary hover:text-text-primary border-b-2 border-transparent data-[state=active]:text-info data-[state=active]:border-info transition outline-none"
     >
         {children}
     </Tabs.Trigger>
@@ -557,10 +557,10 @@ const SettingSlider: React.FC<{
         <div className="flex flex-col space-y-3">
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                    <label className="text-sm font-medium text-gray-300">{label}</label>
+                    <label className="text-sm font-medium text-text-secondary">{label}</label>
                     <InfoTooltip text={tooltip} />
                 </div>
-                <span className="text-xs text-blue-400 font-mono bg-blue-900/30 px-2 py-0.5 rounded border border-blue-500/20">
+                <span className="text-xs text-info font-mono bg-info/10 px-2 py-0.5 rounded border border-info/20">
                     {step % 1 === 0 ? safeValue.toFixed(0) : safeValue.toFixed(2)}
                 </span>
             </div>
@@ -573,11 +573,11 @@ const SettingSlider: React.FC<{
                 step={step}
                 onValueChange={(vals) => onChange(vals[0])}
             >
-                <Slider.Track className="bg-gray-700 relative grow rounded-full h-[3px]">
-                    <Slider.Range className="absolute bg-blue-500 rounded-full h-full" />
+                <Slider.Track className="bg-surface-2 relative grow rounded-full h-[3px]">
+                    <Slider.Range className="absolute bg-info rounded-full h-full" />
                 </Slider.Track>
                 <Slider.Thumb
-                    className="block w-5 h-5 bg-white shadow-lg rounded-[10px] hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-transform hover:scale-110"
+                    className="block w-5 h-5 bg-text-primary shadow-lg rounded-[10px] hover:bg-info focus:outline-none focus:ring-2 focus:ring-info transition-transform hover:scale-110"
                     aria-label={label}
                 />
             </Slider.Root>
@@ -589,17 +589,17 @@ const InfoTooltip: React.FC<{ text: string }> = ({ text }) => (
     <Tooltip.Provider delayDuration={200}>
         <Tooltip.Root>
             <Tooltip.Trigger asChild>
-                <button className="text-gray-500 hover:text-blue-400 cursor-help">
-                    <InfoCircledIcon />
+                <button className="text-text-tertiary hover:text-info cursor-help">
+                    <InfoIcon />
                 </button>
             </Tooltip.Trigger>
             <Tooltip.Portal>
                 <Tooltip.Content
-                    className="select-none rounded bg-gray-800 px-3 py-2 text-xs leading-none text-white shadow-md border border-gray-700 max-w-xs z-[60]"
+                    className="select-none rounded bg-surface-1 px-3 py-2 text-xs leading-none text-text-primary shadow-md border border-border max-w-xs z-[60]"
                     sideOffset={5}
                 >
                     {text}
-                    <Tooltip.Arrow className="fill-gray-800" />
+                    <Tooltip.Arrow className="fill-surface-1" />
                 </Tooltip.Content>
             </Tooltip.Portal>
         </Tooltip.Root>

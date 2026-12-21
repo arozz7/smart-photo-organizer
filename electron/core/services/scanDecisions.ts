@@ -16,6 +16,8 @@ export interface StoredFace {
     score?: number | null;
     is_confirmed?: number | null;
     is_ignored?: number | null;
+    /** Set for a removed face (tombstone): only its box is remembered. */
+    removed_at?: string | null;
     person_id?: number | null;
     suggested_person_id?: number | null;
     confidence_tier?: string | null;

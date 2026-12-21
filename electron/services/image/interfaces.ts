@@ -1,11 +1,5 @@
 import { Sharp } from 'sharp';
 
-export interface ImageMetadata {
-    width: number;
-    height: number;
-    orientation: number;
-}
-
 export interface ProcessingOptions {
     width?: number; // Resize width
     box?: { x: number, y: number, w: number, h: number }; // Crop box

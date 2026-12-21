@@ -2,6 +2,7 @@ import { ipcMain, shell } from 'electron';
 import { PhotoRepository } from '../data/repositories/PhotoRepository';
 import { DuplicateGroupRepository } from '../data/repositories/DuplicateGroupRepository';
 import { FaceRepository } from '../data/repositories/FaceRepository';
+import { FaceRemovalRepository } from '../data/repositories/FaceRemovalRepository';
 import { PersonRepository } from '../data/repositories/PersonRepository';
 import { BucketRepository } from '../data/repositories/BucketRepository';
 import { AppStateRepository } from '../data/repositories/AppStateRepository';
@@ -12,6 +13,8 @@ import { FaceAnalysisService } from '../core/services/FaceAnalysisService';
 import { pythonProvider } from '../infrastructure/PythonAIProvider';
 import { getDB } from '../db';
 import { ConfigService } from '../core/services/ConfigService';
+import { getIgnoredFaceCleanupService } from '../core/services/IgnoredFaceCleanupDeps';
+import { backgroundCheckOptions } from '../core/services/BackgroundFaceIgnoreDeps';
 
 export function registerDBHandlers() {
     // --- METRICS & STATS ---
@@ -21,19 +24,6 @@ export function registerDBHandlers() {
             return { success: true, stats: PhotoRepository.getLibraryStats() };
         } catch (e) { return { success: false, error: String(e) }; }
     });
-
-    // Generic SQL query handler (use sparingly, prefer specific handlers)
-    ipcMain.handle('db:query', async (_, { sql, params = [] }) => {
-        try {
-            const db = getDB();
-            const result = db.prepare(sql).all(...params);
-            return result;
-        } catch (e) {
-            console.error('[Main] db:query failed:', e);
-            return [];
-        }
-    });
-
 
     // --- SCAN ERRORS ---
     ipcMain.handle('db:getScanErrors', async () => {
@@ -177,20 +167,11 @@ export function registerDBHandlers() {
         return { success: true };
     });
 
-    ipcMain.handle('db:getIgnoredFaces', async (_, args) => {
-        return FaceRepository.getIgnoredFaces(args?.page || 1, args?.limit || 50, args?.order || 'asc');
-    });
-
     ipcMain.handle('db:restoreFaces', async (_, { faceIds, personId }) => {
         FaceRepository.restoreFaces(faceIds, personId);
         if (personId) {
             await PersonService.recalculatePersonMean(personId);
         }
-        return { success: true };
-    });
-
-    ipcMain.handle('db:restoreFace', async (_, id) => {
-        FaceRepository.restoreFaces([id]);
         return { success: true };
     });
 
@@ -214,12 +195,6 @@ export function registerDBHandlers() {
     ipcMain.handle('db:updateFaces', async (_, _args) => {
         // return FaceService.updateFaces(args); // Need to implement
         return { success: false, error: 'Not implemented' };
-    });
-
-    ipcMain.handle('db:deleteFaces', async (_, faceIds) => {
-        FaceRepository.deleteFaces(faceIds);
-
-        return { success: true };
     });
 
     ipcMain.handle('db:recalculatePersonModel', async (_, personId) => {
@@ -426,11 +401,7 @@ export function registerDBHandlers() {
     ipcMain.handle('db:detectBackgroundFaces', async (_, options) => {
         try {
             const settings = ConfigService.getSmartIgnoreSettings();
-            const merged = {
-                minPhotoAppearances: options?.minPhotoAppearances ?? settings.minPhotoAppearances,
-                maxClusterSize: options?.maxClusterSize ?? settings.maxClusterSize,
-                centroidDistanceThreshold: options?.centroidDistanceThreshold ?? settings.centroidDistanceThreshold
-            };
+            const merged = backgroundCheckOptions(settings, options);
 
             // Wrap provider with 5-minute timeout for heavy DBSCAN processing
             const timeoutProvider = {
@@ -456,16 +427,6 @@ export function registerDBHandlers() {
         }
     });
 
-    ipcMain.handle('db:unconfirmFaces', async (_, faceIds: number[]) => {
-        try {
-            await PersonService.setFacesConfirmed(faceIds, false);
-            return { success: true, unconfirmed: faceIds.length };
-        } catch (error) {
-            console.error('[Main] db:unconfirmFaces failed:', error);
-            return { success: false, error: String(error) };
-        }
-    });
-
     // --- FACE DATA HEALTH (Unified Status) ---
     ipcMain.handle('db:getFaceDataHealth', async () => {
         try {
@@ -481,94 +442,6 @@ export function registerDBHandlers() {
             };
         } catch (error) {
             console.error('[Main] db:getFaceDataHealth failed:', error);
-            return { success: false, error: String(error) };
-        }
-    });
-
-    // --- POSE DATA BACKFILL (Phase 5) ---
-    ipcMain.handle('db:getPoseBackfillStatus', async () => {
-        try {
-            const status = FaceRepository.getPoseBackfillCount();
-            return {
-                success: true,
-                needsBackfill: status.needsBackfill,
-                total: status.total,
-                completed: status.total - status.needsBackfill,
-                percent: status.total > 0 ? Math.round(((status.total - status.needsBackfill) / status.total) * 100) : 100
-            };
-        } catch (error) {
-            console.error('[Main] db:getPoseBackfillStatus failed:', error);
-            return { success: false, error: String(error) };
-        }
-    });
-
-    ipcMain.handle('db:processPoseBackfillBatch', async (_, { batchSize = 10 }) => {
-        try {
-            const faces = FaceRepository.getFacesNeedingPoseBackfill(batchSize);
-
-            if (faces.length === 0) {
-                return { success: true, processed: 0, message: 'No faces need backfill' };
-            }
-
-            let processed = 0;
-            let failed = 0;
-
-            for (const face of faces) {
-                try {
-                    const box = JSON.parse(face.box_json);
-                    const filePath = face.file_path;
-                    const orientation = (face as any).orientation || 1;
-
-                    // Call Python to extract pose
-                    const result = await pythonProvider.sendRequest('extract_face_pose', {
-                        filePath,
-                        box,
-                        orientation,
-                        faceId: face.id
-                    });
-
-                    if (result.success) {
-                        // Update database with pose data
-                        // Update database with pose data - default to 0 if null to mark as processed
-                        // Convert descriptor_v2 array to Buffer if present
-                        const descriptorV2Buffer = result.descriptorV2
-                            ? Buffer.from(new Float32Array(result.descriptorV2).buffer)
-                            : null;
-
-                        FaceRepository.updateFacePoseData(face.id, {
-                            pose_yaw: result.poseYaw ?? 0,
-                            pose_pitch: result.posePitch ?? 0,
-                            pose_roll: result.poseRoll ?? 0,
-                            face_quality: result.faceQuality ?? 0.5,
-                            descriptor_v2: descriptorV2Buffer
-                        });
-                        processed++;
-                    } else {
-                        // Mark as processed with null values to avoid retrying failed faces
-                        FaceRepository.updateFacePoseData(face.id, {
-                            pose_yaw: 0, // Sentinel value indicating "processed but no pose"
-                            pose_pitch: null,
-                            pose_roll: null,
-                            face_quality: null
-                        });
-                        failed++;
-                    }
-                } catch (e) {
-                    console.error(`[Main] Failed to backfill pose for face ${face.id}:`, e);
-                    failed++;
-                }
-            }
-
-            const status = FaceRepository.getPoseBackfillCount();
-            return {
-                success: true,
-                processed,
-                failed,
-                remaining: status.needsBackfill,
-                percent: status.total > 0 ? Math.round(((status.total - status.needsBackfill) / status.total) * 100) : 100
-            };
-        } catch (error) {
-            console.error('[Main] db:processPoseBackfillBatch failed:', error);
             return { success: false, error: String(error) };
         }
     });
@@ -637,123 +510,10 @@ export function registerDBHandlers() {
         }
     });
 
-    // --- AGE DATA BACKFILL (Phase 42) ---
-    let ageRescanService: any = null;
-
-    ipcMain.handle('db:getAgeBackfillStatus', async () => {
-        try {
-            const db = getDB();
-            // Check if active
-            const activeRes = db.prepare('SELECT value FROM app_state WHERE key = ?').get('age_rescan_active') as { value: string } | undefined;
-            const isActive = activeRes?.value === '1';
-
-            // Get progress
-            const processed = parseInt(
-                (db.prepare('SELECT value FROM app_state WHERE key = ?').get('age_rescan_processed') as { value: string })?.value || '0'
-            );
-            const total = parseInt(
-                (db.prepare('SELECT value FROM app_state WHERE key = ?').get('age_rescan_total') as { value: string })?.value || '0'
-            );
-
-            // Count faces needing age data (for fresh start scenario)
-            const needsAge = db.prepare(`
-                SELECT COUNT(*) as count FROM faces 
-                WHERE estimated_age IS NULL 
-                AND descriptor IS NOT NULL
-            `).get() as { count: number };
-
-            return {
-                success: true,
-                active: isActive,
-                processed,
-                total: isActive ? total : needsAge.count,
-                remaining: isActive ? (total - processed) : needsAge.count,
-                percentage: total > 0 ? Math.round((processed / total) * 100) : 0
-            };
-        } catch (error) {
-            console.error('[Main] db:getAgeBackfillStatus failed:', error);
-            return { success: false, error: String(error) };
-        }
-    });
-
-    ipcMain.handle('db:startAgeBackfill', async () => {
-        try {
-            // Lazy import to avoid circular dependency
-            const { BackgroundAgeRescanService } = await import('../core/services/BackgroundAgeRescanService');
-
-            if (!ageRescanService) {
-                ageRescanService = new BackgroundAgeRescanService(pythonProvider);
-            }
-
-            if (!ageRescanService.canStart() && !ageRescanService.isActive()) {
-                return { success: false, error: 'No faces need age backfill' };
-            }
-
-            ageRescanService.start();
-            return { success: true, message: 'Age backfill started' };
-        } catch (error) {
-            console.error('[Main] db:startAgeBackfill failed:', error);
-            return { success: false, error: String(error) };
-        }
-    });
-
-    ipcMain.handle('db:cancelAgeBackfill', async () => {
-        try {
-            console.log('[Main] db:cancelAgeBackfill called');
-
-            // Always clear DB state (even if service instance doesn't exist after restart)
-            const db = getDB();
-            db.prepare('DELETE FROM app_state WHERE key IN (?, ?, ?, ?)').run(
-                'age_rescan_active',
-                'age_rescan_total',
-                'age_rescan_processed',
-                'age_rescan_offset'
-            );
-            console.log('[Main] Age backfill state cleared from DB');
-
-            if (ageRescanService) {
-                ageRescanService.cancel();
-                ageRescanService = null; // Reset so a fresh start works
-                console.log('[Main] Age backfill service cancelled and reset');
-            }
-
-            return { success: true, message: 'Age backfill cancelled' };
-        } catch (error) {
-            console.error('[Main] db:cancelAgeBackfill failed:', error);
-            return { success: false, error: String(error) };
-        }
-    });
-
-    ipcMain.handle('db:pauseAgeBackfill', async () => {
-        try {
-            if (ageRescanService) {
-                ageRescanService.pause();
-            }
-            return { success: true, message: 'Age backfill paused' };
-        } catch (error) {
-            return { success: false, error: String(error) };
-        }
-    });
-
-    ipcMain.handle('db:resumeAgeBackfill', async () => {
-        try {
-            if (ageRescanService) {
-                ageRescanService.resume();
-            }
-            return { success: true, message: 'Age backfill resumed' };
-        } catch (error) {
-            return { success: false, error: String(error) };
-        }
-    });
-
     // --- PERSON ALERTS (Drift Detection) ---
 
     ipcMain.handle('person:getAlerts', async (_, personId: number) => {
         return PersonRepository.getActiveAlerts(personId);
-    });
-
-    ipcMain.handle('person:getPeopleWithAlerts', async () => {
-        return PersonRepository.getPeopleWithActiveAlerts();
     });
 
     ipcMain.handle('person:dismissAlert', async (_, alertId: number) => {
@@ -798,10 +558,10 @@ export function registerDBHandlers() {
 
     // Re-check Control
     ipcMain.handle('db:startIgnoredRecheck', async () => {
+        // The clean-up removes ignored faces in batches; the re-check walks them by position, so the two must not overlap
+        if (getIgnoredFaceCleanupService().isRunning()) return { success: false, error: 'The clean-up of ignored faces is running' };
         // Count total ignored faces for progress tracking
-        const db = getDB();
-        const result = db.prepare('SELECT COUNT(*) as count FROM faces WHERE is_ignored = 1').get() as { count: number };
-        const total = result?.count || 0;
+        const total = FaceRemovalRepository.countRecheckable();
 
         AppStateRepository.setRecheckActive(true);
         AppStateRepository.setRecheckOffset(0);
@@ -909,24 +669,6 @@ export function registerDBHandlers() {
     });
 
 
-    // Recovered Faces
-    ipcMain.handle('db:getRecoveredFaces', async () => {
-        try {
-            return { success: true, faces: BucketRepository.getRecoveredFaces() };
-        } catch (e) {
-            return { success: false, error: String(e) };
-        }
-    });
-
-    ipcMain.handle('db:recoverFaces', async (_, faceIds) => {
-        try {
-            BucketRepository.recoverFaces(faceIds);
-            return { success: true };
-        } catch (e) {
-            return { success: false, error: String(e) };
-        }
-    });
-
     // --- ADVANCED FILTERING (Phase: v0.6.5) ---
 
     ipcMain.handle('db:getCameraModels', async () => {
@@ -994,21 +736,6 @@ export function registerDBHandlers() {
             return { success: true };
         } catch (e) { return { success: false, error: String(e) }; }
     });
-
-    // Auto-resume age backfill if interrupted session exists (after short delay for services to init)
-    setTimeout(async () => {
-        try {
-            const { BackgroundAgeRescanService } = await import('../core/services/BackgroundAgeRescanService');
-            if (!ageRescanService) {
-                ageRescanService = new BackgroundAgeRescanService(pythonProvider);
-            }
-            if (ageRescanService.resumeIfNeeded()) {
-                console.log('[Main] Age backfill auto-resumed from interrupted session');
-            }
-        } catch (e) {
-            console.error('[Main] Failed to check age backfill auto-resume:', e);
-        }
-    }, 10000); // 10 second delay for services to fully initialize
 
     // --- DUPLICATE DETECTION (Phase 107) ---
 

@@ -16,7 +16,7 @@ export function SpeedLine({ history }: { history: ScanRecord[] }) {
         }))
         .reverse()
     if (points.length < 2) {
-        return <p className="text-xs text-gray-500">The speed line appears after two scanned photos.</p>
+        return <p className="text-xs text-text-tertiary">The speed line appears after two scanned photos.</p>
     }
 
     const fastest = Math.min(...points.map(p => p.seconds))
@@ -28,7 +28,7 @@ export function SpeedLine({ history }: { history: ScanRecord[] }) {
 
     return (
         <figure className="space-y-1">
-            <figcaption className="flex justify-between text-xs text-gray-400">
+            <figcaption className="flex justify-between text-xs text-text-secondary">
                 <span>Analysis time per photo, last {points.length}</span>
                 <span className="tabular-nums">{fastest.toFixed(1)} to {slowest.toFixed(1)} s</span>
             </figcaption>
@@ -37,7 +37,7 @@ export function SpeedLine({ history }: { history: ScanRecord[] }) {
                 aria-label={`Analysis time per photo, last ${points.length}: ${range}`}
                 viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
                 preserveAspectRatio="none"
-                className="w-full h-12 text-blue-500"
+                className="w-full h-12 text-info"
             >
                 <polyline
                     points={points.map((p, i) => `${(i * step).toFixed(1)},${y(p.seconds).toFixed(1)}`).join(' ')}

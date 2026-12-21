@@ -1,3 +1,4 @@
+import { BanIcon, CheckIcon, UserIcon, XIcon } from 'lucide-react'
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 
 import { VirtuosoGrid } from 'react-virtuoso';
@@ -156,18 +157,18 @@ export default function AllFacesModal({ isOpen, onClose, personId, personName, o
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm">
-            <div className="bg-gray-900 w-full h-full max-w-7xl max-h-[90vh] rounded-xl border border-gray-800 shadow-2xl flex flex-col overflow-hidden m-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim backdrop-blur-sm">
+            <div className="bg-surface-0 w-full h-full max-w-7xl max-h-[90vh] rounded-xl border border-border shadow-2xl flex flex-col overflow-hidden m-4">
                 {/* Header */}
-                <div className="px-6 py-4 border-b border-gray-800 bg-gray-900 flex justify-between items-center shrink-0">
+                <div className="px-6 py-4 border-b border-border bg-surface-0 flex justify-between items-center shrink-0">
                     <div className="flex items-center gap-4">
-                        <h2 className="text-xl font-bold text-white">Review All Faces: <span className="text-indigo-400">{personName}</span></h2>
+                        <h2 className="text-xl font-bold text-text-primary">Review All Faces: <span className="text-accent">{personName}</span></h2>
 
                         {eras.length > 0 && (
                             <select
                                 value={selectedEra}
                                 onChange={(e) => setSelectedEra(e.target.value === 'all' ? 'all' : parseInt(e.target.value))}
-                                className="bg-gray-700 text-white text-sm rounded px-3 py-1.5 border border-gray-600 focus:outline-none focus:border-blue-500"
+                                className="bg-surface-2 text-text-primary text-sm rounded px-3 py-1.5 border border-border-strong focus:outline-none focus:border-info"
                             >
                                 <option value="all">Show All Eras ({faces.length})</option>
                                 {eras.map((era: any) => (
@@ -181,19 +182,19 @@ export default function AllFacesModal({ isOpen, onClose, personId, personName, o
                         <button
                             onClick={() => setShowUnconfirmedOnly(!showUnconfirmedOnly)}
                             className={`px-3 py-1.5 text-sm font-medium rounded-lg transition-colors border ${showUnconfirmedOnly
-                                ? 'text-amber-300 bg-amber-900/30 border-amber-500/50 hover:bg-amber-900/50'
-                                : 'text-gray-400 bg-gray-700/50 border-gray-600 hover:bg-gray-700'
+                                ? 'text-warning bg-warning/10 border-warning/50 hover:bg-warning/15'
+                                : 'text-text-secondary bg-surface-2/50 border-border-strong hover:bg-surface-3'
                                 }`}
                         >
                             {showUnconfirmedOnly ? '✓ Unconfirmed Only' : 'Show Unconfirmed Only'}
                         </button>
-                        <span className="text-gray-500 text-sm">({filteredFaces.length} showing)</span>
+                        <span className="text-text-tertiary text-sm">({filteredFaces.length} showing)</span>
                     </div>
                     <div className="flex items-center gap-3">
                         {/* Selection Controls */}
                         <button
                             onClick={() => setSelectedFaces(new Set(filteredFaces.map(f => f.id)))}
-                            className="text-gray-400 hover:text-white text-sm px-2 py-1 rounded hover:bg-gray-800 transition-colors"
+                            className="text-text-secondary hover:text-text-primary text-sm px-2 py-1 rounded hover:bg-surface-2 transition-colors"
                             title="Select all visible faces"
                         >
                             Select All
@@ -201,23 +202,21 @@ export default function AllFacesModal({ isOpen, onClose, personId, personName, o
                         {selectedFaces.size > 0 && (
                             <button
                                 onClick={() => setSelectedFaces(new Set())}
-                                className="text-gray-400 hover:text-white text-sm px-2 py-1 rounded hover:bg-gray-800 transition-colors"
+                                className="text-text-secondary hover:text-text-primary text-sm px-2 py-1 rounded hover:bg-surface-2 transition-colors"
                                 title="Clear selection"
                             >
                                 Clear ({selectedFaces.size})
                             </button>
                         )}
-                        <div className="h-6 w-px bg-gray-700" />
-                        <button onClick={onClose} className="p-2 hover:bg-gray-800 rounded-lg text-gray-400 hover:text-white transition-colors">
-                            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                            </svg>
+                        <div className="h-6 w-px bg-surface-2" />
+                        <button onClick={onClose} className="p-2 hover:bg-surface-2 rounded-lg text-text-secondary hover:text-text-primary transition-colors">
+                            <XIcon className="h-6 w-6" />
                         </button>
                     </div>
                 </div>
 
                 {/* Content — containerRef captures Ctrl+scroll for grid zoom */}
-                <div ref={containerRef} className="flex-1 overflow-hidden bg-gray-950 relative">
+                <div ref={containerRef} className="flex-1 overflow-hidden bg-surface-0 relative">
                     <VirtuosoGrid
                         style={{ height: '100%' }}
                         totalCount={filteredFaces.length}
@@ -240,9 +239,9 @@ export default function AllFacesModal({ isOpen, onClose, personId, personName, o
                     />
 
                     {loading && (
-                        <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-                            <div className="bg-gray-900/80 p-4 rounded-full shadow-xl border border-indigo-500/30">
-                                <div className="animate-spin rounded-full h-10 w-10 border-4 border-indigo-500/30 border-t-indigo-500" />
+                        <div className="absolute inset-0 z-10 flex items-center justify-center bg-scrim backdrop-blur-sm">
+                            <div className="bg-surface-0/80 p-4 rounded-full shadow-xl border border-accent/30">
+                                <div className="animate-spin rounded-full h-10 w-10 border-4 border-accent/30 border-t-accent" />
                             </div>
                         </div>
                     )}
@@ -250,8 +249,8 @@ export default function AllFacesModal({ isOpen, onClose, personId, personName, o
 
                 {/* Floating Selection Action Bar */}
                 {selectedFaces.size > 0 && (
-                    <div className="absolute bottom-6 left-1/2 -translate-x-1/2 bg-gray-900 border border-gray-700 shadow-2xl rounded-full px-6 py-3 flex items-center gap-4 z-50 animate-in slide-in-from-bottom-4 fade-in duration-200">
-                        <div className="text-sm font-medium text-white border-r border-gray-700 pr-4">
+                    <div className="absolute bottom-6 left-1/2 -translate-x-1/2 bg-surface-0 border border-border shadow-2xl rounded-full px-6 py-3 flex items-center gap-4 z-50 animate-in slide-in-from-bottom-4 fade-in duration-200">
+                        <div className="text-sm font-medium text-text-primary border-r border-border pr-4">
                             {selectedFaces.size} selected
                         </div>
                         <button
@@ -262,12 +261,10 @@ export default function AllFacesModal({ isOpen, onClose, personId, personName, o
                                 loadAllFaces();
                                 onUpdate(); // Refresh parent to update unconfirmed_count
                             }}
-                            className="text-sm font-medium text-green-400 hover:text-green-300 transition-colors flex items-center gap-2"
+                            className="text-sm font-medium text-success transition-colors flex items-center gap-2"
                             title="Mark as correctly assigned"
                         >
-                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                            </svg>
+                            <CheckIcon className="w-4 h-4" />
                             Confirm
                         </button>
                         <button
@@ -275,26 +272,22 @@ export default function AllFacesModal({ isOpen, onClose, personId, personName, o
                                 setFacesToMove(Array.from(selectedFaces));
                                 setIsMoveModalOpen(true);
                             }}
-                            className="text-sm font-medium text-indigo-400 hover:text-indigo-300 transition-colors flex items-center gap-2"
+                            className="text-sm font-medium text-accent transition-colors flex items-center gap-2"
                         >
-                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                            </svg>
+                            <UserIcon className="w-4 h-4" />
                             Move
                         </button>
                         <button
                             onClick={handleIgnore}
-                            className="text-sm font-medium text-red-400 hover:text-red-300 transition-colors flex items-center gap-2"
+                            className="text-sm font-medium text-danger transition-colors flex items-center gap-2"
                         >
-                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
-                            </svg>
+                            <BanIcon className="w-4 h-4" />
                             Ignore
                         </button>
-                        <div className="border-l border-gray-700 pl-4">
+                        <div className="border-l border-border pl-4">
                             <button
                                 onClick={() => setSelectedFaces(new Set())}
-                                className="text-xs text-gray-500 hover:text-gray-300 transition-colors"
+                                className="text-xs text-text-tertiary hover:text-text-secondary transition-colors"
                             >
                                 Cancel
                             </button>

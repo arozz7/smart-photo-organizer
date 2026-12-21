@@ -1,7 +1,7 @@
 /**
  * @vitest-environment happy-dom
  */
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 import PictureSuggestions from '../../../../src/components/PictureSuggestions';
 import type { PictureOverview, PictureTile } from '../../../../src/hooks/usePictureSuggestions';
@@ -26,7 +26,7 @@ function makeCtrl(extra: Record<string, unknown> = {}) {
     return {
         overview: overview(), tiles: [tile(1), tile(2), tile(3)], total: 681, hasMore: false, loading: false, busy: false,
         selectedIds: new Set<number>(), undoBatch: null as number[] | null,
-        loadMore: vi.fn(), loadMoreAndSelect: vi.fn(), toggle: vi.fn(), selectAllLoaded: vi.fn(), selectNone: vi.fn(), ignoreSelected: vi.fn(), keepSelected: vi.fn(), undoLast: vi.fn(),
+        loadMore: vi.fn(), loadMoreAndSelect: vi.fn(), toggle: vi.fn(), selectAllLoaded: vi.fn(), selectNone: vi.fn(), ignoreSelected: vi.fn(), removeSelected: vi.fn(), keepSelected: vi.fn(), undoLast: vi.fn(),
         setList: vi.fn(), setLikelihood: vi.fn(), setHideFromReview: vi.fn(), ...extra,
     };
 }
@@ -119,6 +119,22 @@ describe('PictureSuggestions', () => {
 
         expect(ctrl.ignoreSelected).toHaveBeenCalled();
         expect(ctrl.keepSelected).toHaveBeenCalled();
+    });
+
+    it('removes the selected faces of the Review Needed list only after asking', async () => {
+        const { ctrl } = setup({ selectedIds: new Set([1, 2, 3]) });
+
+        fireEvent.click(screen.getByText('Remove: not a face'));
+        expect(ctrl.removeSelected).not.toHaveBeenCalled();
+        fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+
+        await waitFor(() => expect(ctrl.removeSelected).toHaveBeenCalledTimes(1));
+    });
+
+    it('offers no Remove for faces assigned to a person (they must be taken out of the person first)', () => {
+        setup({ overview: overview({ list: 'assigned', current: { total: 1 } }), tiles: [tile(8, { personId: 10, personName: 'Nadia', source: 'ai_scan', confirmed: true })], selectedIds: new Set([8]) });
+
+        expect(screen.queryByText('Remove: not a face')).toBeNull();
     });
 
     it('says an assigned face is taken out of its person when ignored', () => {

@@ -332,19 +332,6 @@ export class PersonRepository {
     }
 
     /**
-     * Get all people with active alerts (for badge display).
-     */
-    static getPeopleWithActiveAlerts(): Array<{ person_id: number; alert_count: number }> {
-        const db = getDB();
-        return db.prepare(`
-            SELECT person_id, COUNT(*) as alert_count
-            FROM person_alerts
-            WHERE dismissed_at IS NULL
-            GROUP BY person_id
-        `).all() as Array<{ person_id: number; alert_count: number }>;
-    }
-
-    /**
      * Dismiss an alert.
      */
     static dismissAlert(alertId: number) {

@@ -41,7 +41,7 @@ function RepairProgress({ state, onRetry }: RepairProgressProps) {
 
     if (state.status === 'unrepairable') {
         return (
-            <span className="inline-flex items-center gap-1 text-xs text-orange-400 bg-orange-900/30 border border-orange-700/40 rounded px-2 py-0.5">
+            <span className="inline-flex items-center gap-1 text-xs text-warning bg-warning/10 border border-warning/40 rounded px-2 py-0.5">
                 🚫 Unrepairable
             </span>
         )
@@ -49,7 +49,7 @@ function RepairProgress({ state, onRetry }: RepairProgressProps) {
 
     if (state.status === 'prs_unavailable') {
         return (
-            <span className="inline-flex items-center gap-1 text-xs text-gray-400 bg-gray-800 border border-gray-700 rounded px-2 py-0.5">
+            <span className="inline-flex items-center gap-1 text-xs text-text-secondary bg-surface-1 border border-border rounded px-2 py-0.5">
                 PRS not running
             </span>
         )
@@ -58,12 +58,12 @@ function RepairProgress({ state, onRetry }: RepairProgressProps) {
     if (state.status === 'failed') {
         return (
             <div className="flex items-center gap-2">
-                <span className="text-xs text-red-400 max-w-[140px] truncate" title={state.error}>
+                <span className="text-xs text-danger max-w-[140px] truncate" title={state.error}>
                     {state.error ?? 'Failed'}
                 </span>
                 <button
                     onClick={onRetry}
-                    className="text-xs text-blue-400 hover:text-blue-300 underline"
+                    className="text-xs text-info underline"
                 >
                     Retry
                 </button>
@@ -76,16 +76,16 @@ function RepairProgress({ state, onRetry }: RepairProgressProps) {
 
     return (
         <div className="flex flex-col gap-1 min-w-[140px]">
-            <div className="flex justify-between text-[11px] text-gray-400">
+            <div className="flex justify-between text-[11px] text-text-secondary">
                 <span>{label}</span>
                 {state.percent != null && state.percent > 0 && (
                     <span>{state.percent}%</span>
                 )}
             </div>
             {!isTerminal && (
-                <div className="h-1 bg-gray-700 rounded-full overflow-hidden">
+                <div className="h-1 bg-surface-2 rounded-full overflow-hidden">
                     <div
-                        className="h-full bg-indigo-500 rounded-full transition-all duration-300"
+                        className="h-full bg-accent rounded-full transition duration-300"
                         style={{ width: `${state.percent ?? 0}%` }}
                     />
                 </div>
@@ -147,7 +147,7 @@ function RepairRowActions({
             ) : (
                 <>
                     {isUnrepairable && (
-                        <span className="text-xs text-orange-400 bg-orange-900/20 border border-orange-800/40 rounded px-1.5 py-0.5">
+                        <span className="text-xs text-warning bg-warning/20 border border-warning/40 rounded px-1.5 py-0.5">
                             Unrepairable
                         </span>
                     )}
@@ -155,7 +155,7 @@ function RepairRowActions({
                         onClick={() => onRepairClick(err)}
                         disabled={repairDisabled}
                         title={repairTooltip}
-                        className="p-1.5 text-indigo-400 hover:bg-indigo-900/20 rounded disabled:opacity-30 disabled:cursor-not-allowed"
+                        className="p-1.5 text-accent hover:bg-accent-subtle rounded disabled:opacity-30 disabled:cursor-not-allowed"
                     >
                         🔧
                     </button>
@@ -163,7 +163,7 @@ function RepairRowActions({
             )}
             <button
                 onClick={() => onOpenFile(err.file_path)}
-                className="p-1.5 text-blue-400 hover:bg-blue-900/20 rounded"
+                className="p-1.5 text-info hover:bg-info/15 rounded"
                 title="Show in Folder"
             >
                 📂
@@ -171,7 +171,7 @@ function RepairRowActions({
             <button
                 onClick={() => onDelete(err.id, false)}
                 disabled={deleting === err.id || isActive}
-                className="p-1.5 text-gray-400 hover:bg-gray-800 rounded disabled:opacity-30"
+                className="p-1.5 text-text-secondary hover:bg-surface-2 rounded disabled:opacity-30"
                 title="Dismiss Warning (Keep File)"
             >
                 👁️‍🗨️
@@ -179,7 +179,7 @@ function RepairRowActions({
             <button
                 onClick={() => onDelete(err.id, true)}
                 disabled={deleting === err.id || isActive}
-                className="p-1.5 text-red-400 hover:bg-red-900/20 rounded disabled:opacity-30"
+                className="p-1.5 text-danger hover:bg-danger/15 rounded disabled:opacity-30"
                 title="Delete File Permanently"
             >
                 🗑️
@@ -393,40 +393,40 @@ export default function ScanWarningsModal({ isOpen, onClose }: ScanWarningsModal
     return (
         <Dialog.Root open={isOpen} onOpenChange={open => !open && onClose()}>
             <Dialog.Portal>
-                <Dialog.Overlay className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 animate-fade-in" />
-                <Dialog.Content className="fixed inset-4 md:inset-20 bg-gray-900 rounded-xl border border-red-900/50 shadow-2xl z-50 flex flex-col overflow-hidden animate-scale-in">
+                <Dialog.Overlay className="fixed inset-0 bg-scrim backdrop-blur-sm z-50 animate-fade-in" />
+                <Dialog.Content className="fixed inset-4 md:inset-20 bg-surface-0 rounded-xl border border-danger/50 shadow-2xl z-50 flex flex-col overflow-hidden animate-scale-in">
 
                     {/* Header */}
-                    <div className="flex-none p-4 border-b border-gray-800 flex items-center justify-between text-white bg-gray-900/50 backdrop-blur">
+                    <div className="flex-none p-4 border-b border-border flex items-center justify-between text-text-primary bg-surface-0/50 backdrop-blur">
                         <Dialog.Title className="text-xl font-semibold flex items-center gap-2">
-                            <span className="text-red-500">⚠️</span>
+                            <span className="text-danger">⚠️</span>
                             Scan Warnings
-                            <span className="text-sm font-normal text-gray-400 ml-2">
+                            <span className="text-sm font-normal text-text-secondary ml-2">
                                 ({errors.length} issues)
                             </span>
                             {prsAvailability.available && (
-                                <span className="text-xs text-indigo-400 bg-indigo-900/30 border border-indigo-700/40 rounded px-2 py-0.5 ml-2">
+                                <span className="text-xs text-accent bg-accent-subtle border border-accent/40 rounded px-2 py-0.5 ml-2">
                                     🔧 PRS ready
                                 </span>
                             )}
                         </Dialog.Title>
-                        <button onClick={onClose} className="text-gray-400 hover:text-white">Close</button>
+                        <button onClick={onClose} className="text-text-secondary hover:text-text-primary">Close</button>
                     </div>
 
                     {/* Content */}
                     <div className="flex-1 overflow-y-auto p-0">
                         {loading ? (
                             <div className="flex items-center justify-center h-full p-20">
-                                <div className="animate-spin h-8 w-8 border-4 border-red-500 border-t-transparent rounded-full" />
+                                <div className="animate-spin h-8 w-8 border-4 border-danger border-t-transparent rounded-full" />
                             </div>
                         ) : errors.length === 0 ? (
-                            <div className="flex flex-col items-center justify-center h-full text-gray-500 p-20">
+                            <div className="flex flex-col items-center justify-center h-full text-text-tertiary p-20">
                                 <span className="text-4xl mb-4">✅</span>
                                 <p>No warnings found.</p>
                             </div>
                         ) : (
                             <table className="w-full text-left text-sm">
-                                <thead className="bg-gray-800/50 text-gray-400 font-medium border-b border-gray-800">
+                                <thead className="bg-surface-1/50 text-text-secondary font-medium border-b border-border">
                                     <tr>
                                         <th className="p-3">File</th>
                                         <th className="p-3">Error</th>
@@ -434,19 +434,19 @@ export default function ScanWarningsModal({ isOpen, onClose }: ScanWarningsModal
                                         <th className="p-3 text-right">Actions</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-gray-800">
+                                <tbody className="divide-y divide-border">
                                     {errors.map(err => (
-                                        <tr key={err.id} className="hover:bg-gray-800/30 transition-colors group">
-                                            <td className="p-3 max-w-[200px] truncate text-gray-300" title={err.file_path}>
+                                        <tr key={err.id} className="hover:bg-surface-2/30 transition-colors group">
+                                            <td className="p-3 max-w-[200px] truncate text-text-secondary" title={err.file_path}>
                                                 <div className="font-mono text-xs opacity-70 mb-1">{err.file_path.split(/[/\\]/).pop()}</div>
-                                                <div className="text-[10px] text-gray-500 truncate">{err.file_path}</div>
+                                                <div className="text-[11px] text-text-tertiary truncate">{err.file_path}</div>
                                             </td>
-                                            <td className="p-3 text-red-300 break-words max-w-[300px]">
+                                            <td className="p-3 text-danger break-words max-w-[300px]">
                                                 {err.error_message}
                                             </td>
-                                            <td className="p-3 text-gray-400 whitespace-nowrap">
+                                            <td className="p-3 text-text-secondary whitespace-nowrap">
                                                 {err.stage}
-                                                <div className="text-[10px] opacity-50">{new Date(err.timestamp).toLocaleString()}</div>
+                                                <div className="text-[11px] opacity-50">{new Date(err.timestamp).toLocaleString()}</div>
                                             </td>
                                             <td className="p-3 text-right whitespace-nowrap">
                                                 <RepairRowActions

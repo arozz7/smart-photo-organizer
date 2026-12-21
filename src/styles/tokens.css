@@ -1,0 +1,59 @@
+/*
+ * Colour tokens: the shared vocabulary (studio guidelines v0.3) with this app's two themes, Graphite (dark, the default) and Sand (light).
+ * Components use the token names only (bg-surface-1, text-text-primary, border-border), never a colour value.
+ * The values are checked by tests/frontend/unit/tokens/themeContrast.test.ts; change a value there's a rule for, and the test says if it still passes.
+ * The accent is the brand sage: #89977d on Graphite, the darker #555e4e on Sand. See DESIGN.md.
+ * Themes are chosen with data-theme on the page root (Settings > Appearance, `AppearanceContext`); Graphite applies when none is set.
+ */
+:root,
+[data-theme="graphite"] {
+  color-scheme: dark;
+  --surface-0: #121212;
+  --surface-1: #1a1a1a;
+  --surface-2: #232323;
+  --surface-3: #2d2d2d;
+  --border: #333333;
+  --border-strong: #757575;
+  --text-primary: #ececec;
+  --text-secondary: #b4b4b4;
+  --text-tertiary: #969696;
+  --accent: #89977d;
+  --accent-contrast: #0a0a0a;
+  --accent-subtle: #2a2c28;
+  --success: #5cc47f;
+  --warning: #e3b04b;
+  --danger: #f06f63;
+  --info: #4fd1c5;
+  --scrim: rgba(0, 0, 0, 0.65);
+  --stage: #0a0a0a;
+  --chart-1: #5ab0ff;
+  --chart-2: #f59e5b;
+  --chart-3: #4fd1c5;
+  --shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+}
+
+[data-theme="sand"] {
+  color-scheme: light;
+  --surface-0: #f5f0e7;
+  --surface-1: #fbf8f2;
+  --surface-2: #e8dcc6;
+  --surface-3: #ddd0b6;
+  --border: #cfc2a8;
+  --border-strong: #7d7056;
+  --text-primary: #282b28;
+  --text-secondary: #4a5568;
+  --text-tertiary: #555c68;
+  --accent: #555e4e;
+  --accent-contrast: #ffffff;
+  --accent-subtle: #e4e2db;
+  --success: #3f6b12;
+  --warning: #7a5200;
+  --danger: #94402f;
+  --info: #2f5f8a;
+  --scrim: rgba(40, 43, 40, 0.4);
+  --stage: #d4d4d4;
+  --chart-1: #2b6cb0;
+  --chart-2: #b4540a;
+  --chart-3: #1a7f74;
+  --shadow: 0 8px 20px rgba(40, 43, 40, 0.14);
+}

@@ -88,17 +88,17 @@ export default function LibraryPhotoPickerModal({ open, onSelect, onClose }: Pro
 
     return (
         <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-scrim backdrop-blur-sm"
             onClick={e => { if (e.target === e.currentTarget) onClose() }}
         >
-            <div className="flex flex-col bg-gray-900 border border-gray-700 rounded-xl shadow-2xl w-[860px] max-w-[95vw] h-[620px] max-h-[90vh]">
+            <div className="flex flex-col bg-surface-0 border border-border rounded-xl shadow-2xl w-[860px] max-w-[95vw] h-[620px] max-h-[90vh]">
 
                 {/* Header */}
-                <div className="flex items-center justify-between px-5 py-3 border-b border-gray-700 flex-shrink-0">
-                    <h2 className="text-base font-semibold text-white">Choose from Library</h2>
+                <div className="flex items-center justify-between px-5 py-3 border-b border-border flex-shrink-0">
+                    <h2 className="text-base font-semibold text-text-primary">Choose from Library</h2>
                     <button
                         onClick={onClose}
-                        className="text-gray-400 hover:text-white text-lg leading-none transition-colors"
+                        className="text-text-secondary hover:text-text-primary text-lg leading-none transition-colors"
                         aria-label="Close"
                     >
                         ✕
@@ -106,26 +106,26 @@ export default function LibraryPhotoPickerModal({ open, onSelect, onClose }: Pro
                 </div>
 
                 {/* Search */}
-                <div className="px-4 py-2.5 border-b border-gray-800 flex-shrink-0">
+                <div className="px-4 py-2.5 border-b border-border flex-shrink-0">
                     <input
                         ref={searchRef}
                         type="text"
                         value={search}
                         onChange={e => setSearch(e.target.value)}
                         placeholder="Filter by filename or folder…"
-                        className="w-full px-3 py-1.5 rounded-md text-sm bg-gray-800 border border-gray-600 text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500"
+                        className="w-full px-3 py-1.5 rounded-md text-sm bg-surface-1 border border-border-strong text-text-primary placeholder-text-tertiary focus:outline-none focus:border-accent"
                     />
                 </div>
 
                 {/* Grid */}
                 <div className="flex-1 overflow-y-auto p-3">
                     {loading && photos.length === 0 && (
-                        <div className="flex items-center justify-center h-full text-gray-500 text-sm">
+                        <div className="flex items-center justify-center h-full text-text-tertiary text-sm">
                             Loading…
                         </div>
                     )}
                     {!loading && photos.length === 0 && (
-                        <div className="flex items-center justify-center h-full text-gray-500 text-sm">
+                        <div className="flex items-center justify-center h-full text-text-tertiary text-sm">
                             No photos found.
                         </div>
                     )}
@@ -140,7 +140,7 @@ export default function LibraryPhotoPickerModal({ open, onSelect, onClose }: Pro
                                 onClick={() => { onSelect(photo.file_path); onClose() }}
                                 onMouseEnter={() => setHoveredId(photo.id)}
                                 onMouseLeave={() => setHoveredId(null)}
-                                className="relative group rounded overflow-hidden bg-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                className="relative group rounded overflow-hidden bg-surface-1 focus:outline-none focus:ring-2 focus:ring-accent"
                                 style={{ aspectRatio: '1' }}
                                 title={fileName(photo.file_path)}
                             >
@@ -153,8 +153,8 @@ export default function LibraryPhotoPickerModal({ open, onSelect, onClose }: Pro
                                 />
                                 {/* Hover overlay */}
                                 {hoveredId === photo.id && (
-                                    <div className="absolute inset-0 bg-indigo-600/40 flex items-end">
-                                        <span className="w-full text-[10px] text-white bg-black/60 px-1 py-0.5 truncate">
+                                    <div className="absolute inset-0 bg-accent/30 flex items-end">
+                                        <span className="w-full text-[11px] text-white bg-black/60 px-1 py-0.5 truncate">
                                             {fileName(photo.file_path)}
                                         </span>
                                     </div>
@@ -169,7 +169,7 @@ export default function LibraryPhotoPickerModal({ open, onSelect, onClose }: Pro
                             <button
                                 onClick={() => fetchPhotos(offset + PAGE_SIZE, true, search)}
                                 disabled={loading}
-                                className="px-4 py-1.5 text-sm rounded-md bg-gray-700 hover:bg-gray-600 text-gray-300 hover:text-white disabled:opacity-40 transition-colors"
+                                className="px-4 py-1.5 text-sm rounded-md bg-surface-2 hover:bg-surface-3 text-text-secondary hover:text-text-primary disabled:opacity-40 transition-colors"
                             >
                                 {loading ? 'Loading…' : `Load more (${total - photos.length} remaining)`}
                             </button>
@@ -178,14 +178,14 @@ export default function LibraryPhotoPickerModal({ open, onSelect, onClose }: Pro
                 </div>
 
                 {/* Footer */}
-                <div className="px-5 py-2.5 border-t border-gray-700 flex-shrink-0 flex items-center justify-between">
-                    <span className="text-xs text-gray-500">
+                <div className="px-5 py-2.5 border-t border-border flex-shrink-0 flex items-center justify-between">
+                    <span className="text-xs text-text-tertiary">
                         {total.toLocaleString()} photo{total !== 1 ? 's' : ''} in library
                         {search && ` · filtered`}
                     </span>
                     <button
                         onClick={onClose}
-                        className="px-3 py-1.5 text-sm rounded-md bg-gray-800 hover:bg-gray-700 text-gray-300 transition-colors"
+                        className="px-3 py-1.5 text-sm rounded-md bg-surface-1 hover:bg-surface-3 text-text-secondary transition-colors"
                     >
                         Cancel
                     </button>

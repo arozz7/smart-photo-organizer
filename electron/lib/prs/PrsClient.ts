@@ -2,7 +2,6 @@ import logger from '../../logger';
 
 const DEFAULT_BASE_URL = 'http://127.0.0.1:3847/api';
 const HEALTH_URL = 'http://127.0.0.1:3847/api/health';
-const POLL_INTERVAL_MS = 2_000;
 
 export interface PrsAnalyzeRequest {
     filePath: string;
@@ -76,36 +75,6 @@ export class PrsClient {
         return this.request<PrsJobStatus>('GET', `/status/${encodeURIComponent(jobId)}`);
     }
 
-    /**
-     * Poll until the job reaches a terminal state or times out.
-     * Resolves with the final status on success, rejects on failure or timeout.
-     */
-    async pollUntilDone(
-        jobId: string,
-        onProgress: (status: PrsJobStatus) => void = () => {},
-        timeoutMs = 300_000,
-    ): Promise<PrsJobStatus> {
-        const deadline = Date.now() + timeoutMs;
-
-        while (Date.now() < deadline) {
-            const status = await this.getStatus(jobId);
-            onProgress(status);
-
-            if (status.status === 'done') return status;
-            if (status.status === 'failed') {
-                throw new PrsApiError(
-                    `PRS job ${jobId} failed: ${status.error ?? 'unknown error'}`,
-                    0,
-                    status,
-                );
-            }
-
-            await sleep(POLL_INTERVAL_MS);
-        }
-
-        throw new PrsApiError(`PRS job ${jobId} timed out after ${timeoutMs}ms`, 0, null);
-    }
-
     private async request<T>(method: string, urlPath: string, body?: unknown): Promise<T> {
         const url = `${this.baseUrl}${urlPath}`;
         const headers: Record<string, string> = {
@@ -133,8 +102,4 @@ export class PrsClient {
 
         return res.json() as Promise<T>;
     }
-}
-
-function sleep(ms: number): Promise<void> {
-    return new Promise(resolve => setTimeout(resolve, ms));
 }

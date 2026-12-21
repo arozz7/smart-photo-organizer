@@ -34,6 +34,7 @@ export class BackgroundFaissSyncService implements IService {
     private stopped = true;
     private previousFingerprint: string | null = null;
     private retryNotBeforeMs = 0;
+    private rebuilding = false;
 
     constructor(private readonly deps: FaissSyncDeps) {}
 
@@ -51,6 +52,12 @@ export class BackgroundFaissSyncService implements IService {
             this.timer = null;
         }
         await this.running;
+    }
+
+    /** For the Queues page: whether a rebuild is in progress, and a failed one that will be retried. */
+    getActivity(): { rebuilding: boolean; problem: string | null } {
+        const retrying = this.retryNotBeforeMs > this.deps.now();
+        return { rebuilding: this.rebuilding, problem: retrying ? 'The last rebuild failed; trying again later' : null };
     }
 
     private scheduleNextCheck(delayMs: number): void {
@@ -94,10 +101,13 @@ export class BackgroundFaissSyncService implements IService {
 
         logger.info(`[BackgroundFaissSyncService] Index holds ${indexCount} vectors but ${named.count} faces are named; rebuilding.`);
         let ok = false;
+        this.rebuilding = true;
         try {
             ok = await this.deps.rebuildIndex();
         } catch (error) {
             logger.error('[BackgroundFaissSyncService] Rebuild threw:', error);
+        } finally {
+            this.rebuilding = false;
         }
         if (ok) {
             this.deps.setSyncedFingerprint(fingerprint);

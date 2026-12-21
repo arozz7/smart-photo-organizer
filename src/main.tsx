@@ -9,10 +9,12 @@ import { DashboardProvider } from './context/DashboardContext'
 import { AlertProvider } from './context/AlertContext'
 import { ToastProvider } from './context/ToastContext'
 import { QueueRunProvider } from './context/QueueRunContext'
+import { AppearanceProvider } from './context/AppearanceContext'
 import './index.css'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
+    <AppearanceProvider>
     <ToastProvider>
       <AlertProvider>
         <AIProvider>
@@ -28,6 +30,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         </AIProvider>
       </AlertProvider>
     </ToastProvider>
+    </AppearanceProvider>
   </React.StrictMode>,
 )
 

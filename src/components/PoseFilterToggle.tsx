@@ -14,16 +14,16 @@ const OPTIONS: { value: PoseFilterMode; label: string }[] = [
 export function PoseFilterToggle({ mode, onModeChange }: PoseFilterToggleProps) {
     return (
         <div className="flex items-center gap-1.5">
-            <span className="text-xs text-gray-500 whitespace-nowrap">Pose:</span>
-            <div className="flex rounded-md border border-gray-700 overflow-hidden text-xs">
+            <span className="text-xs text-text-tertiary whitespace-nowrap">Pose:</span>
+            <div className="flex rounded-md border border-border overflow-hidden text-xs">
                 {OPTIONS.map(opt => (
                     <button
                         key={opt.value}
                         onClick={() => onModeChange(opt.value)}
                         className={`px-2 py-1 transition-colors whitespace-nowrap ${
                             mode === opt.value
-                                ? 'bg-indigo-600 text-white'
-                                : 'bg-gray-800 text-gray-400 hover:text-gray-200 hover:bg-gray-700'
+                                ? 'bg-accent text-accent-contrast'
+                                : 'bg-surface-1 text-text-secondary hover:text-text-primary hover:bg-surface-3'
                         }`}
                         title={opt.label}
                     >

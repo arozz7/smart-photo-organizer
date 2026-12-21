@@ -86,6 +86,47 @@ describe('DoubtfulFaceRepository', () => {
             expect(ids('all')).toEqual([1, 2, 3, 4, 5]);
         });
 
+        describe('the turned faces the grouping pass confirmed', () => {
+            const NO_CUTOFF = -1000;
+            const setup = () => {
+                seed([
+                    { id: 1, score: -2, source: 'auto_suggestion', confirmed: 1, person: 7 },
+                    { id: 2, score: 3, source: 'auto_suggestion', confirmed: 1, person: 8 },
+                    { id: 3, score: 0, source: 'profile_match', confirmed: 1, person: 7 },
+                    { id: 4, score: 0, source: 'auto_suggestion', confirmed: 1, person: 7 },
+                    { id: 5, score: 1, source: 'auto_suggestion', confirmed: 1, person: 7 },
+                ]);
+                const setYaw = (id: number, yaw: number | null) => testDb.prepare('UPDATE faces SET pose_yaw = ? WHERE id = ?').run(yaw, id);
+                setYaw(1, 60); setYaw(2, -50); setYaw(3, 70); setYaw(4, 10); setYaw(5, null);
+            };
+
+            it('shows only turned faces assigned by the grouping pass, whatever the model scored them', () => {
+                setup();
+
+                expect(DoubtfulFaceRepository.list(NO_CUTOFF, null, 0, 100, 'grouped-turned').map(t => t.faceId).sort()).toEqual([1, 2]);
+            });
+
+            it('orders them the most doubtful first, counts them and groups them by person', () => {
+                setup();
+
+                expect(DoubtfulFaceRepository.list(NO_CUTOFF, null, 0, 100, 'grouped-turned').map(t => t.faceId)).toEqual([2, 1]);
+                expect(DoubtfulFaceRepository.countAtLeast([NO_CUTOFF], 'grouped-turned')[0].total).toBe(2);
+                expect(DoubtfulFaceRepository.peopleAtLeast(NO_CUTOFF, 'grouped-turned').map(p => p.personId).sort()).toEqual([7, 8]);
+            });
+
+            it('lets the three actions work on a face found this way, and Undo give it back as it was', () => {
+                setup();
+
+                const changed = DoubtfulFaceRepository.unassign([1], NO_CUTOFF, AT);
+
+                expect(changed).toEqual([{ faceId: 1, formerPersonId: 7 }]);
+                expect(face(1).person_id).toBeNull();
+                expect(DoubtfulFaceRepository.undo([1])).toEqual([{ faceId: 1, personId: 7 }]);
+                expect(face(1).person_id).toBe(7);
+                expect(face(1).is_confirmed).toBe(1);
+            });
+        });
+
         it('counts and groups by person with the same turn filter', () => {
             seed([{ id: 1, score: 3, person: 7 }, { id: 2, score: 3, person: 8 }]);
             testDb.prepare('UPDATE faces SET pose_yaw = 80 WHERE id = 2').run();

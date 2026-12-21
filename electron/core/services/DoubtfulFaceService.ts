@@ -16,8 +16,10 @@ export const DEFAULT_MIN_SCORE = 3;
 
 /** Where the head-turn choice is kept, and the choices. Side profiles are often scored "no clear face" while correctly assigned, so they are hidden by default. */
 const TURN_KEY = 'doubtful_turn';
-export const TURN_CHOICES: readonly TurnFilter[] = ['frontal', 'turned', 'all'];
+export const TURN_CHOICES: readonly TurnFilter[] = ['frontal', 'turned', 'all', 'grouped-turned'];
 export const DEFAULT_TURN: TurnFilter = 'frontal';
+/** Below every score the model gives. The review of grouped turned faces uses it: the model scored those faces low, so a cut-off would hide most of them. */
+export const NO_CUTOFF = -1000;
 
 export const MAX_PAGE_SIZE = 200;
 /** One select-page action never covers more faces than this. */
@@ -104,10 +106,16 @@ export class DoubtfulFaceService {
 
     // ---- overview and list ---------------------------------------------------------------------------------------
 
+    /** The cut-off the list uses: the user's, or none for the review of grouped turned faces. */
+    private cutoff(): number {
+        return this.getTurn() === 'grouped-turned' ? NO_CUTOFF : this.getMinScore();
+    }
+
     getOverview(): DoubtfulOverview {
         const minScore = this.getMinScore();
         const turn = this.getTurn();
-        const scores = [...new Set([...DOUBT_CHOICES, minScore])].sort((a, b) => a - b);
+        const cutoff = this.cutoff();
+        const scores = [...new Set([...DOUBT_CHOICES, minScore, cutoff])].sort((a, b) => a - b);
         const counts = new Map(this.deps.countAtLeast(scores, turn).map(c => [c.minScore, c.total]));
         const progress = this.deps.checkProgress();
         return {
@@ -117,8 +125,8 @@ export class DoubtfulFaceService {
             minAllowed: MIN_ALLOWED_SCORE,
             maxAllowed: MAX_ALLOWED_SCORE,
             choices: DOUBT_CHOICES.map(score => ({ score, total: counts.get(score) ?? 0 })),
-            current: { total: counts.get(minScore) ?? 0 },
-            people: this.deps.peopleAtLeast(minScore, turn),
+            current: { total: counts.get(cutoff) ?? 0 },
+            people: this.deps.peopleAtLeast(cutoff, turn),
             checked: progress.scored + progress.failed,
             candidates: progress.candidates,
             changed: this.deps.countChanged(),
@@ -128,7 +136,7 @@ export class DoubtfulFaceService {
     list(offset: number, limit: number, personId: number | null = null): DoubtfulTile[] {
         const start = Math.max(0, Math.floor(offset) || 0);
         const size = Math.min(MAX_PAGE_SIZE, Math.max(1, Math.floor(limit) || 1));
-        return this.deps.list(this.getMinScore(), personId, start, size, this.getTurn());
+        return this.deps.list(this.cutoff(), personId, start, size, this.getTurn());
     }
 
     // ---- actions -------------------------------------------------------------------------------------------------
@@ -137,21 +145,21 @@ export class DoubtfulFaceService {
     async ignore(ids: number[]): Promise<{ changedIds: number[] }> {
         const wanted = cleanIds(ids);
         if (wanted.length === 0) return { changedIds: [] };
-        return this.finish(this.deps.ignore(wanted, this.getMinScore(), this.deps.now()));
+        return this.finish(this.deps.ignore(wanted, this.cutoff(), this.deps.now()));
     }
 
     /** "Back to suggestions": takes the faces out of their person (kept as the suggestion); people who lost a face are rebuilt. */
     async unassign(ids: number[]): Promise<{ changedIds: number[] }> {
         const wanted = cleanIds(ids);
         if (wanted.length === 0) return { changedIds: [] };
-        return this.finish(this.deps.unassign(wanted, this.getMinScore(), this.deps.now()));
+        return this.finish(this.deps.unassign(wanted, this.cutoff(), this.deps.now()));
     }
 
     /** "These are real faces": they are not offered again. Nothing else changes. */
     async keep(ids: number[]): Promise<{ kept: number }> {
         const wanted = cleanIds(ids);
         if (wanted.length === 0) return { kept: 0 };
-        return { kept: this.deps.keep(wanted, this.getMinScore(), this.deps.now()) };
+        return { kept: this.deps.keep(wanted, this.cutoff(), this.deps.now()) };
     }
 
     /** Gives changed faces back as they were; the people they return to are rebuilt. */

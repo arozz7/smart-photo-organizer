@@ -123,21 +123,21 @@ export default function CreativeOperationsBar({
     }, [resultB64])
 
     return (
-        <div className="flex flex-col gap-2 bg-gray-800/60 rounded-lg px-4 py-2.5 border border-gray-700 flex-shrink-0">
+        <div className="flex flex-col gap-2 bg-surface-1/60 rounded-lg px-4 py-2.5 border border-border flex-shrink-0">
 
             {/* Global modifiers row */}
             <div className="flex items-center gap-4 flex-wrap">
                 <div className="flex items-center gap-2">
-                    <span className="text-xs text-gray-400 font-medium w-14 shrink-0">Feather:</span>
+                    <span className="text-xs text-text-secondary font-medium w-14 shrink-0">Feather:</span>
                     <input
                         type="range" min={0} max={30} step={1}
                         value={featherRadius}
                         onChange={e => onFeatherChange(Number(e.target.value))}
-                        className="w-24 accent-indigo-500"
+                        className="w-24 accent-accent"
                         aria-label="Feather radius"
                     />
-                    <span className="text-xs text-gray-300 w-5 tabular-nums">{featherRadius}</span>
-                    <span className="text-xs text-gray-500">px</span>
+                    <span className="text-xs text-text-secondary w-5 tabular-nums">{featherRadius}</span>
+                    <span className="text-xs text-text-tertiary">px</span>
                 </div>
 
                 <label className="flex items-center gap-2 cursor-pointer select-none">
@@ -145,38 +145,38 @@ export default function CreativeOperationsBar({
                         type="checkbox"
                         checked={invertSelection}
                         onChange={e => onInvertChange(e.target.checked)}
-                        className="w-3.5 h-3.5 accent-indigo-500 cursor-pointer"
+                        className="w-3.5 h-3.5 accent-accent cursor-pointer"
                         aria-label="Invert selection"
                     />
-                    <span className={`text-xs font-medium ${invertSelection ? 'text-indigo-300' : 'text-gray-400'}`}>
+                    <span className={`text-xs font-medium ${invertSelection ? 'text-accent' : 'text-text-secondary'}`}>
                         Invert Selection
                     </span>
                     {invertSelection && (
-                        <span className="text-xs text-indigo-400 italic">(ops apply to subject)</span>
+                        <span className="text-xs text-accent italic">(ops apply to subject)</span>
                     )}
                 </label>
             </div>
 
             {/* Operation buttons */}
             <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs text-gray-400 font-medium mr-1">Operations:</span>
+                <span className="text-xs text-text-secondary font-medium mr-1">Operations:</span>
 
                 {/* Simple toggle buttons */}
                 {(['background-remove', 'isolate', 'desaturate-bg'] as Operation[]).map(op => (
                     <button key={op} onClick={() => toggle(op)} disabled={disabled}
                         title={isActive(op) ? 'Click to deactivate' : undefined}
-                        className={`px-3 py-1.5 rounded-md text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed text-white transition-colors ${
-                            isActive(op) ? 'bg-indigo-700 hover:bg-indigo-600 ring-1 ring-indigo-400' : 'bg-gray-700 hover:bg-gray-600'
+                        className={`px-3 py-1.5 rounded-md text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed transition-colors ${
+                            isActive(op) ? 'bg-accent text-accent-contrast hover:bg-accent-hover ring-1 ring-accent' : 'bg-surface-2 text-text-primary hover:bg-surface-3'
                         }`}>
                         {op === 'background-remove' ? 'Remove BG' : op === 'isolate' ? 'Isolate' : 'B&W BG'}
                     </button>
                 ))}
 
                 {/* Blur BG */}
-                <div className={`flex items-center gap-2 rounded-md px-3 py-1 ${isActive('blur') ? 'bg-indigo-900/60 ring-1 ring-indigo-500' : 'bg-gray-700'}`}>
+                <div className={`flex items-center gap-2 rounded-md px-3 py-1 ${isActive('blur') ? 'bg-accent-subtle ring-1 ring-accent' : 'bg-surface-2'}`}>
                     <button onClick={() => toggle('blur', { radius: blurRadius })} disabled={disabled}
                         title={isActive('blur') ? 'Click to deactivate' : 'Blur the background'}
-                        className={`text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed ${isActive('blur') ? 'text-indigo-200' : 'text-white'}`}>
+                        className={`text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed ${isActive('blur') ? 'text-accent' : 'text-text-primary'}`}>
                         Blur BG
                     </button>
                     <input type="range" min={3} max={50} step={1} value={blurRadius}
@@ -185,15 +185,15 @@ export default function CreativeOperationsBar({
                             setBlurRadius(v)
                             sliderChange('blur', { radius: v }, blurDebRef)
                         }}
-                        className="w-16 accent-indigo-500" aria-label="Blur radius" />
-                    <span className="text-xs text-gray-300 w-5 text-right tabular-nums">{blurRadius}</span>
+                        className="w-16 accent-accent" aria-label="Blur radius" />
+                    <span className="text-xs text-text-secondary w-5 text-right tabular-nums">{blurRadius}</span>
                 </div>
 
                 {/* Pixelate BG */}
-                <div className={`flex items-center gap-2 rounded-md px-3 py-1 ${isActive('pixelate-bg') ? 'bg-indigo-900/60 ring-1 ring-indigo-500' : 'bg-gray-700'}`}>
+                <div className={`flex items-center gap-2 rounded-md px-3 py-1 ${isActive('pixelate-bg') ? 'bg-accent-subtle ring-1 ring-accent' : 'bg-surface-2'}`}>
                     <button onClick={() => toggle('pixelate-bg', { pixelSize })} disabled={disabled}
                         title={isActive('pixelate-bg') ? 'Click to deactivate' : 'Pixelate the background'}
-                        className={`text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed ${isActive('pixelate-bg') ? 'text-indigo-200' : 'text-white'}`}>
+                        className={`text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed ${isActive('pixelate-bg') ? 'text-accent' : 'text-text-primary'}`}>
                         Pixelate BG
                     </button>
                     <input type="range" min={4} max={40} step={2} value={pixelSize}
@@ -202,15 +202,15 @@ export default function CreativeOperationsBar({
                             setPixelSize(v)
                             sliderChange('pixelate-bg', { pixelSize: v }, pixelDebRef)
                         }}
-                        className="w-16 accent-indigo-500" aria-label="Pixel size" />
-                    <span className="text-xs text-gray-300 w-5 text-right tabular-nums">{pixelSize}</span>
+                        className="w-16 accent-accent" aria-label="Pixel size" />
+                    <span className="text-xs text-text-secondary w-5 text-right tabular-nums">{pixelSize}</span>
                 </div>
 
                 {/* Spotlight */}
-                <div className={`flex items-center gap-2 rounded-md px-3 py-1 ${isActive('spotlight') ? 'bg-indigo-900/60 ring-1 ring-indigo-500' : 'bg-gray-700'}`}>
+                <div className={`flex items-center gap-2 rounded-md px-3 py-1 ${isActive('spotlight') ? 'bg-accent-subtle ring-1 ring-accent' : 'bg-surface-2'}`}>
                     <button onClick={() => toggle('spotlight', { spotlightBrightness })} disabled={disabled}
                         title={isActive('spotlight') ? 'Click to deactivate' : 'Darken background, keep subject bright'}
-                        className={`text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed ${isActive('spotlight') ? 'text-indigo-200' : 'text-white'}`}>
+                        className={`text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed ${isActive('spotlight') ? 'text-accent' : 'text-text-primary'}`}>
                         Spotlight
                     </button>
                     <input type="range" min={0} max={1} step={0.05} value={spotlightBrightness}
@@ -219,12 +219,12 @@ export default function CreativeOperationsBar({
                             setSpotlightBrightness(v)
                             sliderChange('spotlight', { spotlightBrightness: v }, spotDebRef)
                         }}
-                        className="w-16 accent-indigo-500" aria-label="Background brightness" />
-                    <span className="text-xs text-gray-300 w-8 tabular-nums">{spotlightBrightness.toFixed(2)}</span>
+                        className="w-16 accent-accent" aria-label="Background brightness" />
+                    <span className="text-xs text-text-secondary w-8 tabular-nums">{spotlightBrightness.toFixed(2)}</span>
                 </div>
 
                 {/* Fill BG */}
-                <div className={`flex items-center gap-1 rounded-md px-2 py-1 ${isActive('fill-bg') ? 'bg-indigo-900/60 ring-1 ring-indigo-500' : 'bg-gray-700'}`}>
+                <div className={`flex items-center gap-1 rounded-md px-2 py-1 ${isActive('fill-bg') ? 'bg-accent-subtle ring-1 ring-accent' : 'bg-surface-2'}`}>
                     <input type="color" value={fillColor}
                         onChange={e => {
                             setFillColor(e.target.value)
@@ -234,13 +234,13 @@ export default function CreativeOperationsBar({
                         aria-label="Fill color" />
                     <button onClick={() => toggle('fill-bg', { color: fillColor })} disabled={disabled}
                         title={isActive('fill-bg') ? 'Click to deactivate' : 'Replace background with solid color'}
-                        className={`text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed px-1 ${isActive('fill-bg') ? 'text-indigo-200' : 'text-white'}`}>
+                        className={`text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed px-1 ${isActive('fill-bg') ? 'text-accent' : 'text-text-primary'}`}>
                         Fill BG
                     </button>
                 </div>
 
                 {/* Color Tint */}
-                <div className={`flex items-center gap-1 rounded-md px-2 py-1 ${isActive('color-tint') ? 'bg-indigo-900/60 ring-1 ring-indigo-500' : 'bg-gray-700'}`}>
+                <div className={`flex items-center gap-1 rounded-md px-2 py-1 ${isActive('color-tint') ? 'bg-accent-subtle ring-1 ring-accent' : 'bg-surface-2'}`}>
                     <input type="color" value={tintColor}
                         onChange={e => {
                             setTintColor(e.target.value)
@@ -250,7 +250,7 @@ export default function CreativeOperationsBar({
                         aria-label="Tint color" />
                     <button onClick={() => toggle('color-tint', { color: tintColor, tintOpacity })} disabled={disabled}
                         title={isActive('color-tint') ? 'Click to deactivate' : 'Apply a semi-transparent color wash'}
-                        className={`text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed px-1 ${isActive('color-tint') ? 'text-indigo-200' : 'text-white'}`}>
+                        className={`text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed px-1 ${isActive('color-tint') ? 'text-accent' : 'text-text-primary'}`}>
                         Color Tint
                     </button>
                     <input type="range" min={0} max={1} step={0.05} value={tintOpacity}
@@ -259,54 +259,54 @@ export default function CreativeOperationsBar({
                             setTintOpacity(v)
                             sliderChange('color-tint', { color: tintColor, tintOpacity: v }, tintDebRef)
                         }}
-                        className="w-14 accent-indigo-500" aria-label="Tint opacity" />
-                    <span className="text-xs text-gray-300 w-8 tabular-nums">{(tintOpacity * 100).toFixed(0)}%</span>
+                        className="w-14 accent-accent" aria-label="Tint opacity" />
+                    <span className="text-xs text-text-secondary w-8 tabular-nums">{(tintOpacity * 100).toFixed(0)}%</span>
                 </div>
 
                 {/* Sharpen — stackable with any bg op */}
-                <div className={`flex items-center gap-2 rounded-md px-3 py-1 ${isActive('enhance') ? 'bg-indigo-900/60 ring-1 ring-indigo-500' : 'bg-gray-700'}`}>
+                <div className={`flex items-center gap-2 rounded-md px-3 py-1 ${isActive('enhance') ? 'bg-accent-subtle ring-1 ring-accent' : 'bg-surface-2'}`}>
                     <button onClick={() => toggle('enhance', { enhanceOpacity, enhanceThreshold })} disabled={disabled}
                         title={isActive('enhance') ? 'Click to deactivate' : 'Sharpen the selected subject'}
-                        className={`text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed ${isActive('enhance') ? 'text-indigo-200' : 'text-white'}`}>
+                        className={`text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed ${isActive('enhance') ? 'text-accent' : 'text-text-primary'}`}>
                         Sharpen
                     </button>
-                    <span className="text-xs text-gray-400 shrink-0">Opacity</span>
+                    <span className="text-xs text-text-secondary shrink-0">Opacity</span>
                     <input type="range" min={0} max={1} step={0.05} value={enhanceOpacity}
                         onChange={e => {
                             const v = Number(e.target.value)
                             setEnhanceOpacity(v)
                             sliderChange('enhance', { enhanceOpacity: v, enhanceThreshold }, enhDebRef)
                         }}
-                        className="w-14 accent-indigo-500" aria-label="Sharpen opacity" />
-                    <span className="text-xs text-gray-300 w-6 tabular-nums">{Math.round(enhanceOpacity * 100)}%</span>
-                    <span className="text-xs text-gray-400 shrink-0">Detail</span>
+                        className="w-14 accent-accent" aria-label="Sharpen opacity" />
+                    <span className="text-xs text-text-secondary w-6 tabular-nums">{Math.round(enhanceOpacity * 100)}%</span>
+                    <span className="text-xs text-text-secondary shrink-0">Detail</span>
                     <input type="range" min={0} max={10} step={1} value={enhanceThreshold}
                         onChange={e => {
                             const v = Number(e.target.value)
                             setEnhanceThreshold(v)
                             sliderChange('enhance', { enhanceOpacity, enhanceThreshold: v }, enhDebRef)
                         }}
-                        className="w-14 accent-indigo-500" aria-label="Sharpen detail threshold" />
-                    <span className="text-xs text-gray-300 w-4 tabular-nums">{enhanceThreshold}</span>
+                        className="w-14 accent-accent" aria-label="Sharpen detail threshold" />
+                    <span className="text-xs text-text-secondary w-4 tabular-nums">{enhanceThreshold}</span>
                 </div>
 
                 {/* Split-button: Save to Library + Copy to Clipboard */}
                 <div className="ml-auto flex items-center gap-2">
                     {saveStatus.type === 'ok' && (
-                        <span className="text-xs text-green-400 truncate max-w-[180px]" title={saveStatus.path}>
+                        <span className="text-xs text-success truncate max-w-[180px]" title={saveStatus.path}>
                             Saved: {saveStatus.path}
                         </span>
                     )}
                     {saveStatus.type === 'err' && (
-                        <span className="text-xs text-red-400 truncate max-w-[180px]" title={saveStatus.msg}>
+                        <span className="text-xs text-danger truncate max-w-[180px]" title={saveStatus.msg}>
                             Error: {saveStatus.msg}
                         </span>
                     )}
                     {clipStatus.type === 'ok' && saveStatus.type === 'idle' && (
-                        <span className="text-xs text-green-400">Copied!</span>
+                        <span className="text-xs text-success">Copied!</span>
                     )}
                     {clipStatus.type === 'err' && saveStatus.type === 'idle' && (
-                        <span className="text-xs text-red-400 truncate max-w-[180px]" title={clipStatus.msg}>
+                        <span className="text-xs text-danger truncate max-w-[180px]" title={clipStatus.msg}>
                             {clipStatus.msg}
                         </span>
                     )}
@@ -315,7 +315,7 @@ export default function CreativeOperationsBar({
                         <button
                             onClick={handleSaveToLibrary}
                             disabled={!hasResult || saveStatus.type === 'saving'}
-                            className="px-3 py-1.5 rounded-l-md text-sm font-medium bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-white transition-colors border-r border-indigo-400"
+                            className="px-3 py-1.5 rounded-l-md text-sm font-medium bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed text-accent-contrast transition-colors border-r border-accent"
                         >
                             {saveStatus.type === 'saving' ? 'Saving…' : '↓ Save to Library'}
                         </button>
@@ -323,22 +323,22 @@ export default function CreativeOperationsBar({
                             onClick={() => setDropdownOpen(o => !o)}
                             disabled={!hasResult}
                             aria-label="More save options"
-                            className="px-2 py-1.5 rounded-r-md text-sm bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-white transition-colors"
+                            className="px-2 py-1.5 rounded-r-md text-sm bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed text-accent-contrast transition-colors"
                         >
                             ▾
                         </button>
                         {dropdownOpen && (
-                            <div className="absolute right-0 bottom-full mb-1 w-44 rounded-md shadow-lg bg-gray-700 border border-gray-600 z-10">
+                            <div className="absolute right-0 bottom-full mb-1 w-44 rounded-md shadow-lg bg-surface-2 border border-border-strong z-10">
                                 <button
                                     onClick={handleCopyToClipboard}
-                                    className="w-full text-left px-3 py-2 text-sm text-white hover:bg-gray-600 rounded-md"
+                                    className="w-full text-left px-3 py-2 text-sm text-text-primary hover:bg-surface-3 rounded-md"
                                 >
                                     Copy to Clipboard
                                 </button>
                                 {onSendToCompose && (
                                     <button
                                         onClick={() => { setDropdownOpen(false); onSendToCompose() }}
-                                        className="w-full text-left px-3 py-2 text-sm text-white hover:bg-gray-600 rounded-md"
+                                        className="w-full text-left px-3 py-2 text-sm text-text-primary hover:bg-surface-3 rounded-md"
                                         title="Push this segment as a new layer into the Compositing Workspace"
                                     >
                                         Send to Compose ↗

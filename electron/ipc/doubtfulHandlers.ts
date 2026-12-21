@@ -5,7 +5,7 @@ import { getDoubtfulFaceService } from '../core/services/DoubtfulFaceDeps';
 import { MAX_ALLOWED_SCORE, MAX_IDS_PER_ACTION, MAX_PAGE_SIZE, MIN_ALLOWED_SCORE } from '../core/services/DoubtfulFaceService';
 
 export const setMinScoreSchema = z.object({ score: z.number().int().min(MIN_ALLOWED_SCORE).max(MAX_ALLOWED_SCORE) }).strict();
-export const setTurnSchema = z.object({ turn: z.enum(['frontal', 'turned', 'all']) }).strict();
+export const setTurnSchema = z.object({ turn: z.enum(['frontal', 'turned', 'all', 'grouped-turned']) }).strict();
 export const listSchema = z.object({
     offset: z.number().int().min(0),
     limit: z.number().int().min(1).max(MAX_PAGE_SIZE),

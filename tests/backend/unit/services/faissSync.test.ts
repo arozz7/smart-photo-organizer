@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { decideFaissSync, formatNamedFaceFingerprint, toIndexFaces, type FaissSyncInput } from '../../../../electron/core/services/faissSync';
+import { decideFaissSync, formatNamedFaceFingerprint, type FaissSyncInput } from '../../../../electron/core/services/faissSync';
 
 const NOW = 1_000_000;
 
@@ -62,20 +62,6 @@ describe('decideFaissSync', () => {
     it('waits until the retry time after a failed rebuild', () => {
         expect(decideFaissSync({ ...base, indexCount: 0, retryNotBeforeMs: NOW + 1 })).toBe('wait');
         expect(decideFaissSync({ ...base, indexCount: 0, retryNotBeforeMs: NOW })).toBe('rebuild');
-    });
-});
-
-describe('toIndexFaces', () => {
-    it('pairs each descriptor with its face id, the shape the AI backend reads', () => {
-        expect(toIndexFaces([[0.1, 0.2], [0.3, 0.4]], [7, 8])).toEqual([
-            { id: 7, descriptor: [0.1, 0.2] },
-            { id: 8, descriptor: [0.3, 0.4] },
-        ]);
-    });
-
-    it('returns nothing when the lists do not line up, instead of pairing the wrong faces', () => {
-        expect(toIndexFaces([[0.1]], [1, 2])).toEqual([]);
-        expect(toIndexFaces(undefined as never, [1])).toEqual([]);
     });
 });
 

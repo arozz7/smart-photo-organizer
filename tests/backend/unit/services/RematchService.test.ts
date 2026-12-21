@@ -123,6 +123,7 @@ describe('RematchService', () => {
             await service.tick();
 
             expect(service.getStatus()).toMatchObject({ running: true, checked: 2, total: 5 });
+            expect(service.getProgress()).toEqual({ running: true, autoEnabled: expect.any(Boolean), checked: 2, total: 5 });
             expect(world.pageRequests).toEqual([{ afterId: 0, limit: 2 }]);
 
             await runToEnd(service);

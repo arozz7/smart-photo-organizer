@@ -1,22 +1,35 @@
+import { BanIcon, CheckIcon, EyeIcon, Trash2Icon, XIcon } from 'lucide-react'
 import { useState, useEffect, memo } from 'react'
+import { liveClusterSuggestion, storedClusterSuggestion, suggestionBasis } from '../utils/clusterSuggestion'
+import { spreadSample } from '../../electron/core/services/suggestionAgreement'
 import { Face } from '../types'
 import FaceThumbnail from './FaceThumbnail'
 import { useScan } from '../context/ScanContext'
 import { usePeople } from '../context/PeopleContext'
 import { useDynamicGrid } from '../hooks/useDynamicGrid'
 
+/** How many faces of a group are matched against the people when no stored match decides it. */
+const LIVE_SAMPLE_SIZE = 20
+
 interface ClusterRowProps {
     faceIds: number[]
+    /** The group's faces in all, when the Pose buttons narrowed `faceIds`; its suggestion is still worked out from all of them. */
+    allFaceIds?: number[]
+    /** The group's number of faces in all, when `faceIds` is narrowed. */
+    totalSize?: number
     initialSuggestion?: { personId: number, personName: string, similarity: number }
     index: number
     selectedFaceIds: Set<number>
     toggleFace: (id: number) => void
     toggleGroup: (ids: number[]) => void
     fetchFacesByIds: (ids: number[]) => Promise<Face[]>
-    onNameGroup: (ids: number[], name: string, confirm?: boolean) => Promise<void>
+    /** Naming (the suggestion, Accept, Name, Ungroup) is offered only when these are given; a list that only reviews faces leaves them out. */
+    onNameGroup?: (ids: number[], name: string, confirm?: boolean) => Promise<void>
     onIgnoreGroup: (ids: number[]) => void
-    onUngroup: (index: number) => void
-    onOpenNaming: (ids: number[]) => void
+    /** Remove: not a face. Left out where the group's faces cannot be removed (e.g. discoveries). */
+    onRemoveGroup?: (ids: number[]) => void
+    onUngroup?: (index: number) => void
+    onOpenNaming?: (ids: number[]) => void
     isFocused?: boolean
     onFocus?: (index: number) => void
     onSuggestionFound?: (index: number, suggestion: any) => void
@@ -24,6 +37,8 @@ interface ClusterRowProps {
 
 const ClusterRow = memo(({
     faceIds,
+    allFaceIds,
+    totalSize,
     initialSuggestion,
     index,
     selectedFaceIds,
@@ -32,6 +47,7 @@ const ClusterRow = memo(({
     fetchFacesByIds,
     onNameGroup,
     onIgnoreGroup,
+    onRemoveGroup,
     onUngroup,
     onOpenNaming,
     isFocused,
@@ -39,6 +55,8 @@ const ClusterRow = memo(({
     onSuggestionFound
 }: ClusterRowProps) => {
     const [clusterFaces, setClusterFaces] = useState<Face[]>([])
+    /** The faces the suggestion comes from: the shown ones, or the whole group when the Pose buttons narrowed it. */
+    const [basisFaces, setBasisFaces] = useState<Face[] | null>(null)
     const [loaded, setLoaded] = useState(false)
     const [suggestion, setSuggestion] = useState<any>(null)
     const { viewPhoto } = useScan()
@@ -51,25 +69,32 @@ const ClusterRow = memo(({
         // Reset state when faceIds changes
         setLoaded(false)
         setClusterFaces([])
+        setBasisFaces(null)
         setSuggestion(null)
 
         // Cap at 150 faces per group as requested
         const displayIds = faceIds.slice(0, 150);
 
-        fetchFacesByIds(displayIds).then(res => {
+        const narrowed = allFaceIds !== undefined && allFaceIds.length !== faceIds.length
+        Promise.all([
+            fetchFacesByIds(displayIds),
+            narrowed ? fetchFacesByIds(allFaceIds.slice(0, 150)) : Promise.resolve(null),
+        ]).then(([shown, whole]) => {
             if (mounted) {
-                setClusterFaces(res)
+                setClusterFaces(shown)
+                setBasisFaces(whole)
                 setLoaded(true)
             }
         })
         return () => { mounted = false }
-    }, [faceIds, fetchFacesByIds])
+    }, [faceIds, allFaceIds, fetchFacesByIds])
 
     // Get Suggestions
     const { people } = usePeople();
 
+    const canName = Boolean(onNameGroup)
     useEffect(() => {
-        if (!loaded || clusterFaces.length === 0) return;
+        if (!canName || !loaded || clusterFaces.length === 0) return;
 
         // 0. Use Backend Suggestion if available (Fastest)
         if (initialSuggestion) {
@@ -78,68 +103,32 @@ const ClusterRow = memo(({
             return;
         }
 
-        // 1. Check for stored suggestions (Scan-Time Tiering)
-        // We look for a consensus or majority suggestion in the cluster
-        const suggestionCounts = new Map<number, number>();
-        let maxCount = 0;
-        let bestStoredId: number | null = null;
-
-        for (const f of clusterFaces) {
-            if (f.suggested_person_id) {
-                const count = (suggestionCounts.get(f.suggested_person_id) || 0) + 1;
-                suggestionCounts.set(f.suggested_person_id, count);
-                if (count > maxCount) {
-                    maxCount = count;
-                    bestStoredId = f.suggested_person_id;
-                }
-            }
+        // 1. Check for stored suggestions (Scan-Time Tiering): the person most of the group was matched to.
+        // Faces turned away from the camera never count (see suggestionBasis).
+        const basis = basisFaces ?? clusterFaces
+        const stored = storedClusterSuggestion(basis, people);
+        if (stored) {
+            setSuggestion(stored);
+            onSuggestionFound?.(index, stored);
+            return; // Skip expensive matchBatch if we have a stored suggestion
         }
 
-        if (bestStoredId) {
-            const person = people.find(p => p.id === bestStoredId);
-            if (person) {
-                // Determine similarity from match_distance of the faces
-                // Use the best (lowest) distance found for this person
-                const bestDist = Math.min(...clusterFaces
-                    .filter(f => f.suggested_person_id === bestStoredId && f.match_distance !== undefined)
-                    .map(f => f.match_distance || 1));
-
-                const suggestionData = {
-                    personId: person.id,
-                    personName: person.name,
-                    similarity: 1 / (1 + bestDist)
-                };
-                setSuggestion(suggestionData);
-                onSuggestionFound?.(index, suggestionData);
-                return; // Skip expensive matchBatch if we have a stored suggestion
-            }
-        }
-
-        // 2. Fallback to Real-time Matching (for old scans or unassigned)
-        const sampleDescriptors = clusterFaces
-            .slice(0, 5)
+        // 2. Fallback to Real-time Matching (for old scans or unassigned): a sample spread over the group, so one lucky face cannot name it.
+        const sampleDescriptors = spreadSample(suggestionBasis(basis), LIVE_SAMPLE_SIZE)
             .map(f => f.descriptor)
             .filter(d => d && d.length > 0);
 
         if (sampleDescriptors.length > 0) {
+            let current = true;
             matchBatch(sampleDescriptors).then(results => {
-                const counts: any = {};
-                results.forEach(r => {
-                    if (r && r.personId) {
-                        if (!counts[r.personId]) counts[r.personId] = { person: r, count: 0, maxSim: 0 };
-                        counts[r.personId].count++;
-                        counts[r.personId].maxSim = Math.max(counts[r.personId].maxSim, r.similarity);
-                    }
-                });
-                const winners = Object.values(counts).sort((a: any, b: any) => b.count - a.count || b.maxSim - a.maxSim);
-                const winner = winners[0] as any;
-                if (winner && winner.maxSim > 0.6) {
-                    setSuggestion(winner.person);
-                    onSuggestionFound?.(index, winner.person);
-                }
+                const live = liveClusterSuggestion(results, people);
+                if (!current || !live) return;
+                setSuggestion(live);
+                onSuggestionFound?.(index, live);
             });
+            return () => { current = false; };
         }
-    }, [loaded, clusterFaces, matchBatch, people]);
+    }, [canName, loaded, clusterFaces, basisFaces, matchBatch, people]);
 
     // Memoize selection calculation to avoid recalc on every render if not needed
     // But since selectedFaceIds changes, this will run. The key is that React.memo on the COMPONENT 
@@ -155,7 +144,7 @@ const ClusterRow = memo(({
 
     // We will keep simple logic for now. Component extraction solves the "Reloading" (flicker/reset) issue.
 
-    if (!loaded) return <div className="h-40 bg-gray-900/50 animate-pulse rounded-xl my-4"></div>
+    if (!loaded) return <div className="h-40 bg-surface-0/50 animate-pulse rounded-xl my-4"></div>
     if (clusterFaces.length === 0) return null;
 
     // Focus handling
@@ -166,17 +155,17 @@ const ClusterRow = memo(({
     return (
         <div
             className={`
-                bg-gray-900/40 rounded-xl overflow-hidden border transition-all duration-200
+                bg-surface-0/40 rounded-xl overflow-hidden border transition duration-200
                 ${isFocused
-                    ? 'border-indigo-500 ring-1 ring-indigo-500/50 shadow-lg shadow-indigo-500/10 scale-[1.002]'
-                    : 'border-gray-800 hover:border-gray-700'
+                    ? 'border-accent ring-1 ring-accent/50 shadow-lg shadow-accent/10 scale-[1.002]'
+                    : 'border-border hover:border-border'
                 }
             `}
             style={{ minHeight: '140px' }}
             onClick={handleFocus}
         >
             {/* Header */}
-            <div className="flex items-start justify-between p-3 border-b border-gray-800/50 bg-gray-900/20">
+            <div className="flex items-start justify-between p-3 border-b border-border/50 bg-surface-0/20">
                 <div className="flex items-center gap-3">
                     {/* Select Checkbox */}
                     <div className="flex items-center h-5">
@@ -184,31 +173,36 @@ const ClusterRow = memo(({
                             type="checkbox"
                             checked={faceIds.every(id => selectedFaceIds.has(id))}
                             onChange={() => toggleGroup(faceIds)}
-                            className="w-4 h-4 rounded border-gray-600 bg-gray-800 text-indigo-500 focus:ring-indigo-500 focus:ring-offset-gray-900 cursor-pointer"
+                            className="w-4 h-4 rounded border-border-strong bg-surface-1 text-accent focus:ring-accent focus:ring-offset-border cursor-pointer"
                             onClick={(e) => e.stopPropagation()} // Prevent focus jump when just selecting
                         />
                     </div>
 
                     <div className="flex flex-col">
-                        <span className="text-xs text-gray-500 font-medium">
-                            {faceIds.length} faces
+                        <span className="text-xs text-text-tertiary font-medium">
+                            {totalSize !== undefined && totalSize !== faceIds.length ? `${faceIds.length} of ${totalSize} faces` : `${faceIds.length} faces`}
                         </span>
                         {/* Suggestion Badge */}
                         {suggestion && (
                             <div className="flex items-center gap-2 mt-1 animate-fade-in">
-                                <span className="text-xs text-gray-400">Suggested:</span>
-                                <span className="text-sm font-medium text-white">
+                                <span className="text-xs text-text-secondary">Suggested:</span>
+                                <span className="text-sm font-medium text-text-primary">
                                     {suggestion.personName || suggestion.name || (suggestion.person && suggestion.person.name)}
                                 </span>
+                                {suggestion.agreeing !== undefined && (
+                                    <span className="text-xs text-text-tertiary">
+                                        ({suggestion.agreeing} of {suggestion.sampled} faces checked match)
+                                    </span>
+                                )}
                                 <button
                                     onClick={(e) => {
                                         e.stopPropagation();
                                         const nameToUse = suggestion.personName || suggestion.name || (suggestion.person && suggestion.person.name);
                                         if (nameToUse) {
-                                            onNameGroup(faceIds, nameToUse, true);
+                                            onNameGroup?.(faceIds, nameToUse, true);
                                         }
                                     }}
-                                    className="ml-2 px-2 py-0.5 bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold uppercase tracking-wider rounded transition-colors shadow-sm"
+                                    className="ml-2 px-2 py-0.5 bg-success hover:bg-success/90 text-surface-0 text-[11px] font-bold uppercase tracking-wider rounded transition-colors shadow-sm"
                                 >
                                     Accept
                                 </button>
@@ -223,49 +217,57 @@ const ClusterRow = memo(({
                         <>
                             <ActionTooltip label="Accept (A)">
                                 <button
-                                    onClick={() => onNameGroup(faceIds, suggestion.personName || suggestion.person.name, true)}
-                                    className="p-1.5 text-emerald-400 hover:text-emerald-300 hover:bg-emerald-400/10 rounded-lg transition-colors"
+                                    onClick={() => onNameGroup?.(faceIds, suggestion.personName || suggestion.person.name, true)}
+                                    className="p-1.5 text-success hover:bg-success/15 rounded-lg transition-colors"
                                 >
-                                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                                    </svg>
+                                    <CheckIcon className="w-5 h-5" />
                                 </button>
                             </ActionTooltip>
 
                             <ActionTooltip label="Ungroup / Reject">
                                 <button
-                                    onClick={() => onUngroup(index)}
-                                    className="p-1.5 text-gray-400 hover:text-amber-400 hover:bg-amber-400/10 rounded-lg transition-colors"
+                                    onClick={() => onUngroup?.(index)}
+                                    className="p-1.5 text-text-secondary hover:text-warning hover:bg-warning/10 rounded-lg transition-colors"
                                 >
-                                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                                    </svg>
+                                    <XIcon className="w-5 h-5" />
                                 </button>
                             </ActionTooltip>
                         </>
-                    ) : (
+                    ) : onOpenNaming ? (
                         <ActionTooltip label="Name">
                             <button
                                 onClick={() => onOpenNaming(faceIds)}
-                                className="p-1.5 text-indigo-400 hover:text-indigo-300 hover:bg-indigo-400/10 rounded-lg transition-colors"
+                                aria-label="Name"
+                                className="p-1.5 text-accent hover:bg-accent-subtle rounded-lg transition-colors"
                             >
                                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                                 </svg>
                             </button>
                         </ActionTooltip>
-                    )}
+                    ) : null}
 
                     <ActionTooltip label="Ignore">
                         <button
                             onClick={() => onIgnoreGroup(faceIds)}
-                            className="p-1.5 text-gray-500 hover:text-red-400 hover:bg-red-400/10 rounded-lg transition-colors"
+                            aria-label="Ignore"
+                            className="p-1.5 text-text-tertiary hover:text-danger hover:bg-danger/10 rounded-lg transition-colors"
                         >
-                            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
-                            </svg>
+                            <BanIcon className="w-5 h-5" />
                         </button>
                     </ActionTooltip>
+
+                    {onRemoveGroup && (
+                        <ActionTooltip label="Remove: not a face">
+                            <button
+                                onClick={() => onRemoveGroup(faceIds)}
+                                aria-label="Remove: not a face"
+                                className="p-1.5 text-text-tertiary hover:text-danger hover:bg-danger/10 rounded-lg transition-colors"
+                            >
+                                <Trash2Icon className="w-5 h-5" />
+                            </button>
+                        </ActionTooltip>
+                    )}
                 </div>
             </div>
 
@@ -276,8 +278,8 @@ const ClusterRow = memo(({
                         <div
                             key={face.id}
                             className={`aspect-square rounded-lg overflow-hidden border cursor-pointer relative group ${selectedFaceIds.has(face.id)
-                                ? 'border-indigo-500 ring-2 ring-indigo-500/50'
-                                : 'border-gray-800 hover:border-gray-600'
+                                ? 'border-accent ring-2 ring-accent/50'
+                                : 'border-border hover:border-border-strong'
                                 }`}
                             onClick={(e) => {
                                 e.stopPropagation();
@@ -294,40 +296,35 @@ const ClusterRow = memo(({
                             />
 
                             {selectedFaceIds.has(face.id) && (
-                                <div className="absolute inset-0 bg-indigo-500/20 flex items-center justify-center">
-                                    <div className="bg-indigo-500 rounded-full p-0.5">
-                                        <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                                        </svg>
+                                <div className="absolute inset-0 bg-accent/30 flex items-center justify-center">
+                                    <div className="bg-accent rounded-full p-0.5">
+                                        <CheckIcon className="w-3 h-3 text-text-primary" />
                                     </div>
                                 </div>
                             )}
 
                             {/* View Full Photo Button */}
                             <button
-                                className="absolute bottom-1 right-1 p-1 bg-black/50 text-white rounded-full opacity-0 group-hover:opacity-100 transition-all hover:bg-indigo-600 z-20 shadow-lg"
+                                className="absolute bottom-1 right-1 p-1 bg-black/50 text-white rounded-full opacity-0 group-hover:opacity-100 transition hover:bg-accent-hover z-20 shadow-lg"
                                 title="View Original Photo"
                                 onClick={(e) => {
                                     e.stopPropagation();
                                     viewPhoto(face.photo_id);
                                 }}
                             >
-                                <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                </svg>
+                                <EyeIcon className="w-3 h-3" />
                             </button>
                         </div>
                     ))
                 ) : (
                     // Skeletons
                     Array.from({ length: Math.min(faceIds.length, 12) }).map((_, i) => (
-                        <div key={i} className="aspect-square rounded-lg bg-gray-800 animate-pulse" />
+                        <div key={i} className="aspect-square rounded-lg bg-surface-1 animate-pulse" />
                     ))
                 )}
 
                 {faceIds.length > 20 && loaded && (
-                    <div className="aspect-square rounded-lg bg-gray-800/50 flex items-center justify-center text-xs text-gray-500">
+                    <div className="aspect-square rounded-lg bg-surface-1/50 flex items-center justify-center text-xs text-text-tertiary">
                         +{faceIds.length - clusterFaces.length}
                     </div>
                 )}
@@ -339,7 +336,7 @@ const ClusterRow = memo(({
 const ActionTooltip = ({ label, children }: { label: string, children: React.ReactNode }) => (
     <div className="group relative">
         {children}
-        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-gray-900 border border-gray-700 rounded text-xs text-gray-300 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-20 shadow-lg">
+        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-surface-0 border border-border rounded text-xs text-text-secondary whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-20 shadow-lg">
             {label}
         </div>
     </div>

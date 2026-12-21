@@ -233,31 +233,31 @@ export default function CreativeToolsPanel() {
 
             {/* Header */}
             <div>
-                <h2 className="text-xl font-semibold text-white">Creative Tools</h2>
-                <p className="text-sm text-gray-400 mt-0.5">
+                <h2 className="text-xl font-semibold text-text-primary">Creative Tools</h2>
+                <p className="text-sm text-text-secondary mt-0.5">
                     Segment and edit photos using SAM 3. Load a photo, choose a prompt mode, then apply an operation.
                 </p>
             </div>
 
             {/* Toolbar */}
-            <div className="flex flex-wrap items-center gap-3 bg-gray-800/60 rounded-lg px-4 py-2.5 border border-gray-700">
+            <div className="flex flex-wrap items-center gap-3 bg-surface-1/60 rounded-lg px-4 py-2.5 border border-border">
                 <button
                     onClick={() => setPickerOpen(true)}
                     disabled={busy || state.editingMask}
-                    className="px-3 py-1.5 rounded-md text-sm font-medium bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-white transition-colors"
+                    className="px-3 py-1.5 rounded-md text-sm font-medium bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed text-accent-contrast transition-colors"
                 >
                     From Library
                 </button>
                 <button
                     onClick={openImageDialog}
                     disabled={busy || state.editingMask}
-                    className="px-3 py-1.5 rounded-md text-sm font-medium bg-gray-700 hover:bg-gray-600 disabled:opacity-40 disabled:cursor-not-allowed text-white transition-colors"
+                    className="px-3 py-1.5 rounded-md text-sm font-medium bg-surface-2 hover:bg-surface-3 disabled:opacity-40 disabled:cursor-not-allowed text-text-primary transition-colors"
                 >
                     Load File
                 </button>
 
                 {/* Mode toggle */}
-                <div className="flex rounded-md overflow-hidden border border-gray-600">
+                <div className="flex rounded-md overflow-hidden border border-border-strong">
                     {MODE_BUTTONS.map(({ mode, label, title }) => {
                         const isTextMode      = mode === 'text'
                         const textUnavailable = isTextMode && state.capabilities !== null && !state.capabilities.text_prompts
@@ -269,10 +269,10 @@ export default function CreativeToolsPanel() {
                                 disabled={textUnavailable || state.editingMask}
                                 className={`px-3 py-1.5 text-sm transition-colors ${
                                     textUnavailable
-                                        ? 'bg-gray-800 text-gray-600 cursor-not-allowed'
+                                        ? 'bg-surface-1 text-text-tertiary cursor-not-allowed'
                                         : state.promptMode === mode
-                                            ? 'bg-indigo-600 text-white'
-                                            : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
+                                            ? 'bg-accent text-accent-contrast'
+                                            : 'bg-surface-2 text-text-secondary hover:bg-surface-3'
                                 }`}
                             >
                                 {label}
@@ -283,18 +283,18 @@ export default function CreativeToolsPanel() {
 
                 {/* Mode hints */}
                 {state.promptMode === 'points' && state.imagePath && !state.editingMask && (
-                    <span className="text-xs text-gray-400 italic">
+                    <span className="text-xs text-text-secondary italic">
                         Click = include &nbsp;·&nbsp; Shift+click = exclude &nbsp;·&nbsp; Click point = delete &nbsp;·&nbsp; Drag point = move
-                        {state.box && <span className="text-indigo-400"> &nbsp;·&nbsp; Box preserved — combined mode active</span>}
+                        {state.box && <span className="text-accent"> &nbsp;·&nbsp; Box preserved — combined mode active</span>}
                     </span>
                 )}
                 {state.promptMode === 'box' && state.imagePath && state.box && !state.editingMask && (
-                    <span className="text-xs text-gray-400 italic">
+                    <span className="text-xs text-text-secondary italic">
                         Drag handles to resize &nbsp;·&nbsp; Drag inside to move &nbsp;·&nbsp; Delete key clears
                     </span>
                 )}
                 {state.promptMode === 'exemplar' && state.imagePath && !state.editingMask && (
-                    <span className="text-xs text-gray-400 italic">
+                    <span className="text-xs text-text-secondary italic">
                         {!state.exemplarBox
                             ? 'Draw a reference box around one instance'
                             : 'Found instances shown below · draw exclusion boxes to refine · Delete clears all'}
@@ -303,10 +303,10 @@ export default function CreativeToolsPanel() {
 
                 {/* Zoom controls */}
                 <div className="flex items-center gap-1 ml-auto">
-                    <button onClick={zoomOut} title="Zoom out" className="px-2 py-1 rounded text-xs text-gray-400 hover:text-white hover:bg-gray-700 transition-colors">−</button>
-                    <span className="text-xs text-gray-500 tabular-nums w-10 text-center">{Math.round(userZoom * 100)}%</span>
-                    <button onClick={zoomIn}    title="Zoom in"  className="px-2 py-1 rounded text-xs text-gray-400 hover:text-white hover:bg-gray-700 transition-colors">+</button>
-                    <button onClick={fitToView} title="Fit"      className="px-2 py-1 rounded text-xs text-gray-400 hover:text-white hover:bg-gray-700 transition-colors">Fit</button>
+                    <button onClick={zoomOut} title="Zoom out" className="px-2 py-1 rounded text-xs text-text-secondary hover:text-text-primary hover:bg-surface-3 transition-colors">−</button>
+                    <span className="text-xs text-text-tertiary tabular-nums w-10 text-center">{Math.round(userZoom * 100)}%</span>
+                    <button onClick={zoomIn}    title="Zoom in"  className="px-2 py-1 rounded text-xs text-text-secondary hover:text-text-primary hover:bg-surface-3 transition-colors">+</button>
+                    <button onClick={fitToView} title="Fit"      className="px-2 py-1 rounded text-xs text-text-secondary hover:text-text-primary hover:bg-surface-3 transition-colors">Fit</button>
                 </div>
 
                 {/* Adjust toggle */}
@@ -315,8 +315,8 @@ export default function CreativeToolsPanel() {
                     title="Toggle Adjustments panel"
                     className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
                         adjustPanelOpen
-                            ? 'bg-indigo-600 text-white'
-                            : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
+                            ? 'bg-accent text-accent-contrast'
+                            : 'bg-surface-2 text-text-secondary hover:bg-surface-3'
                     }`}
                 >
                     Adjust
@@ -326,7 +326,7 @@ export default function CreativeToolsPanel() {
                 <button
                     onClick={clearPrompts}
                     disabled={!state.sessionId || state.editingMask}
-                    className="px-3 py-1.5 rounded-md text-sm text-gray-300 hover:text-white bg-gray-700 hover:bg-gray-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                    className="px-3 py-1.5 rounded-md text-sm text-text-secondary hover:text-text-primary bg-surface-2 hover:bg-surface-3 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 >
                     Clear
                 </button>
@@ -334,7 +334,7 @@ export default function CreativeToolsPanel() {
                     <button
                         onClick={reset}
                         disabled={state.editingMask}
-                        className="px-3 py-1.5 rounded-md text-sm text-gray-400 hover:text-red-400 disabled:opacity-40 transition-colors"
+                        className="px-3 py-1.5 rounded-md text-sm text-text-secondary hover:text-danger disabled:opacity-40 transition-colors"
                         title="Unload image and reset"
                     >
                         ✕
@@ -344,7 +344,7 @@ export default function CreativeToolsPanel() {
 
             {/* Text mode — input + confidence sliders */}
             {state.promptMode === 'text' && !state.editingMask && (
-                <div className="flex flex-col gap-2 bg-gray-800/60 rounded-lg px-4 py-2.5 border border-gray-700 flex-shrink-0">
+                <div className="flex flex-col gap-2 bg-surface-1/60 rounded-lg px-4 py-2.5 border border-border flex-shrink-0">
                     <div className="flex items-center gap-2">
                         <input
                             type="text"
@@ -353,26 +353,26 @@ export default function CreativeToolsPanel() {
                             onKeyDown={e => { if (e.key === 'Enter' && state.text.trim() && !busy) predict() }}
                             placeholder="person on the left · red umbrella · dog"
                             disabled={!state.sessionId || busy}
-                            className="flex-1 bg-gray-900 border border-gray-600 rounded-md px-3 py-1.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500 disabled:opacity-40"
+                            className="flex-1 bg-surface-0 border border-border-strong rounded-md px-3 py-1.5 text-sm text-text-primary placeholder-text-tertiary focus:outline-none focus:border-accent disabled:opacity-40"
                         />
                         <button
                             onClick={() => predict()}
                             disabled={!state.sessionId || !state.text.trim() || busy}
-                            className="px-3 py-1.5 rounded-md text-sm font-medium bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-white transition-colors"
+                            className="px-3 py-1.5 rounded-md text-sm font-medium bg-accent hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed text-accent-contrast transition-colors"
                         >
                             Segment
                         </button>
                     </div>
                     <div className="flex items-center gap-4 flex-wrap">
                         <div className="flex items-center gap-2">
-                            <span className="text-xs text-gray-400 font-medium w-24 shrink-0">Confidence:</span>
-                            <input type="range" min={0.1} max={0.9} step={0.05} value={state.textThreshold} onChange={e => setTextThreshold(Number(e.target.value))} className="w-24 accent-indigo-500" aria-label="Confidence threshold" />
-                            <span className="text-xs text-gray-300 w-8 tabular-nums">{state.textThreshold.toFixed(2)}</span>
+                            <span className="text-xs text-text-secondary font-medium w-24 shrink-0">Confidence:</span>
+                            <input type="range" min={0.1} max={0.9} step={0.05} value={state.textThreshold} onChange={e => setTextThreshold(Number(e.target.value))} className="w-24 accent-accent" aria-label="Confidence threshold" />
+                            <span className="text-xs text-text-secondary w-8 tabular-nums">{state.textThreshold.toFixed(2)}</span>
                         </div>
                         <div className="flex items-center gap-2">
-                            <span className="text-xs text-gray-400 font-medium w-24 shrink-0">Mask quality:</span>
-                            <input type="range" min={0.1} max={0.9} step={0.05} value={state.maskThreshold} onChange={e => setMaskThreshold(Number(e.target.value))} className="w-24 accent-indigo-500" aria-label="Mask quality threshold" />
-                            <span className="text-xs text-gray-300 w-8 tabular-nums">{state.maskThreshold.toFixed(2)}</span>
+                            <span className="text-xs text-text-secondary font-medium w-24 shrink-0">Mask quality:</span>
+                            <input type="range" min={0.1} max={0.9} step={0.05} value={state.maskThreshold} onChange={e => setMaskThreshold(Number(e.target.value))} className="w-24 accent-accent" aria-label="Mask quality threshold" />
+                            <span className="text-xs text-text-secondary w-8 tabular-nums">{state.maskThreshold.toFixed(2)}</span>
                         </div>
                     </div>
                 </div>
@@ -380,36 +380,36 @@ export default function CreativeToolsPanel() {
 
             {/* Exemplar mode — draw-mode toggle */}
             {state.promptMode === 'exemplar' && state.exemplarBox && !state.editingMask && (
-                <div className="flex items-center gap-3 bg-gray-800/60 rounded-lg px-4 py-2 border border-gray-700 flex-shrink-0">
-                    <span className="text-xs text-gray-400 font-medium">Draw mode:</span>
-                    <div className="flex rounded-md overflow-hidden border border-gray-600">
-                        <button onClick={() => setExemplarDrawIsNeg(false)} className={`px-3 py-1 text-xs transition-colors ${!exemplarDrawIsNeg ? 'bg-green-700 text-white' : 'bg-gray-700 text-gray-300 hover:bg-gray-600'}`} title="Draw a new reference box">⬚ Reference</button>
-                        <button onClick={() => setExemplarDrawIsNeg(true)}  className={`px-3 py-1 text-xs transition-colors ${exemplarDrawIsNeg  ? 'bg-red-700 text-white'   : 'bg-gray-700 text-gray-300 hover:bg-gray-600'}`} title="Draw exclusion boxes">− Exclude</button>
+                <div className="flex items-center gap-3 bg-surface-1/60 rounded-lg px-4 py-2 border border-border flex-shrink-0">
+                    <span className="text-xs text-text-secondary font-medium">Draw mode:</span>
+                    <div className="flex rounded-md overflow-hidden border border-border-strong">
+                        <button onClick={() => setExemplarDrawIsNeg(false)} className={`px-3 py-1 text-xs transition-colors ${!exemplarDrawIsNeg ? 'bg-success text-surface-0' : 'bg-surface-2 text-text-secondary hover:bg-surface-3'}`} title="Draw a new reference box">⬚ Reference</button>
+                        <button onClick={() => setExemplarDrawIsNeg(true)}  className={`px-3 py-1 text-xs transition-colors ${exemplarDrawIsNeg  ? 'bg-danger text-surface-0'   : 'bg-surface-2 text-text-secondary hover:bg-surface-3'}`} title="Draw exclusion boxes">− Exclude</button>
                     </div>
                     {state.exemplarNegBoxes.length > 0 && (
-                        <span className="text-xs text-gray-500">{state.exemplarNegBoxes.length} exclusion{state.exemplarNegBoxes.length !== 1 ? 's' : ''}</span>
+                        <span className="text-xs text-text-tertiary">{state.exemplarNegBoxes.length} exclusion{state.exemplarNegBoxes.length !== 1 ? 's' : ''}</span>
                     )}
                 </div>
             )}
 
             {/* Mask editing toolbar */}
             {state.editingMask && (
-                <div className="flex items-center gap-3 bg-indigo-950/60 rounded-lg px-4 py-2 border border-indigo-700 flex-shrink-0">
-                    <span className="text-xs text-indigo-300 font-medium">Mask Editor</span>
-                    <div className="flex rounded-md overflow-hidden border border-gray-600">
-                        <button onClick={() => brushMode !== 'erase'  && toggleBrushMode()} className={`px-3 py-1 text-xs transition-colors ${brushMode === 'erase'  ? 'bg-red-700 text-white' : 'bg-gray-700 text-gray-300 hover:bg-gray-600'}`}>⌫ Erase</button>
-                        <button onClick={() => brushMode !== 'paint'  && toggleBrushMode()} className={`px-3 py-1 text-xs transition-colors ${brushMode === 'paint'  ? 'bg-green-700 text-white' : 'bg-gray-700 text-gray-300 hover:bg-gray-600'}`}>✏ Paint</button>
+                <div className="flex items-center gap-3 bg-accent-subtle rounded-lg px-4 py-2 border border-accent flex-shrink-0">
+                    <span className="text-xs text-accent font-medium">Mask Editor</span>
+                    <div className="flex rounded-md overflow-hidden border border-border-strong">
+                        <button onClick={() => brushMode !== 'erase'  && toggleBrushMode()} className={`px-3 py-1 text-xs transition-colors ${brushMode === 'erase'  ? 'bg-danger text-surface-0' : 'bg-surface-2 text-text-secondary hover:bg-surface-3'}`}>⌫ Erase</button>
+                        <button onClick={() => brushMode !== 'paint'  && toggleBrushMode()} className={`px-3 py-1 text-xs transition-colors ${brushMode === 'paint'  ? 'bg-success text-surface-0' : 'bg-surface-2 text-text-secondary hover:bg-surface-3'}`}>✏ Paint</button>
                     </div>
                     <div className="flex items-center gap-2">
-                        <span className="text-xs text-gray-400">Size:</span>
-                        <input type="range" min={2} max={80} step={1} value={brushSize} onChange={e => setBrushSize(Number(e.target.value))} className="w-24 accent-indigo-500" />
-                        <span className="text-xs text-gray-300 tabular-nums w-6">{brushSize}</span>
+                        <span className="text-xs text-text-secondary">Size:</span>
+                        <input type="range" min={2} max={80} step={1} value={brushSize} onChange={e => setBrushSize(Number(e.target.value))} className="w-24 accent-accent" />
+                        <span className="text-xs text-text-secondary tabular-nums w-6">{brushSize}</span>
                     </div>
-                    <button onClick={undoMask} disabled={!canUndo} title="Undo (Ctrl+Z)" className="px-2 py-1 rounded text-xs text-gray-400 hover:text-white hover:bg-gray-700 disabled:opacity-40 transition-colors">↩ Undo</button>
-                    <button onClick={() => { setMaskResetNonce(n => n + 1); redoMask() }} disabled={!canRedo} title="Redo (Ctrl+Y)" className="px-2 py-1 rounded text-xs text-gray-400 hover:text-white hover:bg-gray-700 disabled:opacity-40 transition-colors">↪ Redo</button>
+                    <button onClick={undoMask} disabled={!canUndo} title="Undo (Ctrl+Z)" className="px-2 py-1 rounded text-xs text-text-secondary hover:text-text-primary hover:bg-surface-3 disabled:opacity-40 transition-colors">↩ Undo</button>
+                    <button onClick={() => { setMaskResetNonce(n => n + 1); redoMask() }} disabled={!canRedo} title="Redo (Ctrl+Y)" className="px-2 py-1 rounded text-xs text-text-secondary hover:text-text-primary hover:bg-surface-3 disabled:opacity-40 transition-colors">↪ Redo</button>
                     <button
                         onClick={handleDoneEditing}
-                        className="ml-auto px-3 py-1.5 rounded-md text-sm font-medium bg-indigo-600 hover:bg-indigo-500 text-white transition-colors"
+                        className="ml-auto px-3 py-1.5 rounded-md text-sm font-medium bg-accent hover:bg-accent-hover text-accent-contrast transition-colors"
                     >
                         Done Editing
                     </button>
@@ -418,15 +418,15 @@ export default function CreativeToolsPanel() {
 
             {/* Error banner */}
             {state.error && (
-                <div className="px-4 py-2 rounded-md bg-red-900/50 border border-red-700 text-red-300 text-sm flex-shrink-0">
+                <div className="px-4 py-2 rounded-md bg-danger/10 border border-danger text-danger text-sm flex-shrink-0">
                     {state.error}
                 </div>
             )}
 
             {state.capabilities && !state.capabilities.model_ready && (
-                <div className="px-4 py-2.5 rounded-md bg-yellow-900/40 border border-yellow-700 text-yellow-300 text-sm flex-shrink-0">
+                <div className="px-4 py-2.5 rounded-md bg-warning/10 border border-warning text-warning text-sm flex-shrink-0">
                     {state.capabilities.transformers_compatible === false
-                        ? <span>SAM 3 requires transformers 5.0 dev — run: <code className="bg-black/30 px-1 rounded font-mono text-yellow-200 text-xs select-all">{state.capabilities.install_hint ?? 'pip install git+https://github.com/huggingface/transformers.git'}</code></span>
+                        ? <span>SAM 3 requires transformers 5.0 dev — run: <code className="bg-black/30 px-1 rounded font-mono text-warning text-xs select-all">{state.capabilities.install_hint ?? 'pip install git+https://github.com/huggingface/transformers.git'}</code></span>
                         : !state.capabilities.model_file_present
                         ? <span>SAM 3 model not downloaded — get it from <strong>Settings → AI Models</strong>.</span>
                         : <span>SAM 3 failed to load: {state.capabilities.error ?? 'check Settings → AI Models'}</span>
@@ -439,7 +439,7 @@ export default function CreativeToolsPanel() {
 
                 {/* Left: canvas */}
                 <div className="flex-[3] flex flex-col gap-2 min-h-0 min-w-0">
-                    <div className="flex-1 min-h-0 rounded-lg overflow-hidden border border-gray-700 bg-gray-900 flex items-center justify-center">
+                    <div className="flex-1 min-h-0 rounded-lg overflow-hidden border border-border bg-surface-0 flex items-center justify-center">
                         <div className="relative" style={{ maxWidth: '100%', maxHeight: '100%' }}>
                             <canvas
                                 ref={canvasRef}
@@ -487,7 +487,7 @@ export default function CreativeToolsPanel() {
 
                             {/* Empty state */}
                             {!state.imagePath && (
-                                <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-500 gap-2">
+                                <div className="absolute inset-0 flex flex-col items-center justify-center text-text-tertiary gap-2">
                                     <div className="text-4xl">🖼</div>
                                     <div className="text-sm">Load a photo to get started</div>
                                 </div>
@@ -495,8 +495,8 @@ export default function CreativeToolsPanel() {
 
                             {/* Loading overlay */}
                             {busy && (
-                                <div className="absolute inset-0 flex items-center justify-center bg-black/40">
-                                    <span className="text-white text-sm">
+                                <div className="absolute inset-0 flex items-center justify-center bg-scrim">
+                                    <span className="text-text-primary text-sm">
                                         {state.isLoadingImage ? 'Loading image…' :
                                          state.isPredicting   ? 'Segmenting…'    : 'Applying…'}
                                     </span>
@@ -508,7 +508,7 @@ export default function CreativeToolsPanel() {
                     {/* Mask selector pills + Edit Mask button */}
                     {state.masks.length > 0 && (
                         <div className="flex items-center gap-2 flex-shrink-0 flex-wrap">
-                            <span className="text-xs text-gray-400">
+                            <span className="text-xs text-text-secondary">
                                 {(state.promptMode === 'text' || state.promptMode === 'exemplar')
                                     ? `Found ${state.masks.length} instance${state.masks.length !== 1 ? 's' : ''}:`
                                     : 'Mask:'}
@@ -519,31 +519,31 @@ export default function CreativeToolsPanel() {
                                     onClick={() => setSelectedMaskIdx(i)}
                                     disabled={state.editingMask}
                                     className={`px-2.5 py-1 rounded-md text-xs transition-colors disabled:opacity-40 ${
-                                        state.selectedMaskIdx === i ? 'bg-indigo-600 text-white' : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
+                                        state.selectedMaskIdx === i ? 'bg-accent text-accent-contrast' : 'bg-surface-2 text-text-secondary hover:bg-surface-3'
                                     }`}
                                 >
                                     {i + 1} ({(m.score * 100).toFixed(0)}%)
                                 </button>
                             ))}
                             {(state.promptMode === 'text' || state.promptMode === 'exemplar') && state.masks.length > 1 && !state.editingMask && (
-                                <button onClick={unionAllMasks} className="px-2.5 py-1 rounded-md text-xs bg-gray-700 text-indigo-300 hover:bg-gray-600 transition-colors" title="Merge all instances into a single mask">Union All</button>
+                                <button onClick={unionAllMasks} className="px-2.5 py-1 rounded-md text-xs bg-surface-2 text-accent hover:bg-surface-3 transition-colors" title="Merge all instances into a single mask">Union All</button>
                             )}
                             {canEdit && (
-                                <button onClick={enterEditMask} className="px-2.5 py-1 rounded-md text-xs bg-gray-700 text-yellow-300 hover:bg-yellow-900/40 hover:text-yellow-200 transition-colors" title="Paint or erase the mask pixel-by-pixel">✏ Edit Mask</button>
+                                <button onClick={enterEditMask} className="px-2.5 py-1 rounded-md text-xs bg-surface-2 text-warning hover:bg-warning/15 hover:text-warning transition-colors" title="Paint or erase the mask pixel-by-pixel">✏ Edit Mask</button>
                             )}
                         </div>
                     )}
                 </div>
 
                 {/* Right: result preview */}
-                <div className="flex-[2] min-w-[160px] flex flex-col gap-0 rounded-lg border border-gray-700 bg-gray-900 overflow-hidden min-h-0">
-                    <div className="px-3 pt-3 pb-2 text-xs font-semibold text-gray-400 uppercase tracking-wider flex-shrink-0">Result</div>
+                <div className="flex-[2] min-w-[160px] flex flex-col gap-0 rounded-lg border border-border bg-surface-0 overflow-hidden min-h-0">
+                    <div className="px-3 pt-3 pb-2 text-xs font-semibold text-text-secondary uppercase tracking-wider flex-shrink-0">Result</div>
                     {state.resultB64 ? (
-                        <div className="flex-1 flex items-center justify-center p-2 min-h-0" style={{ backgroundImage: 'repeating-conic-gradient(#374151 0% 25%, #1f2937 0% 50%)', backgroundSize: '16px 16px' }}>
+                        <div className="flex-1 flex items-center justify-center p-2 min-h-0" style={{ backgroundImage: 'repeating-conic-gradient(var(--surface-3) 0% 25%, var(--surface-2) 0% 50%)', backgroundSize: '16px 16px' }}>
                             <img src={`data:image/png;base64,${state.resultB64}`} alt="Result" className="max-w-full max-h-full object-contain" />
                         </div>
                     ) : (
-                        <div className="flex-1 flex items-center justify-center text-gray-600 text-sm px-4 text-center">Apply an operation to see the result here</div>
+                        <div className="flex-1 flex items-center justify-center text-text-tertiary text-sm px-4 text-center">Apply an operation to see the result here</div>
                     )}
                 </div>
 

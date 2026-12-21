@@ -36,7 +36,7 @@ export function SearchIndexStatus({ status }: { status: SystemStatus }) {
             <button
                 disabled={syncing}
                 onClick={() => void sync()}
-                className="w-full mt-2 py-1.5 bg-gray-700 hover:bg-gray-600 disabled:opacity-50 disabled:cursor-default text-gray-200 rounded text-xs transition-colors"
+                className="w-full mt-2 py-1.5 bg-surface-2 hover:bg-surface-3 disabled:opacity-50 disabled:cursor-default text-text-primary rounded text-xs transition-colors"
             >
                 {syncing ? 'Syncing...' : 'Sync FAISS with Database'}
             </button>

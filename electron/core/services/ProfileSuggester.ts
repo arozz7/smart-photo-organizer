@@ -60,11 +60,6 @@ function dot(a: Float32Array, b: Float32Array): number {
     return sum;
 }
 
-/** L2 distance between two unit vectors. */
-export function l2Distance(a: Float32Array, b: Float32Array): number {
-    return Math.sqrt(Math.max(0, 2 - 2 * dot(a, b)));
-}
-
 interface PersonBest {
     personId: number;
     /** Best two (dot, face id) pairs, highest dot first. */
@@ -74,10 +69,6 @@ interface PersonBest {
 /** The examples of all people, searched for the ones nearest to a face. */
 export class ProfileIndex {
     constructor(private readonly examples: readonly ProfileExample[]) {}
-
-    get size(): number {
-        return this.examples.length;
-    }
 
     /**
      * The people (nearest first, at most MAX_NAMES) whose nearest example is within `maxDistance` of the face.

@@ -95,9 +95,5 @@ The application will use a persistent sidebar navigation:
 3. Grid filters to show photos with "Beach" tag (AI or User).
 
 ## 5. Visual Guidelines
-- **Theme**: Dark mode by default for photo viewing (makes photos pop).
-- **Accent Color**: Indigo/Violet for primary actions.
-- **Typography**: Inter (Clean, modern sans-serif).
-- **Components**: 
-    - Glassmorphic panels for overlays.
-    - Smooth transitions for hover states.
+The visual guidelines (themes, colours, type, motion, logo) are in [`DESIGN.md`](../../DESIGN.md), which replaces the earlier notes that were here
+(indigo accent, glassmorphic panels). The colour tokens are in `src/styles/tokens.css`; the retrofit is planned in `docs/plans/ui-retrofit-plan.md`.

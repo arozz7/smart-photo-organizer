@@ -599,15 +599,6 @@ class Sam3TransformersProvider(SegmentationProvider):
             result["install_hint"] = _INSTALL_CMD
         return result
 
-    def cleanup(self) -> None:
-        self._sessions.clear()
-        self._model = None
-        self._tracker = None
-        self._processor = None
-        self._tracker_processor = None
-        self._initialized = False
-        self._failed = False
-        logger.info("SAM 3 provider cleaned up")
 
     # ------------------------------------------------------------------
     # Private helpers

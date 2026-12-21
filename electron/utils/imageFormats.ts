@@ -26,10 +26,6 @@ export function isSupportedImageExtension(ext: string): boolean {
     return SUPPORTED_IMAGE_EXTENSIONS.includes(normalise(ext));
 }
 
-export function isStandardImageExtension(ext: string): boolean {
-    return STANDARD_IMAGE_EXTENSIONS.includes(normalise(ext));
-}
-
 /** True for camera RAW formats that only the Python engine decodes. */
 export function isCameraRawExtension(ext: string): boolean {
     return CAMERA_RAW_EXTENSIONS.includes(normalise(ext));

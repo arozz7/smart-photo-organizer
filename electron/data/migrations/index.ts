@@ -16,6 +16,7 @@ import { embeddingNormMigration } from './010_embeddingNorm';
 import { weakSuggestionsMigration } from './011_weakSuggestions';
 import { unscannedIndexesMigration } from './012_unscannedIndexes';
 import { embeddingRepairMigration } from './013_embeddingRepair';
+import { removedFacesMigration } from './014_removedFaces';
 import type { Migration, MigrationLogger, MigrationResult } from './types';
 
 /**
@@ -28,7 +29,7 @@ import type { Migration, MigrationLogger, MigrationResult } from './types';
  * Existing libraries have `user_version = 0` (the frozen legacy baseline predates versioning) until
  * migration 1 runs on first launch of a version that includes it.
  */
-export const MIGRATIONS: readonly Migration[] = [fileIdentityMigration, rematchLogMigration, faceFlagsMigration, profileSuggestionLogMigration, pictureLogMigration, verificationIndexesMigration, weakScanAssignmentsMigration, doubtfulLogMigration, bucketingStatusIndexMigration, embeddingNormMigration, weakSuggestionsMigration, unscannedIndexesMigration, embeddingRepairMigration];
+export const MIGRATIONS: readonly Migration[] = [fileIdentityMigration, rematchLogMigration, faceFlagsMigration, profileSuggestionLogMigration, pictureLogMigration, verificationIndexesMigration, weakScanAssignmentsMigration, doubtfulLogMigration, bucketingStatusIndexMigration, embeddingNormMigration, weakSuggestionsMigration, unscannedIndexesMigration, embeddingRepairMigration, removedFacesMigration];
 
 const BACKUP_FOLDER = 'backups';
 const BACKUPS_TO_KEEP = 3;
