@@ -349,9 +349,9 @@ def get_model_status(model_urls, weights_dir, runtime_url: str | None = None, to
     # 6. Search by description (imported here: search_model reads its folder from this module)
     from facelib import search_model
     models_info[search_model.CARD_NAME] = {
-        "exists": search_model.is_downloaded(),
+        "exists": search_model.is_downloaded() and search_model.is_text_downloaded(),
         "url": f"https://huggingface.co/{search_model.REPOSITORY}",
-        "size": search_model.DOWNLOAD_BYTES,
+        "size": search_model.missing_bytes(),
         "localPath": str(search_model.folder()),
     }
 

@@ -114,7 +114,8 @@ def test_says_the_model_is_missing_instead_of_failing_every_photo(tmp_path, monk
 
 def test_the_download_is_kept_only_when_its_checksum_matches(tmp_path, monkeypatch):
     monkeypatch.setattr(utils, "LIBRARY_PATH", str(tmp_path))
-    monkeypatch.setattr(search_model, "FILES", {"vision.onnx": ("onnx/vision.onnx", hashlib.sha256(b"right").hexdigest())})
+    monkeypatch.setattr(search_model, "FILES", {"vision.onnx": ("onnx/vision.onnx", hashlib.sha256(b"right").hexdigest(), 5)})
+    monkeypatch.setattr(search_model, "VISION_FILES", ("vision.onnx",))
 
     def fetch_wrong(url, path, progress):
         Path(path).write_bytes(b"wrong")

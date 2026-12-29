@@ -380,6 +380,10 @@ def handle_command(command):
             logger.error(f"[group_near_duplicates] Error: {e}")
             response = {"type": "group_near_duplicates_result", "groups": [], "error": str(e)}
 
+    elif cmd_type == 'embed_text':
+        from commands import text_embedding
+        response = text_embedding.embed_text(payload, req_id)
+
     elif cmd_type == 'embed_images':
         from commands import image_embedding
         response = image_embedding.embed_images(payload, req_id)
