@@ -408,6 +408,10 @@ def handle_command(command):
             logger.exception("VLM Error")
             response = {"type": "tags_result", "photoId": photo_id, "error": str(e)}
 
+    elif cmd_type == 'embed_images':
+        from commands import image_embedding
+        response = image_embedding.embed_images(payload, req_id)
+
     elif cmd_type == 'rotate_image':
         photo_id = payload.get('photoId')
         file_path = payload.get('filePath')

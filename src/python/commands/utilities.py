@@ -19,6 +19,7 @@ import facelib.utils as utils
 import facelib.faces as faces
 import facelib.vlm as vlm
 import facelib.vector_store as vector_store
+import facelib.search_model as search_model
 import enhance
 import cv2
 
@@ -117,6 +118,9 @@ def download_model(payload, req_id=None):
                 faces.AI_MODE = "GPU" # Optimistic
             else:
                 logger.warning("Runtime injection failed after download.")
+        elif model_name == search_model.CARD_NAME:
+            saved = search_model.download(enhance.enhancer.download_model_at_url, progress_callback)
+            return {"type": "download_result", "success": True, "modelName": model_name, "savePath": str(saved), "reqId": req_id}
         else:
             save_path = enhance.enhancer.download_model_with_progress(model_name, progress_callback)
         
