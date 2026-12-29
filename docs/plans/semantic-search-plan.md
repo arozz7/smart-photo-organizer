@@ -53,6 +53,8 @@ Each build phase is test first, with a change log in `aiChangeLog/` and README a
 - Tests: repository, service (busy, disabled, failing photo, shutdown), engine command.
 
 ### 2. Search with people
+- The text model is a second download (about 1.1 GB at full precision; check a half-precision one against it). Check
+  for it separately, so indexing keeps working for someone who only has the photo model.
 - The search request is validated with Zod (query length, filters, result limit).
 - Search page: a "Describe the photo" box, a "Best match" sort, results in pages.
 - People filter accepts several people ("all of them"). Today only the first one is used.

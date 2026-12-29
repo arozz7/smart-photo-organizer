@@ -11,6 +11,11 @@
 - Nothing can be searched yet: the search box comes in phase 2.
 - There is no setting to turn indexing off once the model is downloaded.
 
+## Fixed before release
+- The model did not load where the GPU provider is listed but cannot be used: it is now fully optimised on the
+  GPU and basic on the CPU. (Basic on the GPU gives wrong vectors, so the level follows the provider that loaded.)
+- The library move takes `search-models/` along.
+
 ## Risks
 - Checked in the rebuilt packaged engine: the model loads on the GPU and vectors match the trial (cosine 0.9999).
   The Manage Models download and the background service have not been run in the app itself.

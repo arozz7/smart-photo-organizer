@@ -2,6 +2,7 @@
 
 import base64
 import logging
+import os
 from typing import Any
 
 from facelib import faces, search_model
@@ -53,6 +54,12 @@ def _get_embedder() -> ImageEmbedder | None:
 
 
 def _open_session() -> Any:
+    """Loads the model on the GPU where that works, else on the CPU.
+
+    The half-precision model needs a different optimisation level on each: full on the GPU (with the basic level its
+    vectors come out wrong there), basic on the CPU (with more it does not load). Which one is in use is only known
+    after loading: a GPU provider that is listed can still fail.
+    """
     try:
         import torch  # noqa: F401 - loads the CUDA libraries the GPU provider needs
     except ImportError:
@@ -60,14 +67,25 @@ def _open_session() -> Any:
     import onnxruntime as ort
 
     # The same choice as face detection; before that has been made, whatever this machine offers.
-    wanted = faces.CURRENT_PROVIDERS or ['CUDAExecutionProvider', 'CPUExecutionProvider']
+    wanted = faces.CURRENT_PROVIDERS or ['CUDAExecutionProvider']
     available = ort.get_available_providers()
-    providers = [p for p in wanted if (p[0] if isinstance(p, tuple) else p) in available] or ['CPUExecutionProvider']
+    gpu = [p for p in wanted if (name := p[0] if isinstance(p, tuple) else p) != 'CPUExecutionProvider' and name in available]
+    if gpu:
+        try:
+            session = _session(ort, gpu + ['CPUExecutionProvider'], basic=False)
+            if session.get_providers()[0] != 'CPUExecutionProvider':
+                return session
+        except Exception as error:
+            logger.warning(f'Search model could not be loaded on the GPU, using the CPU: {type(error).__name__}')
+    return _session(ort, ['CPUExecutionProvider'], basic=True)
+
+
+def _session(ort: Any, providers: list, basic: bool) -> Any:
     options = ort.SessionOptions()
     options.log_severity_level = 3
-    if providers[0] == 'CPUExecutionProvider':
-        # With more optimisation the half-precision model does not load on the CPU.
+    if basic:
         options.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_BASIC
+    options.intra_op_num_threads = max(1, (os.cpu_count() or 2) // 2)  # indexing on the CPU leaves room for the user
     session = ort.InferenceSession(str(search_model.folder() / search_model.VISION_FILE), sess_options=options, providers=providers)
     logger.info(f'Search model loaded on {session.get_providers()[0]}')
     return session

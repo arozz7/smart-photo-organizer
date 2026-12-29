@@ -135,7 +135,7 @@ export interface PhotoSearchJobDeps {
     isBusyWithScan(): boolean;
 }
 
-/** Indexing photos for search by description. It cannot start until its model has been downloaded. */
+/** Indexing photos for search by description, which downloading its model switches on. */
 export function photoSearchSource(deps: PhotoSearchJobDeps): JobSource {
     const id = 'photo-search';
     const label = 'Photo search index';
@@ -146,9 +146,10 @@ export function photoSearchSource(deps: PhotoSearchJobDeps): JobSource {
             const remaining = deps.remaining();
             const problem = deps.problem();
             return {
-                id, label, enabled: true, remaining,
+                // Off until its model is downloaded: a feature nobody has asked for is not a warning.
+                id, label, enabled: problem !== 'no-model', remaining,
                 blocker: remaining !== 0 && deps.isBusyWithScan() ? 'scan' : null,
-                unableReason: problem === 'no-model' ? 'Download the SigLIP2 Search Model in Settings > Manage Models' : null,
+                unableReason: null,
                 lastProblem: problem === 'failed' ? 'The last attempt failed; trying again shortly' : null,
                 setAside: null,
                 controls: [],

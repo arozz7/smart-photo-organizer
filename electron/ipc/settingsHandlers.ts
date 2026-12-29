@@ -44,7 +44,7 @@ export function registerSettingsHandlers() {
             closeDB();
 
             console.log('[Main] Moving files...');
-            const itemsToMove = ['library.db', 'previews', 'vectors.index', 'id_map.pkl', 'library.db-shm', 'library.db-wal'];
+            const itemsToMove = ['library.db', 'previews', 'vectors.index', 'id_map.pkl', 'search-models', 'library.db-shm', 'library.db-wal'];
 
             await new Promise(resolve => setTimeout(resolve, 1000));
 

@@ -351,7 +351,7 @@ def get_model_status(model_urls, weights_dir, runtime_url: str | None = None, to
     models_info[search_model.CARD_NAME] = {
         "exists": search_model.is_downloaded(),
         "url": f"https://huggingface.co/{search_model.REPOSITORY}",
-        "size": sum(f.stat().st_size for f in search_model.folder().glob("*.onnx")),
+        "size": search_model.DOWNLOAD_BYTES,
         "localPath": str(search_model.folder()),
     }
 

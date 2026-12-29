@@ -14,8 +14,8 @@ describe('photoSearchSource', () => {
         expect(read({ isBusyWithScan: () => true, remaining: () => 0 }).blocker).toBeNull();
     });
 
-    it('says where to get the model when it is missing', () => {
-        expect(read({ problem: () => 'no-model' }).unableReason).toMatch(/Manage Models/);
+    it('is off until its model has been downloaded', () => {
+        expect(read({ problem: () => 'no-model' })).toMatchObject({ enabled: false, unableReason: null });
     });
 
     it('mentions a failed attempt', () => {

@@ -16,6 +16,7 @@ CARD_NAME = 'SigLIP2 Search Model'
 REPOSITORY = 'onnx-community/siglip2-base-patch16-224-ONNX'
 REVISION = 'dedd1e35000301332db9d8d769b3c0f9d5af72ad'
 INPUT_SIZE = 224
+DOWNLOAD_BYTES = 186_039_516
 VISION_FILE = 'vision_model_fp16.onnx'
 # Local name -> (name in the repository, SHA-256 of the content).
 FILES: dict[str, tuple[str, str]] = {

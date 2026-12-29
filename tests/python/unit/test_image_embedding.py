@@ -149,3 +149,51 @@ def test_the_model_list_offers_the_search_model(tmp_path, monkeypatch):
 
     assert card["exists"] is False
     assert card["localPath"] == str(search_model.folder())
+
+
+def _fake_runtime(monkeypatch, gpu: str) -> list[tuple[str, str | None]]:
+    """A stand-in for onnxruntime. `gpu` says what a GPU load does: 'works', 'falls-back' or 'raises'."""
+    loads: list[tuple[str, str | None]] = []
+
+    class Options:
+        log_severity_level = 0
+        graph_optimization_level = None
+        intra_op_num_threads = 0
+
+    class Session:
+        def __init__(self, path, sess_options, providers):
+            wants_gpu = providers[0] != 'CPUExecutionProvider'
+            if wants_gpu and gpu == 'raises':
+                raise RuntimeError('cannot load')
+            self.provider = providers[0] if wants_gpu and gpu == 'works' else 'CPUExecutionProvider'
+            loads.append((self.provider, sess_options.graph_optimization_level))
+
+        def get_providers(self):
+            return [self.provider]
+
+    fake = type(sys)('onnxruntime')
+    fake.SessionOptions = Options
+    fake.InferenceSession = Session
+    fake.GraphOptimizationLevel = type('L', (), {'ORT_ENABLE_BASIC': 'basic'})
+    fake.get_available_providers = lambda: ['CUDAExecutionProvider', 'CPUExecutionProvider']
+    monkeypatch.setitem(sys.modules, 'onnxruntime', fake)
+    monkeypatch.setitem(sys.modules, 'torch', type(sys)('torch'))
+    return loads
+
+
+def test_on_the_gpu_the_model_is_fully_optimised(monkeypatch):
+    loads = _fake_runtime(monkeypatch, 'works')
+
+    image_embedding._open_session()
+
+    assert loads == [('CUDAExecutionProvider', None)]
+
+
+@pytest.mark.parametrize('gpu', ['falls-back', 'raises'])
+def test_where_the_gpu_cannot_be_used_the_model_is_loaded_for_the_cpu(monkeypatch, gpu):
+    loads = _fake_runtime(monkeypatch, gpu)
+
+    session = image_embedding._open_session()
+
+    assert session.get_providers() == ['CPUExecutionProvider']
+    assert loads[-1] == ('CPUExecutionProvider', 'basic')
