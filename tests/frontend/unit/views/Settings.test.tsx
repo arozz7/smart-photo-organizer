@@ -171,20 +171,6 @@ describe('Settings view', () => {
         expect(updateSmartIgnoreSettings).toHaveBeenCalledWith({ aiSuggestionThreshold: 0.7 });
     });
 
-    it('runs tag cleanup only after confirmation and reports the counts', async () => {
-        const calls = installIpc({ 'db:cleanupTags': () => ({ success: true, deletedCount: 4, mergedCount: 9 }) });
-        render(<Settings />);
-
-        fireEvent.click(screen.getByRole('button', { name: 'Cleanup Tags' }));
-        expect(callsTo(calls, 'db:cleanupTags')).toHaveLength(0);
-        expect(showConfirm).toHaveBeenCalledWith(expect.objectContaining({ title: 'Cleanup Tags', variant: 'danger' }));
-
-        await showConfirm.mock.calls[0][0].onConfirm();
-
-        expect(callsTo(calls, 'db:cleanupTags')).toHaveLength(1);
-        expect(showAlert).toHaveBeenCalledWith(expect.objectContaining({ title: 'Cleanup Complete', description: expect.stringContaining('Tags Deleted: 4') }));
-    });
-
     it('removes duplicate faces only after confirmation', async () => {
         const calls = installIpc({ 'db:removeDuplicateFaces': () => ({ removedCount: 7 }) });
         render(<Settings />);

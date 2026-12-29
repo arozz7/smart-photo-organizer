@@ -52,14 +52,6 @@ export function registerDBHandlers() {
         }
     });
 
-    // --- TAGS ---
-    ipcMain.handle('db:cleanupTags', async () => {
-        console.log('[Main] db:cleanupTags called');
-        const res = PhotoRepository.cleanupTags();
-        console.log('[Main] db:cleanupTags result:', res);
-        return res;
-    });
-
     ipcMain.handle('db:factoryReset', async () => {
         console.log('[Main] db:factoryReset called');
         const res = PhotoRepository.factoryReset();

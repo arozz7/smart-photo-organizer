@@ -12,34 +12,17 @@ import SettingsSection from './SettingsSection';
 import FactoryResetModal from './FactoryResetModal';
 import { useDatabaseMaintenance } from '../../hooks/useDatabaseMaintenance';
 
-/** Database Management: tag cleanup, face maintenance, factory reset, blur scores and face data health. */
+/** Database Management: face maintenance, factory reset, blur scores and face data health. */
 export default function DatabaseManagementSection() {
     const { calculatingBlur, blurProgress, calculateBlurScores } = useAI();
-    const { cleanupTags, removeDuplicateFaces } = useDatabaseMaintenance();
+    const { removeDuplicateFaces } = useDatabaseMaintenance();
     const [showResetConfirm, setShowResetConfirm] = useState(false)
 
     return (
         <>
             <SettingsSection title="Database Management">
                 <div className="bg-surface-1 p-6 rounded-lg border border-border space-y-4">
-                    <div className="flex justify-between items-center gap-4 flex-wrap">
-                        <div>
-                            <h4 className="font-medium text-text-primary">Cleanup & Optimize Tags</h4>
-                            <p className="text-sm text-text-secondary mt-1">
-                                Split multi-word tags, enforce lowercase, and remove duplicates.
-                                <br />
-                                <span className="text-warning font-semibold text-xs">⚠️ Destructive: Modifies existing tag database.</span>
-                            </p>
-                        </div>
-                        <button
-                            onClick={cleanupTags}
-                            className="px-4 py-2 rounded-md text-sm font-medium bg-surface-2 hover:bg-surface-3 text-text-primary transition-colors border border-border-strong"
-                        >
-                            Cleanup Tags
-                        </button>
-                    </div>
-
-                    <div className="flex justify-between items-center border-t border-border pt-4 mt-4 flex-wrap gap-4">
+                    <div className="flex justify-between items-center flex-wrap gap-4">
                         <div>
                             <h4 className="font-medium text-text-primary">Maintenance</h4>
                         </div>

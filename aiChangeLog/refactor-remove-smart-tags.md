@@ -6,9 +6,11 @@
 - Files: `BackgroundCaptionService`, `CaptionBackfill`, `captionTiming`, `CaptionRepository`, `useDescriptionMode`.
 - Engine: `generate_tags`, caption generation and the tagging step of a scan.
 
+- "Cleanup Tags" (split tags into single words, which would break tags typed by hand), with `db:cleanupTags`.
+
 ## Kept
 - Tags and descriptions already stored are still shown and filterable; they are cleared later, once, after approval.
-- SmolVLM, which the face checks use. "Cleanup Tags".
+- SmolVLM, which the face checks use.
 - The face check's run mode is still seeded from the old shared setting.
 
 ## Behaviour changes
