@@ -206,7 +206,7 @@ export default function FilterPanel({
                 </div>
             </div>
 
-            <DescriptionSearch key={filter.description ?? ''} value={filter.description ?? ''} onSearch={onDescriptionSearch} />
+            <DescriptionSearch value={filter.description ?? ''} onSearch={onDescriptionSearch} />
 
             {/* Search */}
             <Section title="Search" defaultOpen>

@@ -1,8 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 /** The "Describe the photo" box. Searches on Enter or the button, not on every letter. */
 export default function DescriptionSearch({ value, onSearch }: { value: string; onSearch: (description: string) => void }) {
     const [draft, setDraft] = useState(value)
+    // Follows a change made elsewhere (chip removed, album opened) without remounting, so the box keeps the focus.
+    useEffect(() => setDraft(value), [value])
 
     return (
         <form

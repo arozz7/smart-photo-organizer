@@ -198,7 +198,7 @@ export default function Search() {
 
                 {(unindexed > 0 && !problem) && (
                     <p className="px-4 py-1 text-xs text-text-secondary border-b border-border">
-                        {unindexed.toLocaleString()} photos are not indexed yet and are not among these results.
+                        {unindexed.toLocaleString()} photos are not in the search index and cannot appear here.
                     </p>
                 )}
 
