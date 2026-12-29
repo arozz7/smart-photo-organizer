@@ -13,7 +13,7 @@ Type "birthday cake outdoors", pick one or more people, and get the matching pho
 - A CLIP-type model turns each photo into one embedding (a list of numbers), stored once.
 - A query (words or a photo) is turned into the same kind of embedding, and photos are ranked by similarity.
 - People, date, folder, camera and the other filters stay in SQL. They choose the candidates; similarity orders them.
-- Smart Tags stays as it is. Nothing is removed by this plan.
+- Generated tags and descriptions are removed once text search works (phase 6).
 
 ## What exists already
 
@@ -64,7 +64,24 @@ Each build phase is test first, with a change log in `aiChangeLog/` and README a
 ### 3. More like this
 - Button on a photo. Ranks by that photo's stored embedding, with the same filters.
 
-### 4. Tidy up
+### 4. Your own tags (proposed)
+- Add or remove tags on all selected photos, or on a folder (with its subfolders).
+- A folder tag applies to the photos there now. "Keep applying to new photos" can be switched on per tag: photos the
+  app later finds in or moved into that folder get it, including edited copies. They are tagged when a scan picks them up.
+- Switching it off keeps the tags already given. A tag removed from one photo is not put back.
+- Memory: `folder_tag_rules (folder, tag_id)` in a new migration; typed tags are saved as `source = 'user'`
+  (today they are saved as `'auto'`, like generated ones).
+- Tests: rule applied to new and moved-in photos, not re-applied after removal, switched off, subfolders.
+
+### 5. Stop generating tags (proposed)
+- Remove the Smart Tags setting, "Generate Smart Tags", background captioning, its Settings card and Queues entry,
+  and "Clear AI Tags". SmolVLM stays for the face checks.
+
+### 6. Clear the old tags, once (proposed)
+- Back up the database, show what will go, and delete only after your yes: all current tags and descriptions (no tags
+  have been typed by hand yet).
+
+### 7. Tidy up
 - Fix the Library empty-state text that says descriptions are searched, and the manual's `clip-vit-large`.
 - Decide what the Library search box does (it matches file paths only).
 
@@ -80,6 +97,8 @@ Each build phase is test first, with a change log in `aiChangeLog/` and README a
 ## Not in the first version
 
 Saving a text search as a smart album, "beach minus people" style queries, tags generated from embeddings.
+
+Order: 2 (text search), then 4, 5 and 6. Phase 3 can come at any point after 2.
 
 ## Phase 0 results
 
