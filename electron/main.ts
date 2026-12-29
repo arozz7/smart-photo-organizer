@@ -64,7 +64,6 @@ import { BackgroundFaceIgnoreService } from './core/services/BackgroundFaceIgnor
 import { createBackgroundFaceIgnoreDeps } from './core/services/BackgroundFaceIgnoreDeps';
 import { BackgroundDuplicateCheckerService } from './core/services/BackgroundDuplicateCheckerService';
 import { BackgroundFileIdentityService } from './core/services/BackgroundFileIdentityService';
-import { BackgroundCaptionService } from './core/services/BackgroundCaptionService';
 import { createBackgroundEmbeddingService } from './core/services/BackgroundEmbeddingDeps';
 import { BackgroundFaissSyncService } from './core/services/BackgroundFaissSyncService';
 import { createFaissSyncDeps } from './core/services/FaissIndexService';
@@ -219,10 +218,6 @@ app.whenReady().then(async () => {
   // Start Background File Identity Service (Phase 130): records size / modified time / file id for older photos
   const fileIdentityService = new BackgroundFileIdentityService();
   fileIdentityService.start();
-  // Photo descriptions and tags, after the faces and only while nothing else is working
-  const captionService = new BackgroundCaptionService(getBackgroundAiPolicy('captions'));
-  captionService.start();
-
   // Photo embeddings for search by description, once the model has been downloaded
   const embeddingService = createBackgroundEmbeddingService();
   embeddingService.start();
@@ -257,7 +252,6 @@ app.whenReady().then(async () => {
   serviceManager.register('BackgroundFaceIgnoreService', faceIgnoreService);
   serviceManager.register('BackgroundDuplicateCheckerService', duplicateCheckerService);
   serviceManager.register('BackgroundFileIdentityService', fileIdentityService);
-  serviceManager.register('BackgroundCaptionService', captionService);
   serviceManager.register('BackgroundEmbeddingService', embeddingService);
   serviceManager.register('BackgroundFaissSyncService', faissSyncService);
   serviceManager.register('RematchService', rematchService);

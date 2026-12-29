@@ -4,7 +4,7 @@ import { MonitorIcon, RefreshCwIcon, TriangleAlertIcon, ZapIcon } from 'lucide-r
 import * as Tooltip from '@radix-ui/react-tooltip';
 
 export const AIStatusIndicator: React.FC = () => {
-    const { aiMode, vlmEnabled } = useAI();
+    const { aiMode } = useAI();
 
     // Loading State
     if (aiMode === 'UNKNOWN') {
@@ -62,12 +62,6 @@ export const AIStatusIndicator: React.FC = () => {
                     </Tooltip.Portal>
                 </Tooltip.Root>
             </Tooltip.Provider>
-
-            {vlmEnabled === false && (
-                <div className="px-2 text-[11px] text-text-tertiary text-center">
-                    Tagging Unavailable
-                </div>
-            )}
         </div>
     );
 };

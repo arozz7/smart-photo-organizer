@@ -6,7 +6,7 @@
 
 ## Overview
 
-Smart Photo Organizer uses advanced AI — **InsightFace** for people, **SmolVLM2** for scene understanding — to automatically classify and organize your photo library. Unlike cloud services, **all processing happens locally** on your machine, ensuring your photos never leave your hard drive.
+Smart Photo Organizer uses advanced AI — **InsightFace** for people, **SmolVLM2** to check uncertain face detections — to organize your photo library. Unlike cloud services, **all processing happens locally** on your machine, ensuring your photos never leave your hard drive.
 
 > **Slim Installer:** The installer is a lightweight (~400MB) package. Download the optional 5GB GPU Runtime separately for a 10–20x performance boost on face scanning and upscaling.
 
@@ -37,7 +37,7 @@ Your personal command center for your entire photo library.
 
 Browse and manage your entire photo collection with a high-performance virtualized grid that handles libraries of 100,000+ photos without lag.
 
-- **Photo Details:** Click any photo to view a large preview alongside EXIF metadata (camera model, lens, ISO, shutter speed, GPS) and AI-generated tags and descriptions.
+- **Photo Details:** Click any photo to view a large preview alongside EXIF metadata (camera model, lens, ISO, shutter speed, GPS) and any tags.
 - **Date Navigation:** Filter by year or month using the sidebar date picker.
 - **Smart Orientation:** RAW files and mixed-orientation JPGs are automatically corrected — no manual rotation needed.
 - **Context Menu:** Right-click any photo to re-scan it, remove it from the library, or open it in the AI Enhance Lab.
@@ -141,7 +141,7 @@ A face with very little face in it (a chin from below, the back of an ear) can b
 
 #### When background AI work runs
 
-Settings > Database Management has **Face Verification**, **Captions and Smart Tags**, and one card for each of the other face checks. Each can run only when you are away (the default), whenever no scan or AI work is running, or not at all. **Run now** on a face check keeps going until it is finished, also after a restart.
+Settings > Database Management has **Face Verification** and one card for each of the other face checks. Each can run only when you are away (the default), whenever no scan or AI work is running, or not at all. **Run now** on a face check keeps going until it is finished, also after a restart.
 
 #### Face Verification
 
@@ -194,7 +194,7 @@ A dedicated Search view with a powerful filter sidebar for building precise quer
 - Camera model
 - File type (JPG, PNG, RAW formats)
 - Face attributes and person names
-- AI-generated tags and descriptions
+- Tags
 
 **Compound Logic:** Combine multiple filters using AND / OR / NOT operators with a visual filter builder. Mix person filters ("Person A AND Person B in the same photo from 2022") with tag filters for surgical precision.
 
@@ -228,22 +228,6 @@ Open photos in the **ClearFrame** enhancer straight from the app. Only the **fil
 - **Large sends:** you are asked to confirm when a send is larger than a limit. Default 50 photos; change it in **Settings → Integrations → Send to… (ClearFrame)**, where you can also set where ClearFrame is installed (default `%LOCALAPPDATA%\ClearFrame\cf-app.exe`).
 - **Command-line limit:** Windows limits a command line to about 32,000 characters. The set is sent in one launch when it fits; otherwise in several launches, and ClearFrame may not show the batches in order.
 - **Enhanced results:** ClearFrame saves results beside the originals (for example `photo_enhanced_4x.png`). After the next scan they appear as new photos and, being near-identical, are likely to be listed with the original in **Duplicates** — check which one you keep before resolving such a group.
-
----
-
-### 🏷️ Smart Tagging
-
-The app uses **SmolVLM2** (a lightweight Vision-Language Model) to "read" your photos and generate searchable content.
-
-<!-- GIF: Selecting photos → triggering Smart Tag generation → tags appearing in detail panel -->
-
-- **Auto-Captioning:** The AI generates a natural-language description of each photo (e.g., "A golden retriever running through a park on a sunny day").
-- **Tag Extraction:** Keywords are parsed from the caption and stored as searchable tags (`dog`, `park`, `running`, `sunny`).
-- **Semantic Search:** Search your library by content — type "beach sunset" to find photos even if those words never appeared in a filename or folder name.
-- **Configurable Creativity:** Adjust the VLM temperature (0.1 = factual and deterministic, 0.8+ = diverse vocabulary with occasional hallucinations). Choose from Low / Medium / High presets.
-- **Tag Normalization:** All tags are enforced as lowercase and single-word by default. A cleanup utility in Settings migrates any existing tags to this format.
-
-> **Note:** Smart Tagging requires the AI GPU Runtime to be installed and an NVIDIA GPU with 4GB+ VRAM. It is not available in CPU-only mode due to memory bandwidth constraints.
 
 ---
 
@@ -445,8 +429,6 @@ All settings are persisted automatically and applied on next launch.
 **AI Configuration:**
 - **Detection Threshold:** How strictly the AI looks for faces. Lower = more faces (more false positives). Higher = fewer, more confident detections.
 - **Blur Threshold:** Minimum face sharpness score. Raise this to exclude soft or motion-blurred faces from your People view.
-- **VLM Creativity (Temperature):** Controls Smart Tag diversity. Low = factual, High = expressive.
-- **VLM Max Tokens:** Controls the length of AI-generated descriptions.
 
 **Model Management:**
 - Download the AI GPU Runtime (~5.8GB) directly from within the app.
@@ -459,7 +441,7 @@ All settings are persisted automatically and applied on next launch.
 - Numbers and bars move only when something changes, and respect the reduced motion setting.
 
 **Background work:**
-- A card on the Queues page lists each background job (grouping, face checks, duplicate check, age estimates, captions and others) with its state: running, waiting for a scan to end, waiting until you are away, cannot run (with the reason), off, or nothing to do. The status bar shows a short summary.
+- A card on the Queues page lists each background job (grouping, face checks, duplicate check, age estimates and others) with its state: running, waiting for a scan to end, waiting until you are away, cannot run (with the reason), off, or nothing to do. The status bar shows a short summary.
 - The card refreshes every few seconds while the page is open.
 
 **The Pause button (status bar):** it pauses only the scan queue, the photos waiting for AI analysis after an import or rescan. It does not pause or stop background jobs; to change those, use Settings > Database Management (Away only, Whenever idle, or Off). With no photos in the scan queue the button has nothing to pause.
@@ -472,7 +454,7 @@ All settings are persisted automatically and applied on next launch.
 
 **Closing the app and interrupted work:**
 - Close the app at any time. It finishes what it is saving and closes within about 15 seconds; when only background work is in line, it closes at once.
-- Work that was cut off (scans, face checks, grouping, duplicate checks, age estimates, captions) is picked up again later. The scan queue starts paused; resume it to continue.
+- Work that was cut off (scans, face checks, grouping, duplicate checks, age estimates) is picked up again later. The scan queue starts paused; resume it to continue.
 - Rescanning or rotating a photo keeps its faces and names until the new ones are saved.
 - A face the AI fails to check three times stays unconfirmed; it is neither accepted nor ignored.
 - Only one copy of the app runs at a time.
@@ -484,7 +466,7 @@ All settings are persisted automatically and applied on next launch.
 | Component | Minimum | Recommended | Notes |
 |:----------|:--------|:------------|:------|
 | **CPU** | Intel i5/i7 8th Gen+ or Apple M1/M2 | Any modern CPU with AVX2 | Required for all operations |
-| **GPU** | Integrated graphics | **NVIDIA RTX 2060 (6GB+ VRAM)+** | Face scan: 10× faster. Upscaling: 20× faster. Required for Smart Tagging. |
+| **GPU** | Integrated graphics | **NVIDIA RTX 2060 (6GB+ VRAM)+** | Face scan: 10× faster. Upscaling: 20× faster. Required for the vision model face checks. |
 | **RAM** | 8 GB | 16 GB | AI models use ~4 GB during scanning |
 | **Storage** | 1 GB free | 10 GB free | AI Runtime (~6 GB) + database + preview cache |
 
@@ -493,11 +475,9 @@ All settings are persisted automatically and applied on next launch.
 | Feature | CPU Only | GPU (Recommended) |
 |:--------|:---------|:------------------|
 | Face Detection | ~2–5s per photo | < 0.2s per photo |
-| Smart Tagging | **Not Available** | Required — 4GB+ VRAM |
 | Photo Upscaling (×4) | ~30–60s per photo | ~2–5s per photo |
 | Face Restoration | ~10–20s per photo | ~1–2s per photo |
 
-> **Smart Tagging** currently requires the AI GPU Runtime and an NVIDIA GPU. CPU-only mode is not supported due to memory bandwidth constraints.
 
 ---
 
@@ -527,7 +507,6 @@ All settings are persisted automatically and applied on next launch.
 
    <!-- GIF: Naming a face group — pending new asset -->
 
-5. **Generate Tags:** Select photos in the Library and click **"Generate Smart Tags"** to have the AI describe them and make them searchable.
 
 ---
 

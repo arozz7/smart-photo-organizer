@@ -54,7 +54,6 @@ export async function saveAnalysisResult(
     const replaceExisting = request.cleanRescan === true && Array.isArray(answer.faces);
     const saveRest = () => {
         savePhotoValues(photoId, answer);
-        if (answer.tags && answer.tags.length > 0) PhotoRepository.addTags(photoId, answer.tags);
         recordScan(answer, request.scanMode);
         if (replaceExisting) PendingRescanRepository.remove(photoId);
     };
@@ -81,7 +80,6 @@ export async function saveAnalysisResult(
 function savePhotoValues(photoId: number, answer: AnalysisAnswer): void {
     PhotoRepository.updatePhoto(photoId, {
         blur_score: answer.globalBlurScore ?? undefined,
-        description: answer.description || undefined,
         phash: answer.phash || undefined,
     });
 }

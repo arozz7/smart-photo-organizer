@@ -1,6 +1,5 @@
 /** The AI engine's parts: face detection, the vision model and photo enhancement. */
 import type { SystemStatus } from '../../types/systemStatus'
-import { useDescriptionMode } from '../../hooks/useDescriptionMode'
 import { StatusRow, StatusSection } from './StatusRow'
 
 export function FaceDetectionStatus({ status }: { status: SystemStatus }) {
@@ -22,16 +21,14 @@ export function FaceDetectionStatus({ status }: { status: SystemStatus }) {
 
 export function VisionStatus({ status }: { status: SystemStatus }) {
     const { vlm, enhancement } = status
-    const descriptions = useDescriptionMode()
 
     return (
-        <StatusSection title="Descriptions and enhancement">
+        <StatusSection title="Vision model and enhancement">
             <StatusRow label="Vision model" tone={vlm.loaded ? 'good' : undefined} title={vlm.model}>
                 {vlm.loaded
                     ? `Loaded on the ${vlm.device === 'cuda' ? 'graphics card' : 'processor'}`
                     : 'Not loaded (loads when needed)'}
             </StatusRow>
-            {descriptions && <StatusRow label="Photo descriptions">{descriptions}</StatusRow>}
             <StatusRow
                 label="Photo enhancement"
                 tone={enhancement?.state === 'available' ? 'good' : enhancement?.state === 'unavailable' ? 'bad' : undefined}

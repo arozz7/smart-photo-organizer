@@ -19,10 +19,7 @@ interface AISettings {
     faceDetectionThreshold: number;
     faceSimilarityThreshold: number;
     faceBlurThreshold: number;
-    vlmTemperature: number;
-    vlmMaxTokens: number;
     hideUnnamedFacesByDefault: boolean;
-    vlmEnabled: boolean;
     vlmVerificationThreshold?: number;
     autoAssignThreshold?: number;
     reviewThreshold?: number;
@@ -53,10 +50,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ open, onOpenChange }) => 
         faceDetectionThreshold: 0.6,
         faceSimilarityThreshold: 0.65,
         faceBlurThreshold: 20.0,
-        vlmTemperature: 0.2,
-        vlmMaxTokens: 100,
-        hideUnnamedFacesByDefault: false,
-        vlmEnabled: false
+        hideUnnamedFacesByDefault: false
     });
     const [advancedSettings, setAdvancedSettings] = useState<AdvancedFaceConfig>({
         detThreshStandard: 0.65,
@@ -151,10 +145,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ open, onOpenChange }) => 
                     faceDetectionThreshold: 0.6,
                     faceSimilarityThreshold: 0.65,
                     faceBlurThreshold: 20.0,
-                    vlmTemperature: 0.2,
-                    vlmMaxTokens: 100,
-                    hideUnnamedFacesByDefault: false,
-                    vlmEnabled: false
+                    hideUnnamedFacesByDefault: false
                 });
                 setAdvancedSettings({
                     detThreshStandard: 0.65,
@@ -193,7 +184,6 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ open, onOpenChange }) => 
                             <Tabs.List className="flex gap-6">
                                 <TabTrigger value="general">General</TabTrigger>
                                 <TabTrigger value="advanced">Advanced Face</TabTrigger>
-                                <TabTrigger value="tagging">Tagging</TabTrigger>
                                 <TabTrigger value="maintenance">Maintenance</TabTrigger>
                             </Tabs.List>
                         </div>
@@ -394,40 +384,6 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ open, onOpenChange }) => 
                                                 min={0.3} max={0.8} step={0.01}
                                                 onChange={(v) => handleChange('vlmVerificationThreshold', v)}
                                                 tooltip="Detection score threshold (0.30 - 0.80). Faces below this score are verified by VLM. Lower values = more verification (slower but more accurate). Higher values = faster scans but may miss false positives. Default: 0.65"
-                                            />
-                                        </div>
-                                    </div>
-                                </div>
-                            </Tabs.Content>
-
-                            <Tabs.Content value="tagging" className="space-y-6 focus:outline-none">
-                                <div className="space-y-6">
-                                    <div className="p-3 bg-info/20 border border-info/20 rounded text-sm text-info">
-                                        To enable/disable <strong>Smart Tags</strong>, use the main <strong>AI Performance Profile</strong> settings.
-                                    </div>
-
-                                    <div className="space-y-6">
-                                        <SettingSlider
-                                            label="Creativity (Temperature)"
-                                            value={settings.vlmTemperature}
-                                            min={0.0} max={1.5} step={0.1}
-                                            onChange={(v) => handleChange('vlmTemperature', v)}
-                                            tooltip="Controls randomness in tag generation. Lower (0.1) is more factual/deterministic. Higher (0.8+) is more creative but can hallucinate."
-                                        />
-
-                                        <div className="flex flex-col space-y-2">
-                                            <div className="flex items-center justify-between">
-                                                <div className="flex items-center gap-2">
-                                                    <label className="text-sm font-medium text-text-secondary">Max Tagging Tokens</label>
-                                                    <InfoTooltip text="Maximum length of the generated description/tags. 100 is usually enough for concise tags." />
-                                                </div>
-                                                <span className="text-xs text-info font-mono bg-info/10 px-2 py-0.5 rounded border border-info/20">{settings.vlmMaxTokens}</span>
-                                            </div>
-                                            <input
-                                                type="number"
-                                                className="bg-surface-1 border border-border-strong rounded px-2 py-1 text-text-primary text-sm w-full focus:outline-none focus:border-accent"
-                                                value={settings.vlmMaxTokens}
-                                                onChange={(e) => handleChange('vlmMaxTokens', parseInt(e.target.value))}
                                             />
                                         </div>
                                     </div>

@@ -51,11 +51,6 @@ export function registerDBHandlers() {
         return res;
     });
 
-    ipcMain.handle('db:clearAITags', async () => {
-        console.log('[Main] db:clearAITags called');
-        return PhotoRepository.clearAITags();
-    });
-
     ipcMain.handle('db:factoryReset', async () => {
         console.log('[Main] db:factoryReset called');
         const res = PhotoRepository.factoryReset();

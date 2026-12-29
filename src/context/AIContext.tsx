@@ -45,7 +45,6 @@ interface AIContextType {
     systemStatus: SystemStatus | null;
     fetchSystemStatus: () => Promise<void>;
     aiMode: 'UNKNOWN' | 'GPU' | 'CPU' | 'SAFE_MODE';
-    vlmEnabled: boolean;
     scanMetrics: ScanMetrics | null;
     // Smart Throttling
     isThrottled: boolean;
@@ -75,7 +74,6 @@ const AIContext = createContext<AIContextType>({
     systemStatus: null,
     fetchSystemStatus: async () => { },
     aiMode: 'UNKNOWN',
-    vlmEnabled: false,
     scanMetrics: null,
     isThrottled: false,
     setThrottled: () => { },
@@ -162,7 +160,6 @@ export const AIProvider: React.FC<{ children: React.ReactNode }> = ({ children }
 
     const [systemStatus, setSystemStatus] = useState<SystemStatus | null>(null);
     const [aiMode, setAiMode] = useState<'UNKNOWN' | 'GPU' | 'CPU' | 'SAFE_MODE'>('UNKNOWN');
-    const [vlmEnabled, setVlmEnabled] = useState(false);
     const [scanMetrics, setScanMetrics] = useState<ScanMetrics | null>(null);
     const [isThrottled, setThrottled] = useState(false);
 
@@ -310,7 +307,7 @@ export const AIProvider: React.FC<{ children: React.ReactNode }> = ({ children }
     }, []);
 
     const handleScanResult = async (payload: any) => {
-        const { photoId, faces, tags, error, type, previewPath, width, height, metrics } = payload;
+        const { photoId, faces, error, type, previewPath, width, height, metrics } = payload;
 
         if (metrics) {
             setScanMetrics(last => ({ ...metrics, best: Math.min(last?.best ?? metrics.total, metrics.total), lastUpdate: Date.now() }));
@@ -368,7 +365,7 @@ export const AIProvider: React.FC<{ children: React.ReactNode }> = ({ children }
                 return;
             }
 
-            // Legacy Handling (scan_image / generate_tags)
+            // Legacy Handling (scan_image)
             // Store faces (and preview if available)
             if (faces && faces.length > 0) {
                 // @ts-ignore
@@ -384,12 +381,6 @@ export const AIProvider: React.FC<{ children: React.ReactNode }> = ({ children }
                         blur_score: f.blurScore
                     }))
                 });
-            }
-
-            // Store tags (from VLM or otherwise)
-            if (tags && tags.length > 0) {
-                // @ts-ignore
-                await window.ipcRenderer.invoke('db:addTags', { photoId, tags });
             }
 
             // Since mode might change during runtime (fallback), maybe refresh status occasionally?
@@ -409,21 +400,15 @@ export const AIProvider: React.FC<{ children: React.ReactNode }> = ({ children }
                     ops.delete('scan');
                     resultCache.current.set(`${photoId}_scan_data`, { faces: faces || [], mode: payload.scanMode || 'FAST' });
                 }
-                if (type === 'tags_result') {
-                    ops.delete('tags');
-                    resultCache.current.set(`${photoId}_tags_data`, tags || []);
-                }
 
                 if (ops.size === 0) {
                     const scanData = resultCache.current.get(`${photoId}_scan_data`);
-                    const tagsData = resultCache.current.get(`${photoId}_tags_data`) || [];
 
                     pendingOperations.current.delete(photoId);
                     resultCache.current.delete(`${photoId}_scan_data`);
-                    resultCache.current.delete(`${photoId}_tags_data`);
 
                     if (scanData) {
-                        handleRetryDecision(photoId, scanData, tagsData);
+                        handleRetryDecision(photoId, scanData);
                     }
                     const removalMode = scanData?.mode || payload.scanMode || 'FAST';
                     completeProcessing(photoId, removalMode);
@@ -437,7 +422,7 @@ export const AIProvider: React.FC<{ children: React.ReactNode }> = ({ children }
         }
     };
 
-    const handleRetryDecision = (photoId: number, scanData: any, tags: string[]) => {
+    const handleRetryDecision = (photoId: number, scanData: any) => {
         const { faces, mode } = scanData;
 
 
@@ -449,38 +434,13 @@ export const AIProvider: React.FC<{ children: React.ReactNode }> = ({ children }
 
         if (faces.length > 0) return; // Found faces, we are good.
 
-        const PERSON_KEYWORDS = ['man', 'woman', 'person', 'face', 'girl', 'boy', 'child', 'human', 'portrait', 'smile', 'selfie', 'people', 'couple', 'beard', 'hair'];
-
-        // Heuristic: Does the image likely contain a person?
-        // If tags are empty, we assume YES (safe fallback).
-        // If tags exist, we check for keywords.
-        const hasPersonTags = tags.length === 0 || tags.some(t => PERSON_KEYWORDS.some(k => t.toLowerCase().includes(k)));
-
-
-
-        // --- SETTINGS AWARE DECISION ---
-        const aiProfile = localStorage.getItem('ai_profile') || 'balanced';
-        const isGPU = aiMode === 'GPU';
-
-        // HIGH PERFORMANCE PATH (GPU or High Profile selected)
-        const highPerformance = isGPU || aiProfile === 'high';
-
-
-
         // 1. FAST/STANDARD (1280x1280) - Initial Scan
         if (mode === 'FAST') {
-            if (!hasPersonTags && !highPerformance) {
-                // In Balanced/CPU mode, we trust the tags aggressivey to save time
-                return;
-            }
-
-            // If High Performance OR Has Person Tags -> Retry
             addToQueue([{ id: photoId, scanMode: 'BALANCED' }]);
         }
 
         // 2. BALANCED/PORTRAIT (640x640)
         else if (mode === 'BALANCED') {
-            // If we are significantly powerful, we continue.
             addToQueue([{ id: photoId, scanMode: 'MACRO' }]);
         }
         // 3. MACRO (320x320) -> End of line.
@@ -571,10 +531,6 @@ export const AIProvider: React.FC<{ children: React.ReactNode }> = ({ children }
                     console.log('[AIContext] Loaded AI Profile:', settings.aiProfile);
                 }
                 // Load VLM Enabled Preference
-                if (settings.vlmEnabled !== undefined) {
-                    setVlmEnabled(settings.vlmEnabled);
-                    console.log('[AIContext] Loaded VLM Preference:', settings.vlmEnabled);
-                }
             }
         });
     }, []);
@@ -724,9 +680,6 @@ export const AIProvider: React.FC<{ children: React.ReactNode }> = ({ children }
                 console.log(`[AI] Auto-upgraded ${photo.id} to MACRO mode based on profile.`);
             }
 
-            const isHighAccuracy = effectiveMode === 'BALANCED' || effectiveMode === 'MACRO' || aiMode === 'GPU';
-            const enableVLM = vlmEnabled && isHighAccuracy && effectiveMode !== 'FAST';
-
             try {
                 // DEBUG: Check if cleanRescan is present
                 if (photo.cleanRescan) {
@@ -739,7 +692,6 @@ export const AIProvider: React.FC<{ children: React.ReactNode }> = ({ children }
                 const result = await window.ipcRenderer.invoke('ai:analyzeImage', {
                     photoId: photo.id,
                     scanMode: effectiveMode,
-                    enableVLM,
                     cleanRescan: photo.cleanRescan // Pass the cleanup flag if present
                 });
                 if (result?.retry) keepUnfinished(photo.id, result.retry, result.error);
@@ -788,7 +740,6 @@ export const AIProvider: React.FC<{ children: React.ReactNode }> = ({ children }
             systemStatus,
             fetchSystemStatus,
             aiMode,
-            vlmEnabled,
             scanMetrics,
             isThrottled,
             setThrottled,

@@ -22,9 +22,6 @@ export interface AISettings {
     modelSize: 'small' | 'medium' | 'large';
     aiProfile: 'fast' | 'balanced' | 'high';
     useGpu: boolean;
-    vlmEnabled: boolean;
-    /** When photo descriptions and tags are made: 'background' (after the face scan, when idle; default) or 'scan' (inside it, slower). */
-    captionTiming?: 'scan' | 'background';
     backgroundDuringScan?: boolean; // Default false - background tasks wait until the face scan is done
     vlmVerificationThreshold?: number; // Default 0.65 - faces below this score are marked as 'suspect' for VLM verification
     runtimeUrl?: string;
@@ -175,9 +172,7 @@ export const DEFAULT_CONFIG: AppConfig = {
         modelSize: 'medium',
         aiProfile: 'balanced',
         useGpu: true,
-        vlmEnabled: false, // Default to off for performance
-        captionTiming: 'background', // Faces first; descriptions and tags follow when nothing else is working
-        backgroundDuringScan: false, // Face checks, grouping and captions wait for the face scan; it runs at full speed
+        backgroundDuringScan: false, // Face checks and grouping wait for the face scan; it runs at full speed
         vlmVerificationThreshold: 0.85, // Phase 56: VLM Verification threshold
         runtimeUrl: undefined,
         autoAssignThreshold: 0.7,       // Scan-time auto-assign distance (what the code already fell back to)
@@ -251,8 +246,7 @@ export class ConfigService {
                         aiSettings: {
                             vlmVerificationThreshold: aiJson.vlm?.verification_threshold ?? 0.85,
                             // faceSimilarityThreshold is a match DISTANCE; score_threshold_confident is a face detection score, so it is not mapped.
-                            faceBlurThreshold: aiJson.face_detection?.face_blur_threshold ?? 15,
-                            vlmEnabled: aiJson.vlm?.enabled ?? false
+                            faceBlurThreshold: aiJson.face_detection?.face_blur_threshold ?? 15
                         }
                     };
                     console.log('[ConfigService] Loaded Enterprise Defaults from ai-config.json');

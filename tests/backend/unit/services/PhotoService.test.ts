@@ -358,37 +358,6 @@ describe('PhotoService', () => {
     // ==========================================
     // generateTags
     // ==========================================
-    describe('generateTags', () => {
-        it('should update repository with description and tags from AI', async () => {
-            // Arrange
-            const photoId = 123;
-            vi.mocked(pythonProvider.sendRequest).mockResolvedValue({
-                success: true,
-                description: 'A beautiful sunset',
-                tags: ['sunset', 'ocean']
-            });
-
-            // Act
-            const result = await PhotoService.generateTags(photoId, '/path/photo.jpg');
-
-            // Assert
-            expect(PhotoRepository.saveCaption).toHaveBeenCalledWith(photoId, 'A beautiful sunset', ['sunset', 'ocean']);
-            expect(result.dbStatus).toContain('Description saved');
-            expect(result.dbStatus).toContain('Tags saved: 2');
-        });
-
-        it('should skip DB updates if AI fails', async () => {
-            // Arrange
-            vi.mocked(pythonProvider.sendRequest).mockResolvedValue({ error: 'AI Timeout' });
-
-            // Act
-            await PhotoService.generateTags(1, '/path.jpg');
-
-            // Assert
-            expect(PhotoRepository.saveCaption).not.toHaveBeenCalled();
-        });
-    });
-
     // ==========================================
     // analyzeImage
     // ==========================================

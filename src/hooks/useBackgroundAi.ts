@@ -12,7 +12,7 @@ interface Response {
     error?: string
 }
 
-export type BackgroundJob = 'captions' | 'faceCheck'
+export type BackgroundJob = 'faceCheck'
 
 /** One background job's saved "when may it run" choice, and changing it (`backgroundai:*`). */
 export function useBackgroundAi(job: BackgroundJob) {

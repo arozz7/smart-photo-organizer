@@ -234,12 +234,6 @@ export class PhotoRepository {
     }
 
     /** Saves a photo's description and tags in one step. */
-    static saveCaption(photoId: number, description: string | undefined, tags: string[] | undefined) {
-        getDB().transaction(() => {
-            if (description) this.updatePhoto(photoId, { description });
-            if (tags) this.addTags(photoId, tags);
-        })();
-    }
 
     static getPhotosNeedingSha256(limit: number): { id: number; file_path: string }[] {
         return getDB().prepare(`
@@ -587,21 +581,6 @@ export class PhotoRepository {
             return { success: false, error: e.message };
         }
     }
-    static clearAITags() {
-        const db = getDB();
-        try {
-            const transaction = db.transaction(() => {
-                db.prepare("DELETE FROM photo_tags WHERE source = 'auto'").run();
-                // Clean up orphan tags
-                db.prepare("DELETE FROM tags WHERE id NOT IN (SELECT DISTINCT tag_id FROM photo_tags)").run();
-            });
-            transaction();
-            return { success: true };
-        } catch (e: any) {
-            return { success: false, error: e.message };
-        }
-    }
-
     static factoryReset() {
         const db = getDB();
         try {

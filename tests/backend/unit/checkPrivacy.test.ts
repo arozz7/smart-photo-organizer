@@ -51,7 +51,8 @@ describe('findPrivateValues', () => {
     });
 });
 
-describe('checkRepository', () => {
+// Starts real git processes, which take seconds on a busy machine.
+describe('checkRepository', { timeout: 30_000 }, () => {
     let repo = '';
     afterEach(() => fs.rmSync(repo, { recursive: true, force: true }));
 

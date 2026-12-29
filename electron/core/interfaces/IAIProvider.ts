@@ -1,6 +1,6 @@
 /**
  * How a request reaches the AI engine, which handles one command at a time. `foreground` (the default) is written at once; `background` work
- * (captions, face checks, grouping batches) waits while a request someone is waiting for is outstanding, and runs one at a time.
+ * (face checks, grouping batches, search indexing) waits while a request someone is waiting for is outstanding, and runs one at a time.
  */
 export interface RequestOptions {
     lane?: 'foreground' | 'background';

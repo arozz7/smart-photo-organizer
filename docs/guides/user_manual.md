@@ -242,7 +242,7 @@ Click the **Search** tab in the navigation bar. You'll see a filter sidebar on t
 ### Filter Sidebar
 The sidebar is organized into collapsible sections:
 
-- **Search:** Free-text search across file names, tags, and descriptions.
+- **Search:** Free-text search across file names and folders.
 - **Quality (Blur):** Filter by photo sharpness. Use the presets (**Sharp**, **Medium**, **Blurry**) or enter custom min/max blur scores.
 - **Date:** Filter by **Year** and/or **Month** dropdowns, or specify a custom date range with **From** and **To** fields.
 - **Camera:** Filter by camera model (populated from your library's EXIF data).
@@ -291,7 +291,7 @@ AI enhancement is a computationally intensive task. For the best experience:
 - **NVIDIA GPU (Recommended):** A modern NVIDIA GPU with **at least 2GB of VRAM** will provide the fastest results (seconds vs minutes). **Note:** Requires downloading the **AI GPU Runtime** (see Section 7).
 - **CPU Fallback:** The app will work on systems without a GPU or if the runtime is not downloaded. Processing will be slower but functional.
 - **Memory (RAM):** We recommend at least **16GB of system RAM** for processing large RAW files.
-- **Tagging (VLM):** Requires the **AI GPU Runtime** to be installed. Not available on CPU-only mode.
+- **Vision model face checks:** Require the **AI GPU Runtime**.
 
 ### 🧬 Model Selection & Downloading
 To keep the initial app size small (~400MB), the large AI models and runtimes are managed via the **Manage Models** UI:
@@ -383,8 +383,8 @@ The **Settings** tab contains advanced controls to fine-tune the application's p
 
 ### ⚡ AI Performance Profile
 Choose the balance between speed and accuracy for AI processing:
-- **Balanced (Default):** Uses standard models suitable for most hardware. Offers fast scanning and tagging.
-- **High Accuracy:** Uses larger, more advanced models (like `clip-vit-large`). This provides superior tagging and description quality but will be significantly slower and requires more VRAM (~2GB+).
+- **Balanced (Default):** Uses standard models suitable for most hardware.
+- **High Accuracy:** Runs the more thorough scan modes. Slower.
 
 ### 🧹 Preview Cache
 The app generates small preview images to keep the library fast.
@@ -393,7 +393,6 @@ The app generates small preview images to keep the library fast.
 
 ### 💾 Database Management
 Tools for maintaining the health and accuracy of your library:
-- **Clear AI Tags:** Removes all AI-generated tags while preserving your manual ones. Useful if you want to re-scan with a different performance profile.
 - **Cleanup Tags:** Normalizes all tags in the database (lowercase, single-word) and merges duplicates.
 - **Deduplicate Faces:** Scans for and merges potential duplicate face entries in your database.
 - **Face Data Upgrade:** Detects and processes missing pose estimation and high-res embedding data. This upgrade is **required** to enable "Age Eras" and significantly improves recognition of side profiles. Check the "Face Data Health" card to track progress.
@@ -404,7 +403,7 @@ Tools for maintaining the health and accuracy of your library:
 Click **"Manage Models"** in Settings for a transparent overview of your AI engine:
 - **AI GPU Runtime (REQUIRED FOR GPU):** The core Torch/CUDA engine. Download this to move from CPU to GPU processing.
 - **Buffalo_L (InsightFace):** The model responsible for finding and identifying faces.
-- **SmolVLM-Instruct:** The model that "reads" your photos and generates tags and descriptions.
+- **SmolVLM-Instruct:** The model that checks uncertain face detections.
 - **SigLIP2 Search Model:** About 190 MB. Once downloaded, the app indexes your photos in the background for search by description ("Photo search index" on the Queues page). The search itself is not available yet.
 - **Enhancement Models:** Models like `RealESRGAN` and `GFPGAN` for upscaling and restoration.
 
@@ -417,9 +416,6 @@ Other Fine-Tuning controls:
 - **Era Generation Settings:**
     - **Min Faces for Era:** Minimum number of confirmed faces required to form a distinct era. Default: 50.
     - **Merge Threshold:** Controls interpretation of "difference". Increase to force merging of similar-looking eras. Default: 0.75.
-- **Tagging Creativity (Temperature):** 
-    - **LOWER (0.1 - 0.3):** Factual, consistent descriptions. 
-    - **HIGHER (0.7+):** Multi-sentence, descriptive, and "creative" tagging.
 
 -   **Queue Management:** In the **Queues** tab, you can watch the AI working in real-time.
     -   **Manual Start:** The AI Queue starts in a **Paused** state to prevent slowing down your system on startup. Click **"Resume"** to begin processing pending tasks.

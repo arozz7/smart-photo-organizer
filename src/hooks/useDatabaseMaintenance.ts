@@ -1,42 +1,11 @@
-import { useState } from 'react'
 import { useAlert } from '../context/AlertContext'
 
 /**
  * Confirmed database maintenance actions from the Settings screen:
- * clear AI tags, normalise tags and remove duplicate faces.
- *
- * `clearing` is true while Clear Tags is running.
+ * normalise tags and remove duplicate faces.
  */
 export function useDatabaseMaintenance() {
     const { showAlert, showConfirm } = useAlert();
-    const [message, setMessage] = useState('')
-    const [clearing, setClearing] = useState(false)
-
-    const clearAiTags = () => {
-        showConfirm({
-            title: 'Clear AI Tags',
-            description: 'Are you sure you want to delete ALL AI-generated tags? This cannot be undone.',
-            confirmLabel: 'Delete All Tags',
-            variant: 'danger',
-            onConfirm: async () => {
-                setClearing(true)
-                try {
-                    // @ts-ignore
-                    const result = await window.ipcRenderer.invoke('db:clearAITags')
-                    if (result.success) {
-                        setMessage('Successfully cleared all AI tags.')
-                    } else {
-                        setMessage('Failed to clear tags: ' + result.error)
-                    }
-                } catch (error) {
-                    setMessage('Error invoking command: ' + error)
-                } finally {
-                    setClearing(false)
-                }
-            }
-        });
-    }
-
     const cleanupTags = () => {
         showConfirm({
             title: 'Cleanup Tags',
@@ -94,5 +63,5 @@ export function useDatabaseMaintenance() {
         });
     }
 
-    return { message, clearing, clearAiTags, cleanupTags, removeDuplicateFaces }
+    return { cleanupTags, removeDuplicateFaces }
 }

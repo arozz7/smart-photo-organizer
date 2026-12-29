@@ -36,11 +36,11 @@ export interface PolicyJobDeps {
     isBusyWithScan(): boolean;
     /** Items left, or null where counting is not cheap. */
     remaining(): number | null;
-    /** The feature's own switch (for example Smart Tags); false means the job is off whatever the mode. */
+    /** The feature's own switch ; false means the job is off whatever the mode. */
     featureOn(): boolean;
 }
 
-/** A job with its own "when may it use the GPU" choice (photo descriptions, the face check). */
+/** A job with its own "when may it use the GPU" choice (the face check). */
 export function policyJobSource(deps: PolicyJobDeps): JobSource {
     return {
         id: deps.id,

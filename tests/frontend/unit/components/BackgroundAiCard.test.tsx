@@ -47,13 +47,6 @@ describe('BackgroundAiCard', () => {
         await waitFor(() => expect(invoke).toHaveBeenCalledWith('backgroundai:setAwayMinutes', { job: 'faceCheck', minutes: 15 }));
     });
 
-    it("reads and shows each job's own setting", async () => {
-        render(<BackgroundAiCard job="captions" />);
-
-        expect(screen.getByText('Captions and Smart Tags')).toBeInTheDocument();
-        await waitFor(() => expect(invoke).toHaveBeenCalledWith('backgroundai:getSettings', { job: 'captions' }));
-    });
-
     it('says that the face check only suggests', async () => {
         render(<BackgroundAiCard job="faceCheck" />);
 

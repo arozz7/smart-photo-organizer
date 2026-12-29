@@ -165,8 +165,7 @@ def handle_command(command):
         response = {
             "type": "pong", 
             "timestamp": time.time(),
-            "aiMode": faces.get_ai_mode(),
-            "vlmEnabled": vlm.VLM_ENABLED if hasattr(vlm, 'VLM_ENABLED') else (utils.get_torch() is not None)
+            "aiMode": faces.get_ai_mode()
         }
 
     elif cmd_type == 'update_config':
@@ -192,16 +191,6 @@ def handle_command(command):
             # For now, let's keep a global CONFIG dict in main.py for orchestrator settings.
             CONFIG['faceBlurThreshold'] = float(config['faceBlurThreshold'])
             
-        if 'vlmTemperature' in config:
-            vlm.VLM_TEMP = float(config['vlmTemperature'])
-            
-        if 'vlmMaxTokens' in config:
-            vlm.VLM_MAX_TOKENS = int(config['vlmMaxTokens'])
-            
-        if 'vlmEnabled' in config and config['vlmEnabled'] is True:
-             logger.info("Enabling VLM (Lazy Load)...")
-             # vlm.init_vlm() # Keep lazy! Don't init here.
-
         response = {"type": "config_updated"}
 
     elif cmd_type == 'generate_thumbnail':
@@ -390,23 +379,6 @@ def handle_command(command):
         except Exception as e:
             logger.error(f"[group_near_duplicates] Error: {e}")
             response = {"type": "group_near_duplicates_result", "groups": [], "error": str(e)}
-
-    elif cmd_type == 'generate_tags':
-        photo_id = payload.get('photoId')
-        file_path = payload.get('filePath')
-        logger.info(f"Generating tags for {photo_id}...")
-        try:
-             if not vlm.vlm_model: vlm.init_vlm()
-             
-             if vlm.vlm_model is None:
-                 logger.warning("VLM is unavailable. Skipping tagging.")
-                 response = {"type": "tags_result", "photoId": photo_id, "tags": [], "description": "", "error": "VLM_UNAVAILABLE" }
-             else:
-                 description, tags = vlm.generate_captions(file_path)
-                 response = {"type": "tags_result", "photoId": photo_id, "description": description, "tags": tags}
-        except Exception as e:
-            logger.exception("VLM Error")
-            response = {"type": "tags_result", "photoId": photo_id, "error": str(e)}
 
     elif cmd_type == 'embed_images':
         from commands import image_embedding

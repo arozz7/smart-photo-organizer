@@ -203,7 +203,7 @@ export class PythonAIProvider implements IAIProvider, IService {
         }
 
         // 3. Notify UI
-        if (this.mainWindow && ['scan_result', 'tags_result', 'analysis_result'].includes(message.type)) {
+        if (this.mainWindow && ['scan_result', 'analysis_result'].includes(message.type)) {
             this.mainWindow.webContents.send('ai:scan-result', message);
         }
         if (this.mainWindow && ['download_progress', 'download_result'].includes(message.type)) {
@@ -271,8 +271,7 @@ export class PythonAIProvider implements IAIProvider, IService {
 
     syncSettings() {
         const aiSettings = getAISettings();
-        const vlmEnabled = aiSettings.aiProfile === 'high';
-        this.sendCommand('update_config', { config: { ...aiSettings, vlmEnabled } });
+        this.sendCommand('update_config', { config: aiSettings });
     }
 
     sendCommand(type: string, payload: any) {

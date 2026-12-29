@@ -15,7 +15,7 @@ import { useDatabaseMaintenance } from '../../hooks/useDatabaseMaintenance';
 /** Database Management: tag cleanup, face maintenance, factory reset, blur scores and face data health. */
 export default function DatabaseManagementSection() {
     const { calculatingBlur, blurProgress, calculateBlurScores } = useAI();
-    const { message, clearing, clearAiTags, cleanupTags, removeDuplicateFaces } = useDatabaseMaintenance();
+    const { cleanupTags, removeDuplicateFaces } = useDatabaseMaintenance();
     const [showResetConfirm, setShowResetConfirm] = useState(false)
 
     return (
@@ -23,25 +23,6 @@ export default function DatabaseManagementSection() {
             <SettingsSection title="Database Management">
                 <div className="bg-surface-1 p-6 rounded-lg border border-border space-y-4">
                     <div className="flex justify-between items-center gap-4 flex-wrap">
-                        <div>
-                            <h4 className="font-medium text-text-primary">Clear AI Tags</h4>
-                            <p className="text-sm text-text-secondary mt-1">
-                                Remove all AI-generated tags.
-                            </p>
-                        </div>
-                        <button
-                            onClick={clearAiTags}
-                            disabled={clearing}
-                            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${clearing
-                                ? 'bg-surface-3 cursor-not-allowed opacity-50'
-                                : 'bg-danger/10 hover:bg-danger/15 text-danger border border-danger'
-                                }`}
-                        >
-                            {clearing ? 'Clearing...' : 'Clear Tags'}
-                        </button>
-                    </div>
-
-                    <div className="flex justify-between items-center gap-4 flex-wrap border-t border-border pt-4 mt-4">
                         <div>
                             <h4 className="font-medium text-text-primary">Cleanup & Optimize Tags</h4>
                             <p className="text-sm text-text-secondary mt-1">
@@ -57,12 +38,6 @@ export default function DatabaseManagementSection() {
                             Cleanup Tags
                         </button>
                     </div>
-
-                    {message && (
-                        <div className={`p-3 rounded text-sm ${message.includes('Success') ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'}`}>
-                            {message}
-                        </div>
-                    )}
 
                     <div className="flex justify-between items-center border-t border-border pt-4 mt-4 flex-wrap gap-4">
                         <div>
@@ -130,7 +105,6 @@ export default function DatabaseManagementSection() {
                     {/* Asks the vision model about uncertain faces to improve the Not a Face? list (ranks suggestions only) */}
                     <div className="border-t border-border pt-4 mt-4">
                         <BackgroundAiCard job="faceCheck" />
-                        <BackgroundAiCard job="captions" />
                         <FaceVisibilityCard />
                         <PictureCheckCard />
                         <AssignedCheckCard />
