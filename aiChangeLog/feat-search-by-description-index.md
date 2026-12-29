@@ -12,7 +12,8 @@
 - There is no setting to turn indexing off once the model is downloaded.
 
 ## Risks
-- Not yet run inside the packaged engine.
+- Checked in the rebuilt packaged engine: the model loads on the GPU and vectors match the trial (cosine 0.9999).
+  The Manage Models download and the background service have not been run in the app itself.
 
 ## Tests
 - `test_image_embedding.py`, `photoEmbeddingsMigration`, `PhotoEmbeddingRepository`, `EmbeddingBackfill`,

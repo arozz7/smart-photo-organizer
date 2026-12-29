@@ -1,6 +1,7 @@
 # Search by description, combined with people
 
-Status: **proposed, not approved.** No code has been written.
+Status: **phases 0 and 1 done.** Chosen: SigLIP2 base, with the query model run in the engine. Phases 2 to 4 are not
+approved yet. The packaged engine runs the photo model on the GPU and matches the trial.
 
 ## Goal
 
