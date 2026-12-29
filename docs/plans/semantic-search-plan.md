@@ -76,6 +76,10 @@ Each build phase is test first, with a change log in `aiChangeLog/` and README a
 ### 5. Stop generating tags (proposed)
 - Remove the Smart Tags setting, "Generate Smart Tags", background captioning, its Settings card and Queues entry,
   and "Clear AI Tags". SmolVLM stays for the face checks.
+- Remove the code behind them in the same change, with its tests: `BackgroundCaptionService`, `CaptionBackfill`,
+  `CaptionRepository`, `captionTiming`, the `vlmEnabled` and `captionTiming` settings, the `captions` background AI
+  job, the engine's `generate_tags` command and caption generation, and the tagging step of a scan.
+- Update the README and user manual.
 
 ### 6. Clear the old tags, once (proposed)
 - Back up the database, show what will go, and delete only after your yes: all current tags and descriptions (no tags
