@@ -243,6 +243,7 @@ Click the **Search** tab in the navigation bar. You'll see a filter sidebar on t
 The sidebar is organized into collapsible sections:
 
 - **Search:** Free-text search across file names and folders.
+- **Describe the photo:** Type what the photo shows and press Enter. Results come best match first; every other filter narrows them, and several chosen people must all be in the photo. It does not combine with the Compound Filter Builder. A saved album keeps the description, but cannot be sent to another program.
 - **Quality (Blur):** Filter by photo sharpness. Use the presets (**Sharp**, **Medium**, **Blurry**) or enter custom min/max blur scores.
 - **Date:** Filter by **Year** and/or **Month** dropdowns, or specify a custom date range with **From** and **To** fields.
 - **Camera:** Filter by camera model (populated from your library's EXIF data).
@@ -404,7 +405,7 @@ Click **"Manage Models"** in Settings for a transparent overview of your AI engi
 - **AI GPU Runtime (REQUIRED FOR GPU):** The core Torch/CUDA engine. Download this to move from CPU to GPU processing.
 - **Buffalo_L (InsightFace):** The model responsible for finding and identifying faces.
 - **SmolVLM-Instruct:** The model that checks uncertain face detections.
-- **SigLIP2 Search Model:** About 190 MB. Once downloaded, the app indexes your photos in the background for search by description ("Photo search index" on the Queues page). The search itself is not available yet.
+- **SigLIP2 Search Model:** About 790 MB. Needed for **Describe the photo** on the Search page. Once downloaded, the app indexes your photos in the background (\"Photo search index\" on the Queues page).
 - **Enhancement Models:** Models like `RealESRGAN` and `GFPGAN` for upscaling and restoration.
 
 Other Fine-Tuning controls:

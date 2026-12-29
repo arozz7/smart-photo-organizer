@@ -8,6 +8,12 @@ import FilterBuilder from '../components/FilterBuilder'
 import PhotoDetail from '../components/PhotoDetail'
 import type { PhotoFilter, SearchSort } from '../types/filterTypes'
 
+const PROBLEM_TEXT = {
+    'no-model': { title: 'The search model is not downloaded', text: 'Download the SigLIP2 Search Model under Settings, AI Models.' },
+    failed: { title: 'The description search failed', text: 'Try again. The log says what went wrong.' },
+    error: { title: 'The search failed', text: 'Try again. The log says what went wrong.' },
+}
+
 export default function Search() {
     const [searchParams, setSearchParams] = useSearchParams()
     const {
@@ -24,6 +30,9 @@ export default function Search() {
         setFilter,
         setCompoundFilter,
         setSort,
+        problem,
+        unindexed,
+        searchByDescription,
         loadMore,
         clearFilters,
         createSmartAlbum,
@@ -66,10 +75,11 @@ export default function Search() {
             chips.push({ key: 'compound', label: `Compound (${compoundFilter.groups.length} groups)` })
             return chips
         }
+        if (filter.description) chips.push({ key: 'description', label: `Looks like: ${filter.description}` })
         if (filter.search) chips.push({ key: 'search', label: `"${filter.search}"` })
         if (filter.folder) chips.push({ key: 'folder', label: `Folder: ${filter.folder.split('\\').pop() || filter.folder}` })
         if (filter.tag) chips.push({ key: 'tag', label: `Tag: ${filter.tag}` })
-        if (filter.people?.length) chips.push({ key: 'people', label: `Person` })
+        if (filter.people?.length) chips.push({ key: 'people', label: filter.people.map(id => metadata.people.find(p => p.id === id)?.name ?? 'Person').join(' and ') })
         if (filter.year) chips.push({ key: 'year', label: `Year: ${filter.year}` })
         if (filter.month) chips.push({ key: 'month', label: `Month: ${filter.month}` })
         if (filter.camera) chips.push({ key: 'camera', label: `Camera: ${filter.camera}` })
@@ -83,7 +93,7 @@ export default function Search() {
         if (filter.dateFrom) chips.push({ key: 'dateFrom', label: `From: ${filter.dateFrom}` })
         if (filter.dateTo) chips.push({ key: 'dateTo', label: `To: ${filter.dateTo}` })
         return chips
-    }, [filter, compoundFilter])
+    }, [filter, compoundFilter, metadata.people])
 
     const removeChip = (key: string) => {
         if (key === 'compound') {
@@ -92,7 +102,7 @@ export default function Search() {
         }
         const updated: PhotoFilter = { ...filter }
         const fieldMap: Record<string, keyof PhotoFilter> = {
-            search: 'search', folder: 'folder', tag: 'tag', people: 'people',
+            description: 'description', search: 'search', folder: 'folder', tag: 'tag', people: 'people',
             year: 'year', month: 'month', camera: 'camera', fileType: 'fileType',
             blurMin: 'blurScoreMin', blurMax: 'blurScoreMax', faces: 'hasFaces',
             frontal: 'frontalFacesOnly', unnamed: 'unnamedFacesOnly',
@@ -132,6 +142,7 @@ export default function Search() {
                 onLoadAlbum={applySmartAlbum}
                 onDeleteAlbum={deleteSmartAlbum}
                 onOpenCompound={() => setShowCompound(true)}
+                onDescriptionSearch={searchByDescription}
             />
 
             {/* Main area */}
@@ -139,7 +150,8 @@ export default function Search() {
                 {/* Top bar */}
                 <header className="h-12 border-b border-border flex items-center px-4 bg-surface-1/50 backdrop-blur shrink-0 gap-3">
                     <span className="text-sm text-text-secondary">
-                        {total > 0 ? `${total.toLocaleString()} results` : 'No results'}
+                        {/* A description ranks every photo the filters allow, so their number says nothing. */}
+                        {filter.description && total > 0 ? 'Best matches first' : total > 0 ? `${total.toLocaleString()} results` : 'No results'}
                     </span>
 
                     {/* Active chips */}
@@ -170,16 +182,25 @@ export default function Search() {
 
                     {/* Sort */}
                     <select
-                        value={sort}
+                        aria-label="Sort"
+                        value={filter.description ? 'best' : sort}
+                        disabled={!!filter.description}
                         onChange={e => setSort(e.target.value as SearchSort)}
                         className="bg-surface-2 text-text-primary text-xs rounded px-2 py-1 border border-border-strong focus:border-accent focus:outline-none"
                     >
+                        {filter.description && <option value="best">Best match</option>}
                         <option value="date_desc">Newest</option>
                         <option value="date_asc">Oldest</option>
                         <option value="name_asc">Name A-Z</option>
                         <option value="name_desc">Name Z-A</option>
                     </select>
                 </header>
+
+                {(unindexed > 0 && !problem) && (
+                    <p className="px-4 py-1 text-xs text-text-secondary border-b border-border">
+                        {unindexed.toLocaleString()} photos are not indexed yet and are not among these results.
+                    </p>
+                )}
 
                 {/* Photo grid */}
                 <div ref={containerRef} className="flex-1 overflow-hidden">
@@ -196,8 +217,8 @@ export default function Search() {
                     ) : photos.length === 0 && !loading ? (
                         <div className="flex items-center justify-center h-full text-text-tertiary">
                             <div className="text-center">
-                                <p className="text-lg mb-2">No photos found</p>
-                                <p className="text-sm">Adjust your filters or try a different search</p>
+                                <p className="text-lg mb-2">{problem ? PROBLEM_TEXT[problem].title : 'No photos found'}</p>
+                                <p className="text-sm">{problem ? PROBLEM_TEXT[problem].text : 'Adjust your filters or try a different search'}</p>
                             </div>
                         </div>
                     ) : (

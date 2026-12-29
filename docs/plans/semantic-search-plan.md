@@ -102,7 +102,7 @@ Each build phase is test first, with a change log in `aiChangeLog/` and README a
 
 Saving a text search as a smart album, "beach minus people" style queries, tags generated from embeddings.
 
-Order: 2 (text search), then 4, 5 and 6. Phase 3 can come at any point after 2.
+Order: 5 first (done), then 2 (done), then 4 and 6; 3 any time after 2.
 
 ## Phase 0 results
 

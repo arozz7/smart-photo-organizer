@@ -90,4 +90,10 @@ describe('Send to... path source (real database)', () => {
     it('returns null for an album that does not exist', () => {
         expect(createDbPhotoPathSource().pathsForSmartAlbum(12345)).toBeNull();
     });
+
+    it('gives nothing for an album with a description, which orders photos and does not choose them', () => {
+        const album = SmartAlbumRepository.create('Dogs', JSON.stringify({ compound: false, filter: { description: 'a dog' } }));
+
+        expect(createDbPhotoPathSource().pathsForSmartAlbum(album.id)).toBeNull();
+    });
 });

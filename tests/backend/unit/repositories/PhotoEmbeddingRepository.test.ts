@@ -54,6 +54,13 @@ describe('PhotoEmbeddingRepository', () => {
         expect(testDb.prepare('SELECT COUNT(*) AS n FROM photo_embeddings').get()).toEqual({ n: 0 });
     });
 
+    it('reads back the vectors of one model', () => {
+        PhotoEmbeddingRepository.save('m2', [{ photoId: 2, vector }]);
+        PhotoEmbeddingRepository.save('m1', [{ photoId: 1, vector }]);
+
+        expect([...PhotoEmbeddingRepository.vectors('m2')]).toEqual([{ photoId: 2, vector }]);
+    });
+
     it('counts what is left', () => {
         PhotoEmbeddingRepository.save('m2', [{ photoId: 2, vector }]);
 

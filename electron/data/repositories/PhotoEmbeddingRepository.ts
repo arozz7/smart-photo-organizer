@@ -34,6 +34,13 @@ export class PhotoEmbeddingRepository {
         return (getDB().prepare(`SELECT COUNT(*) AS n ${NEEDING}`).get(model) as { n: number }).n;
     }
 
+    /** Every stored vector of this model, one at a time: a large library's do not fit comfortably in memory twice. */
+    static vectors(model: string): Iterable<{ photoId: number; vector: Buffer }> {
+        return getDB()
+            .prepare('SELECT photo_id AS photoId, vector FROM photo_embeddings WHERE model = ?')
+            .iterate(model) as Iterable<{ photoId: number; vector: Buffer }>;
+    }
+
     /** Stores the vectors in one step, replacing any a photo had. A photo deleted meanwhile is left out. */
     static save(model: string, embeddings: PhotoEmbedding[]): void {
         const db = getDB();

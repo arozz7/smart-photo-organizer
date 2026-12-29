@@ -231,6 +231,14 @@ Open photos in the **ClearFrame** enhancer straight from the app. Only the **fil
 
 ---
 
+### 🔎 Search by Description
+
+On the **Search** page, type what a photo shows under **Describe the photo** ("birthday cake outdoors") and press Enter. Photos come best match first, without any tagging. The other filters narrow them down, and you can choose several people to get only photos that show all of them.
+
+Download the **SigLIP2 Search Model** under Settings, AI Models. Your photos are then indexed in the background ("Photo search index" on the Queues page); photos not indexed yet are not in the results. It runs on your computer, also without the AI runtime.
+
+---
+
 ### 📤 Blurry Photos Export
 
 Export low-quality face crops directly for external review or training datasets.

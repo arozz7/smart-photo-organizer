@@ -1,4 +1,6 @@
+import { z } from 'zod';
 import { ipcMain, shell } from 'electron';
+import { getSemanticSearchService } from '../core/services/search/semanticSearchDeps';
 import { PhotoRepository } from '../data/repositories/PhotoRepository';
 import { DuplicateGroupRepository } from '../data/repositories/DuplicateGroupRepository';
 import { FaceRepository } from '../data/repositories/FaceRepository';
@@ -15,6 +17,13 @@ import { getDB } from '../db';
 import { ConfigService } from '../core/services/ConfigService';
 import { getIgnoredFaceCleanupService } from '../core/services/IgnoredFaceCleanupDeps';
 import { backgroundCheckOptions } from '../core/services/BackgroundFaceIgnoreDeps';
+
+/** A request for photos that is a search by description: the words, the other filters and the page. */
+const describedSearchSchema = z.object({
+    filter: z.looseObject({ description: z.string().trim().min(1).max(300), people: z.array(z.number().int()).max(10).optional() }),
+    limit: z.number().int().min(1).max(200),
+    offset: z.number().int().min(0),
+});
 
 export function registerDBHandlers() {
     // --- METRICS & STATS ---
@@ -89,6 +98,11 @@ export function registerDBHandlers() {
     // --- PHOTOS ---
     ipcMain.handle('db:getPhotos', async (_, args) => {
         try {
+            // A description that does not validate is an error: the ordinary query would ignore it and show everything.
+            if (args?.filter?.description) {
+                const { filter, limit, offset } = describedSearchSchema.parse(args);
+                return await getSemanticSearchService().search(filter, limit, offset);
+            }
             return PhotoRepository.getPhotos(args.page, args.limit, args.sort, args.filter, args.offset);
         } catch (e) { return { photos: [], total: 0, error: String(e) }; }
     });
