@@ -26,8 +26,6 @@ const status = (): SystemStatus => ({
     },
 });
 const invoke = vi.fn();
-let settings: { vlmEnabled: boolean; captionTiming: string };
-let captionMode: string;
 /** The value shown beside a label. */
 const row = (label: string) => screen.getByText(label).parentElement!;
 
@@ -37,13 +35,9 @@ describe('SystemStatusCard', () => {
         ai.systemStatus = status();
         rebuildIndex.mockReset().mockResolvedValue({ success: true, count: 7 });
         showAlert.mockReset();
-        settings = { vlmEnabled: true, captionTiming: 'background' };
-        captionMode = 'away';
         invoke.mockReset();
         invoke.mockImplementation(async (channel: string) => {
             if (channel === 'app:getVersion') return '9.8.7';
-            if (channel === 'ai:getSettings') return settings;
-            if (channel === 'backgroundai:getSettings') return { success: true, settings: { mode: captionMode, awayMinutes: 5 } };
             return undefined;
         });
         (window as unknown as { ipcRenderer: unknown }).ipcRenderer = { invoke };
@@ -60,7 +54,6 @@ describe('SystemStatusCard', () => {
         // the card reports what every program is using, not only this one
         expect(row('Graphics memory')).toHaveTextContent('2.0 of 8.0 GB in use (all apps)');
         await waitFor(() => expect(row('App')).toHaveTextContent('v9.8.7'));
-        expect(row('Photo descriptions')).toHaveTextContent('When you are away');
     });
 
     it('warns when face detection is on the processor although a graphics card is available', () => {
@@ -84,20 +77,6 @@ describe('SystemStatusCard', () => {
         expect(row('Photo enhancement')).toHaveTextContent('✗ Could not load');
         expect(screen.getByText('No module named basicsr')).toBeInTheDocument();
         expect(row('Graphics memory')).toHaveTextContent('Shown once the graphics card is in use');
-    });
-
-    it.each([
-        [{ vlmEnabled: false, captionTiming: 'scan' }, 'away', 'Off'],
-        [{ vlmEnabled: true, captionTiming: 'scan' }, 'off', 'With each scan'],
-        [{ vlmEnabled: true, captionTiming: 'background' }, 'off', 'Off'],
-        [{ vlmEnabled: true, captionTiming: 'background' }, 'always', 'In the background'],
-    ])('says when photos are described (%o, background %s)', async (chosen, mode, text) => {
-        settings = chosen;
-        captionMode = mode;
-
-        render(<SystemStatusCard />);
-
-        await waitFor(() => expect(row('Photo descriptions')).toHaveTextContent(text));
     });
 
     it('rebuilds the search index and says how it went', async () => {

@@ -1,19 +1,13 @@
 /**
  * BackgroundAiCard
  *
- * A Settings card that says when one background job may use the GPU: the photo captions, or the face verification.
+ * A Settings card that says when one background job may use the GPU: the face verification.
  */
 
 import { useBackgroundAi, type BackgroundJob } from '../hooks/useBackgroundAi'
 import { RunModeControls } from './RunModeControls'
 
 const CARDS: Record<BackgroundJob, { title: string; description: string }> = {
-    captions: {
-        title: 'Captions and Smart Tags',
-        description:
-            'When the app writes photo descriptions and tags in the background. Uses the GPU and pauses for scans. ' +
-            'Smart Tags settings still decide whether captions are made at all.',
-    },
     faceCheck: {
         title: 'Face Verification',
         description:

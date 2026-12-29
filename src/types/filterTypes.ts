@@ -2,6 +2,8 @@
 export interface PhotoFilter {
   folder?: string;
   search?: string;
+  /** What the photo shows, in words: the results are ordered by how well they match it. */
+  description?: string;
   tag?: string;
   people?: number[];
   untagged?: 'untagged';

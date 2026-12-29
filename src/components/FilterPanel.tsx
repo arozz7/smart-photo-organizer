@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import SendToButton from './SendToButton'
+import DescriptionSearch from './search/DescriptionSearch'
+import PeopleFilter from './search/PeopleFilter'
 import type { PhotoFilter, FilterMetadata, SmartAlbum } from '../types/filterTypes'
 
 interface FilterPanelProps {
@@ -12,6 +14,7 @@ interface FilterPanelProps {
     onLoadAlbum: (album: SmartAlbum) => void
     onDeleteAlbum: (id: number) => void
     onOpenCompound: () => void
+    onDescriptionSearch: (description: string) => void
 }
 
 interface SectionProps {
@@ -147,6 +150,11 @@ function BlurPresets({ onSelect }: { onSelect: (min?: number, max?: number) => v
     )
 }
 
+/** A description orders photos rather than choosing them, so such an album has no set of photos to send. */
+function isDescriptionAlbum(album: SmartAlbum): boolean {
+    return album.filter_json.includes('"description":')
+}
+
 export default function FilterPanel({
     filter,
     metadata,
@@ -157,6 +165,7 @@ export default function FilterPanel({
     onLoadAlbum,
     onDeleteAlbum,
     onOpenCompound,
+    onDescriptionSearch,
 }: FilterPanelProps) {
     const [albumName, setAlbumName] = useState('')
     const [showSaveInput, setShowSaveInput] = useState(false)
@@ -196,6 +205,8 @@ export default function FilterPanel({
                     </button>
                 </div>
             </div>
+
+            <DescriptionSearch value={filter.description ?? ''} onSearch={onDescriptionSearch} />
 
             {/* Search */}
             <Section title="Search" defaultOpen>
@@ -365,16 +376,10 @@ export default function FilterPanel({
                     options={metadata.tags.map(t => ({ value: t.name, label: t.name }))}
                     onChange={v => update({ tag: v || undefined })}
                 />
-                <SelectField
-                    label="Person"
-                    value={filter.people?.[0] !== undefined ? String(filter.people[0]) : ''}
-                    options={metadata.people.map(p => ({
-                        value: String(p.id),
-                        label: `${p.name} (${p.face_count})`,
-                    }))}
-                    onChange={v => update({
-                        people: v ? [Number(v)] : undefined,
-                    })}
+                <PeopleFilter
+                    selected={filter.people ?? []}
+                    people={metadata.people}
+                    onChange={ids => update({ people: ids.length > 0 ? ids : undefined })}
                 />
             </Section>
 
@@ -404,7 +409,7 @@ export default function FilterPanel({
                                 >
                                     {album.name}
                                 </button>
-                                {album.id && <SendToButton compact source={{ kind: 'smartAlbum', albumId: album.id }} />}
+                                {album.id && !isDescriptionAlbum(album) && <SendToButton compact source={{ kind: 'smartAlbum', albumId: album.id }} />}
                                 <button
                                     onClick={() => album.id && onDeleteAlbum(album.id)}
                                     className="text-xs text-danger ml-2 shrink-0"

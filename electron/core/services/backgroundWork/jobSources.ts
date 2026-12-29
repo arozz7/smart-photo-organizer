@@ -36,11 +36,11 @@ export interface PolicyJobDeps {
     isBusyWithScan(): boolean;
     /** Items left, or null where counting is not cheap. */
     remaining(): number | null;
-    /** The feature's own switch (for example Smart Tags); false means the job is off whatever the mode. */
+    /** The feature's own switch ; false means the job is off whatever the mode. */
     featureOn(): boolean;
 }
 
-/** A job with its own "when may it use the GPU" choice (photo descriptions, the face check). */
+/** A job with its own "when may it use the GPU" choice (the face check). */
 export function policyJobSource(deps: PolicyJobDeps): JobSource {
     return {
         id: deps.id,
@@ -124,6 +124,35 @@ export function backlogSource(deps: BacklogJobDeps): JobSource {
                 id: deps.id, label: deps.label, enabled: true, remaining,
                 blocker: remaining !== 0 && deps.isBusyWithScan() ? 'scan' : null,
                 unableReason: null, lastProblem: null, setAside: null, controls: [],
+            };
+        },
+    };
+}
+
+export interface PhotoSearchJobDeps {
+    remaining(): number | null;
+    problem(): 'no-model' | 'failed' | null;
+    isBusyWithScan(): boolean;
+}
+
+/** Indexing photos for search by description, which downloading its model switches on. */
+export function photoSearchSource(deps: PhotoSearchJobDeps): JobSource {
+    const id = 'photo-search';
+    const label = 'Photo search index';
+    return {
+        id,
+        label,
+        read(): JobFacts {
+            const remaining = deps.remaining();
+            const problem = deps.problem();
+            return {
+                // Off until its model is downloaded: a feature nobody has asked for is not a warning.
+                id, label, enabled: problem !== 'no-model', remaining,
+                blocker: remaining !== 0 && deps.isBusyWithScan() ? 'scan' : null,
+                unableReason: null,
+                lastProblem: problem === 'failed' ? 'The last attempt failed; trying again shortly' : null,
+                setAside: null,
+                controls: [],
             };
         },
     };

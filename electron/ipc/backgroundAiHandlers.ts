@@ -10,7 +10,7 @@ const getSchema = z.object({ job }).strict();
 const modeSchema = setModeSchema.extend({ job });
 const awaySchema = setAwayMinutesSchema.extend({ job });
 
-/** The Settings cards that say when captions, and the face verification, may use the GPU (`backgroundai:*`). */
+/** The Settings cards that say when the face verification may use the GPU (`backgroundai:*`). */
 export function registerBackgroundAiHandlers() {
     /** Validates the request, applies the change to the job's policy and answers with the job's settings. */
     const handle = <T extends { job: z.infer<typeof job> }>(

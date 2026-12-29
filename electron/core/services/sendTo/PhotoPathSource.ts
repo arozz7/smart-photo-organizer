@@ -67,7 +67,8 @@ export class DbPhotoPathSource implements PhotoPathSource {
         if (!album) return null;
 
         const stored = this.parseFilter(album.filter_json);
-        if (!stored) return null;
+        // A description only orders photos; sending without it would send everything the other filters allow.
+        if (!stored || (stored.filter as { description?: unknown } | null)?.description) return null;
 
         const getPage = stored.compound ? this.deps.getCompoundPage : this.deps.getSimplePage;
         const rows: PhotoPathRow[] = [];

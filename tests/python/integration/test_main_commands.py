@@ -32,7 +32,6 @@ def test_ping_command(mocker):
     
     assert response["type"] == "pong"
     assert "aiMode" in response
-    assert "vlmEnabled" in response
 
 
 def test_ping_reports_a_real_ai_mode_even_before_any_photo_was_processed(mocker):
@@ -63,16 +62,12 @@ def test_analyze_image_mocked(mocker, mock_ai_modules):
     mock_detector.detect.return_value = [detected_face]
     mocker.patch('facelib.detector.FaceDetector', return_value=mock_detector)
 
-    # Mock VLM result
-    mocker.patch('facelib.vlm.generate_captions', return_value=("A photo", ["tag1", "tag2"]))
-
     cmd = {
         "type": "analyze_image",
         "payload": {
             "photoId": 123,
             "filePath": "dummy.jpg",
-            "scanMode": "FAST",
-            "enableVLM": True
+            "scanMode": "FAST"
         }
     }
 
@@ -83,12 +78,10 @@ def test_analyze_image_mocked(mocker, mock_ai_modules):
     assert response["scanMode"] == "FAST"
     assert len(response["faces"]) == 1
     assert response["faces"][0]["box"] == {'x': 2, 'y': 2, 'width': 56, 'height': 56}
-    assert response["tags"] == ["tag1", "tag2"]
-    assert response["description"] == "A photo"
+    assert "tags" not in response and "description" not in response
     assert (response["width"], response["height"]) == (100, 100)
     mock_detector.detect.assert_called_once()
     assert mock_detector.detect.call_args.kwargs.get('scan_mode', mock_detector.detect.call_args.args[-1]) == 'FAST'
-    assert response["description"] == "A photo"
 
 def test_analyze_image_with_advanced_config(mocker, mock_ai_modules):
     # Mock image loading

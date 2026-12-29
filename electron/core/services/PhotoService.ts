@@ -1,4 +1,3 @@
-import type { RequestOptions } from '../interfaces/IAIProvider';
 import { ConfigService } from './ConfigService';
 import { exiftoolTaskTimeoutMs } from './scannerSettings';
 import { PhotoIdentityService } from './PhotoIdentityService';
@@ -12,7 +11,6 @@ import { pythonProvider } from '../../infrastructure/PythonAIProvider';
 import { getLibraryPath } from '../../store'; // Config later
 import { isCameraRawExtension, isRawLikeExtension } from '../../utils/imageFormats';
 import { imageJobs } from '../../services/image/ImageJobTracker';
-import { PhotoRepository } from '../../data/repositories/PhotoRepository';
 import { PendingRescanRepository } from '../../data/repositories/PendingRescanRepository';
 import { RequestNotAnswered } from '../interfaces/RequestNotAnswered';
 import { replaceFile } from '../../infrastructure/atomicFile';
@@ -291,19 +289,6 @@ export class PhotoService {
     }
 
     // --- AI WRAPPERS ---
-    static async generateTags(photoId: number, filePath: string, requestOptions?: RequestOptions) {
-        const result = await pythonProvider.sendRequest('generate_tags', { photoId, filePath }, 60000, requestOptions);
-
-        if (result && !result.error && (result.description || result.tags)) {
-            // Together: a saved description means the photo is captioned, so the tags must be there with it.
-            PhotoRepository.saveCaption(photoId, result.description, result.tags);
-            const updates: string[] = [];
-            if (result.description) updates.push("Description saved");
-            if (result.tags) updates.push(`Tags saved: ${result.tags.length}`);
-            result.dbStatus = updates.join(", ");
-        }
-        return result;
-    }
 
     static async analyzeImage(options: any) {
         const { photoId, filePath, cleanRescan } = options;

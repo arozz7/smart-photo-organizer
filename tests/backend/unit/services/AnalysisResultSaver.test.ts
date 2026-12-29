@@ -55,12 +55,12 @@ describe('saving a photo analysis', () => {
     });
     afterEach(() => { testDb.close(); vi.restoreAllMocks(); vi.clearAllMocks(); });
 
-    it('saves the faces, the photo values, the tags and the successful scan together', async () => {
+    it('saves the faces, the photo values and the successful scan together, and no description or tags', async () => {
         await save(answer([detection(100, [1, 0])]));
 
         expect(faces()).toHaveLength(1);
-        expect(photo()).toEqual({ blur_score: 42, description: 'A garden', phash: 'abc', width: 4000 });
-        expect(tags()).toBe(1);
+        expect(photo()).toEqual({ blur_score: 42, description: null, phash: 'abc', width: 4000 });
+        expect(tags()).toBe(0);
         expect(history()).toEqual([{ status: 'success', error: null }]);
     });
 
@@ -82,7 +82,7 @@ describe('saving a photo analysis', () => {
     });
 
     it('saves none of it when one write fails, and records why', async () => {
-        testDb.exec(`CREATE TRIGGER fail_tags BEFORE INSERT ON photo_tags BEGIN SELECT RAISE(ABORT, 'disk full'); END`);
+        testDb.exec(`CREATE TRIGGER fail_values BEFORE UPDATE OF blur_score ON photos BEGIN SELECT RAISE(ABORT, 'disk full'); END`);
 
         await expect(save(answer([detection(100, [1, 0])]))).rejects.toBeInstanceOf(AnalysisNotSaved);
 

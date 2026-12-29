@@ -12,7 +12,6 @@ import numpy as np
 
 # Import shared modules
 import facelib.faces as faces
-import facelib.vlm as vlm
 import facelib.image_ops as image_ops
 
 logger = logging.getLogger('ai_engine.scan')
@@ -35,14 +34,13 @@ def analyze_image(payload, load_image_cv2_func, req_id=None):
         req_id: Request ID for response tracking
     
     Returns:
-        dict: Analysis result with faces, tags, metrics
+        dict: Analysis result with faces and metrics
     """
     t_start = time.time()
     
     photo_id = payload.get('photoId')
     file_path = payload.get('filePath')
     scan_mode = payload.get('scanMode', 'FAST')
-    enable_vlm = payload.get('enableVLM', False)
     orientation = payload.get('orientation', 1)  # Default 1 (Normal)
     config = payload.get('config', {})
     
@@ -55,7 +53,7 @@ def analyze_image(payload, load_image_cv2_func, req_id=None):
     
     metrics = {'load': 0, 'scan': 0, 'tag': 0, 'total': 0}
     
-    logger.debug(f"Analyzing {photo_id} (Mode: {scan_mode}, VLM: {enable_vlm}, Ori: {orientation})...")
+    logger.debug(f"Analyzing {photo_id} (Mode: {scan_mode}, Ori: {orientation})...")
     logger.info(f"[Config] Mode={scan_mode} | Thresh={det_thresh_standard}(Std)/{det_thresh_macro}(Mac) | NMS={nms_iou_thresh} | TTA={enable_tta} | LowRes={enable_macro_low_res}")
     
     # 1. Image Loading
@@ -149,20 +147,6 @@ def analyze_image(payload, load_image_cv2_func, req_id=None):
     metrics['scan'] = (time.time() - t_scan_start) * 1000
     logger.info(f"[Face] Analysis complete. Total unique faces: {len(scan_results)}")
     
-    # 3. VLM Tagging
-    t_tag_start = time.time()
-    tags_result = []
-    description_result = ""
-    
-    if enable_vlm:
-        try:
-            if not vlm.vlm_model: vlm.init_vlm()
-            if vlm.vlm_model:
-                 description_result, tags_result = vlm.generate_captions(file_path)
-        except Exception as e:
-            logger.error(f"Analysis (VLM) Error: {e}")
-    
-    metrics['tag'] = (time.time() - t_tag_start) * 1000
     metrics['total'] = (time.time() - t_start) * 1000
 
     # [Phase 107] Compute perceptual hash while image is already loaded
@@ -177,8 +161,6 @@ def analyze_image(payload, load_image_cv2_func, req_id=None):
         "type": "analysis_result",
         "photoId": photo_id,
         "faces": scan_results,
-        "tags": tags_result,
-        "description": description_result,
         "metrics": metrics,
         "scanMode": scan_mode,
         "globalBlurScore": float(global_blur),

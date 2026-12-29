@@ -27,7 +27,7 @@ const AI_CONFIG = {
         score_threshold_reject: 0.4,
         score_threshold_accept: 0.7
     },
-    vlm: { enabled: true, verification_threshold: 0.85 }
+    vlm: { verification_threshold: 0.85 }
 };
 
 function mockFiles(userConfig: object | null) {
@@ -51,12 +51,11 @@ describe('ConfigService precedence with ai-config.json', () => {
     });
 
     it('keeps the value the user saved over the one in ai-config.json', () => {
-        mockFiles({ aiSettings: { faceBlurThreshold: 30, vlmEnabled: false } });
+        mockFiles({ aiSettings: { faceBlurThreshold: 30 } });
 
         const settings = ConfigService.getSettings();
 
         expect(settings.aiSettings.faceBlurThreshold).toBe(30);
-        expect(settings.aiSettings.vlmEnabled).toBe(false);
     });
 
     it('keeps the advanced face values the user saved over ai-config.json', () => {
@@ -71,7 +70,6 @@ describe('ConfigService precedence with ai-config.json', () => {
         const settings = ConfigService.getSettings();
 
         expect(settings.aiSettings.faceBlurThreshold).toBe(15);
-        expect(settings.aiSettings.vlmEnabled).toBe(true);
     });
 
     it('does not turn the detection score score_threshold_confident into the match distance', () => {

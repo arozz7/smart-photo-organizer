@@ -362,31 +362,6 @@ describe('PhotoRepository', () => {
     });
 
     // ==========================================
-    // clearAITags
-    // ==========================================
-    describe('clearAITags', () => {
-        it('should remove only auto-sourced tags', () => {
-            // Arrange
-            const photoId = seedPhoto(db);
-            PhotoRepository.addTags(photoId, ['auto_tag']); // source = 'auto'
-
-            // Manually add a 'manual' tag
-            db.prepare('INSERT INTO tags (name) VALUES (?)').run('manual_tag');
-            const manualTagId = (db.prepare('SELECT id FROM tags WHERE name = ?').get('manual_tag') as any).id;
-            db.prepare('INSERT INTO photo_tags (photo_id, tag_id, source) VALUES (?, ?, ?)').run(photoId, manualTagId, 'manual');
-
-            // Act
-            const result = PhotoRepository.clearAITags();
-
-            // Assert
-            expect(result.success).toBe(true);
-            const tags = PhotoRepository.getTagsForPhoto(photoId);
-            expect(tags).toHaveLength(1);
-            expect(tags).toContain('manual_tag');
-        });
-    });
-
-    // ==========================================
     // getPhotosForTargetedScan
     // ==========================================
     describe('getPhotosForTargetedScan', () => {

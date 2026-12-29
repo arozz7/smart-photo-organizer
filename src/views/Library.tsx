@@ -493,7 +493,7 @@ export default function Library() {
                             <EmptyState
                                 icon={<SearchIcon className="w-12 h-12" />}
                                 title={`No results for "${filter.search}"`}
-                                description="Try different search terms. Smart Tags searches across AI-generated descriptions."
+                                description="Try different search terms. Search matches file names and folders."
                             />
                         ) : (filter.initial || Object.keys(filter).length === 0) ? (
                             <EmptyState

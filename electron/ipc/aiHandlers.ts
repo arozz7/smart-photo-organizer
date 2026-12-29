@@ -9,7 +9,6 @@ import { getDB, getDBLock } from '../db';
 import { FaceRepository } from '../data/repositories/FaceRepository';
 import { FaceService } from '../core/services/FaceService';
 import { ConfigService } from '../core/services/ConfigService';
-import { captionsRunInScan } from '../core/services/captionTiming';
 import { backgroundIdleGraceMs } from '../core/services/backgroundPolicy';
 import { AppStateRepository } from '../data/repositories/AppStateRepository';
 import { rebuildFaceIndexFromNamedFaces } from '../core/services/FaissIndexService';
@@ -81,8 +80,7 @@ export function registerAIHandlers() {
             // Debug & VLM logging
             logger.info(`[Main] Analyze Request ${photoId}`);
 
-            // Descriptions and tags take ~80% of a scan; unless set to run with the scan they follow in the background (BackgroundCaptionService).
-            return await PhotoService.analyzeImage({ photoId, filePath, ...rest, enableVLM: Boolean(rest.enableVLM) && captionsRunInScan(getAISettings()) });
+            return await PhotoService.analyzeImage({ photoId, filePath, ...rest });
         } catch (e) {
             const unfinished = unfinishedAnalysis(e);
             if (unfinished) return unfinished;
@@ -121,14 +119,6 @@ export function registerAIHandlers() {
         // Use FAST mode for simple blur score calc if not specified
         // Logic Update: Manual Rescan should clean up potential duplicate faces
         return await PhotoService.analyzeImage({ photoId, filePath, scanMode: 'FAST', cleanRescan: true, ...rest });
-    });
-
-    ipcMain.handle('ai:generateTags', async (_event, { photoId }) => {
-        const db = getDB();
-        const photo = db.prepare('SELECT file_path FROM photos WHERE id = ?').get(photoId) as any;
-        if (!photo) return { success: false, error: 'Photo not found' };
-
-        return await PhotoService.generateTags(photoId, photo.file_path);
     });
 
     ipcMain.handle('ai:getSettings', () => getAISettings());

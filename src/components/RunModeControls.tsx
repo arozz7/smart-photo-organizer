@@ -2,7 +2,7 @@
  * RunModeControls
  *
  * "When may this background work run?": the run mode and, for "only when I am away", how long without input counts as away.
- * Shared by the face check cards and the captions and verification card.
+ * Shared by the face check cards and the verification card.
  */
 
 import type { RunMode } from '../hooks/useFaceVisibility'

@@ -1,21 +1,17 @@
 import { useState } from 'react'
 import SettingsModal from '../SettingsModal';
 import SettingsSection from './SettingsSection';
-import type { AiProfile, CaptionTiming } from '../../hooks/useAiSettings';
+import type { AiProfile } from '../../hooks/useAiSettings';
 
 interface AiPerformanceSectionProps {
     aiProfile: AiProfile
-    vlmEnabled: boolean
-    captionTiming: CaptionTiming
     backgroundDuringScan: boolean
     onProfileChange: (profile: AiProfile) => void
-    onVlmToggle: () => void
-    onCaptionTimingChange: (timing: CaptionTiming) => void
     onBackgroundDuringScanChange: (enabled: boolean) => void
 }
 
-/** AI Performance Profile: model profile, Smart Tags (VLM), background tasks and the advanced model configuration dialog. */
-export default function AiPerformanceSection({ aiProfile, vlmEnabled, captionTiming, backgroundDuringScan, onProfileChange, onVlmToggle, onCaptionTimingChange, onBackgroundDuringScanChange }: AiPerformanceSectionProps) {
+/** AI Performance Profile: model profile, background tasks and the advanced model configuration dialog. */
+export default function AiPerformanceSection({ aiProfile, backgroundDuringScan, onProfileChange, onBackgroundDuringScanChange }: AiPerformanceSectionProps) {
     const [showSettingsModal, setShowSettingsModal] = useState(false);
 
     return (
@@ -51,56 +47,11 @@ export default function AiPerformanceSection({ aiProfile, vlmEnabled, captionTim
                         </ul>
                     </div>
 
-                    {/* Smart Tags Toggle (Added for visibility) */}
-                    <div className="flex items-center justify-between pt-4 border-t border-border">
-                        <div className="flex flex-col gap-1">
-                            <h4 className="font-medium text-text-primary">Smart Tags (VLM)</h4>
-                            <p className="text-sm text-text-secondary">
-                                Use AI (SmolVLM) to describe photos and generate search tags.
-                            </p>
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <span className={`text-xs font-bold ${vlmEnabled ? 'text-success' : 'text-text-tertiary'}`}>
-                                {vlmEnabled ? 'ENABLED' : 'DISABLED'}
-                            </span>
-                            <button
-                                onClick={onVlmToggle}
-                                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 focus:ring-offset-gray-900 ${vlmEnabled ? 'bg-accent' : 'bg-surface-2'
-                                    }`}
-                            >
-                                <span
-                                    className={`inline-block h-4 w-4 transform rounded-full bg-text-primary transition-transform ${vlmEnabled ? 'translate-x-6' : 'translate-x-1'
-                                        }`}
-                                />
-                            </button>
-                        </div>
-                    </div>
-
-                    {vlmEnabled && (
-                        <div className="flex justify-between items-center gap-4 flex-wrap">
-                            <div>
-                                <h4 className="font-medium text-text-primary">Descriptions and tags</h4>
-                                <p className="text-sm text-text-secondary mt-1">
-                                    In the background they follow the face scan when nothing else is working, so scanning is about four times faster. While scanning, each photo waits for its description.
-                                </p>
-                            </div>
-                            <select
-                                aria-label="When to make descriptions and tags"
-                                className="bg-surface-2 text-text-primary text-sm px-3 py-2 rounded focus:ring-1 focus:ring-accent outline-none border border-border-strong"
-                                value={captionTiming}
-                                onChange={(e) => onCaptionTimingChange(e.target.value as CaptionTiming)}
-                            >
-                                <option value="background">In the background (faster scans)</option>
-                                <option value="scan">While scanning</option>
-                            </select>
-                        </div>
-                    )}
-
                     <div className="flex items-center justify-between gap-4 pt-4 border-t border-border">
                         <div>
                             <h4 className="font-medium text-text-primary">Background tasks while scanning</h4>
                             <p className="text-sm text-text-secondary mt-1">
-                                Face checks, grouping and descriptions normally wait until the face scan is done, so scanning runs at full speed. Turn this on to run them at the same time (the scan gets slower).
+                                Face checks and grouping normally wait until the face scan is done, so scanning runs at full speed. Turn this on to run them at the same time (the scan gets slower).
                             </p>
                         </div>
                         <input

@@ -19,14 +19,12 @@ async function saveMergedAiSettings(patch: Record<string, unknown>) {
 }
 
 /**
- * AI settings shown on the Settings screen: model profile, Smart Tags (VLM) and era generation.
+ * AI settings shown on the Settings screen: model profile and era generation.
  * Loads them once and saves each change merged with whatever is already stored.
  */
 export function useAiSettings() {
     const { showConfirm } = useAlert();
     const [aiProfile, setAiProfile] = useState<AiProfile>('balanced');
-    const [vlmEnabled, setVlmEnabled] = useState(false);
-    const [captionTiming, setCaptionTiming] = useState<CaptionTiming>('background');
     const [backgroundDuringScan, setBackgroundDuringScan] = useState(false);
     const [eraConfig, setEraConfig] = useState<EraConfig>({ minFaces: 50, mergeThreshold: 0.75 });
 
@@ -35,8 +33,6 @@ export function useAiSettings() {
         window.ipcRenderer.invoke('ai:getSettings').then((settings: any) => {
             if (settings) {
                 if (settings.aiProfile) setAiProfile(settings.aiProfile);
-                if (settings.vlmEnabled !== undefined) setVlmEnabled(settings.vlmEnabled);
-                if (settings.captionTiming) setCaptionTiming(settings.captionTiming);
                 if (settings.backgroundDuringScan !== undefined) setBackgroundDuringScan(Boolean(settings.backgroundDuringScan));
                 setEraConfig({
                     minFaces: settings.minFacesForEra ?? 50,
@@ -58,25 +54,6 @@ export function useAiSettings() {
         });
     }
 
-    const toggleVlm = async () => {
-        const newState = !vlmEnabled;
-        setVlmEnabled(newState);
-        await saveMergedAiSettings({ vlmEnabled: newState });
-
-        showConfirm({
-            title: 'Reload Required',
-            description: `You have ${newState ? 'Enabled' : 'Disabled'} Smart Tags. Please reload the application to apply this change.`,
-            confirmLabel: 'Reload Now',
-            onConfirm: () => window.location.reload()
-        });
-    }
-
-    // Read by the main process for every photo, so no reload is needed.
-    const changeCaptionTiming = async (timing: CaptionTiming) => {
-        setCaptionTiming(timing);
-        await saveMergedAiSettings({ captionTiming: timing });
-    }
-
     // The main process applies it at once when it is saved, so no reload is needed.
     const changeBackgroundDuringScan = async (enabled: boolean) => {
         setBackgroundDuringScan(enabled);
@@ -93,5 +70,5 @@ export function useAiSettings() {
         await saveMergedAiSettings({ minFacesForEra: value });
     }
 
-    return { aiProfile, vlmEnabled, captionTiming, backgroundDuringScan, eraConfig, changeProfile, toggleVlm, changeCaptionTiming, changeBackgroundDuringScan, changeEraMergeThreshold, changeEraMinFaces }
+    return { aiProfile, backgroundDuringScan, eraConfig, changeProfile, changeBackgroundDuringScan, changeEraMergeThreshold, changeEraMinFaces }
 }

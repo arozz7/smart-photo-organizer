@@ -54,7 +54,7 @@ import Settings from '../../../../src/views/Settings';
 
 type Invoke = (channel: string, ...args: unknown[]) => Promise<unknown>;
 
-const AI_SETTINGS = { aiProfile: 'high', vlmEnabled: true, minFacesForEra: 120, eraMergeThreshold: 1.1, other: 'kept' };
+const AI_SETTINGS = { aiProfile: 'high', minFacesForEra: 120, eraMergeThreshold: 1.1, other: 'kept' };
 
 function installIpc(overrides: Record<string, (...args: unknown[]) => unknown> = {}) {
     const calls: Array<{ channel: string; args: unknown[] }> = [];
@@ -109,8 +109,6 @@ describe('Settings view', () => {
 
         await waitFor(() => expect(screen.getByText('D:\\Library')).toBeInTheDocument());
         expect((screen.getByLabelText('AI model profile') as HTMLSelectElement).value).toBe('high');
-        expect((screen.getByLabelText('When to make descriptions and tags') as HTMLSelectElement).value).toBe('background');
-        expect(screen.getByText('ENABLED')).toBeInTheDocument();
         expect(screen.getByText('1.10')).toBeInTheDocument();
         expect(screen.getByText('120')).toBeInTheDocument();
         expect((screen.getByDisplayValue('C:\\Tools\\prs.exe') as HTMLInputElement).readOnly).toBe(true);
@@ -130,18 +128,6 @@ describe('Settings view', () => {
         await waitFor(() => expect(showConfirm).toHaveBeenCalledWith(expect.objectContaining({ title: 'Reload Required', confirmLabel: 'Reload Now' })));
     });
 
-    it('saves when descriptions and tags are made, merged with the current settings, with no reload', async () => {
-        const calls = installIpc();
-        render(<Settings />);
-        await waitFor(() => expect(screen.getByText('D:\\Library')).toBeInTheDocument());
-
-        fireEvent.change(screen.getByLabelText('When to make descriptions and tags'), { target: { value: 'scan' } });
-
-        await waitFor(() => expect(callsTo(calls, 'ai:saveSettings')).toHaveLength(1));
-        expect(callsTo(calls, 'ai:saveSettings')[0].args[0]).toEqual({ ...AI_SETTINGS, captionTiming: 'scan' });
-        expect(showConfirm).not.toHaveBeenCalled();
-    });
-
     it('saves "run background tasks while scanning", merged with the current settings, with no reload', async () => {
         const calls = installIpc();
         render(<Settings />);
@@ -152,20 +138,6 @@ describe('Settings view', () => {
         await waitFor(() => expect(callsTo(calls, 'ai:saveSettings')).toHaveLength(1));
         expect(callsTo(calls, 'ai:saveSettings')[0].args[0]).toEqual({ ...AI_SETTINGS, backgroundDuringScan: true });
         expect(showConfirm).not.toHaveBeenCalled();
-    });
-
-    it('toggles Smart Tags, saves it merged and offers a reload', async () => {
-        const calls = installIpc();
-        render(<Settings />);
-        await waitFor(() => expect(screen.getByText('ENABLED')).toBeInTheDocument());
-
-        const toggle = screen.getByText('ENABLED').nextElementSibling as HTMLElement;
-        fireEvent.click(toggle);
-
-        await waitFor(() => expect(callsTo(calls, 'ai:saveSettings')).toHaveLength(1));
-        expect(callsTo(calls, 'ai:saveSettings')[0].args[0]).toEqual({ ...AI_SETTINGS, vlmEnabled: false });
-        expect(screen.getByText('DISABLED')).toBeInTheDocument();
-        await waitFor(() => expect(showConfirm).toHaveBeenCalledWith(expect.objectContaining({ title: 'Reload Required' })));
     });
 
     it('saves a changed era merge threshold and minimum faces, merged with current settings', async () => {
@@ -197,45 +169,6 @@ describe('Settings view', () => {
         fireEvent.change(strength, { target: { value: '0.7' } });
 
         expect(updateSmartIgnoreSettings).toHaveBeenCalledWith({ aiSuggestionThreshold: 0.7 });
-    });
-
-    it('asks for confirmation before clearing AI tags, then reports success', async () => {
-        const calls = installIpc({ 'db:clearAITags': () => ({ success: true }) });
-        render(<Settings />);
-
-        fireEvent.click(screen.getByRole('button', { name: 'Clear Tags' }));
-
-        expect(showConfirm).toHaveBeenCalledWith(expect.objectContaining({ title: 'Clear AI Tags', variant: 'danger' }));
-        expect(callsTo(calls, 'db:clearAITags')).toHaveLength(0);
-
-        await showConfirm.mock.calls[0][0].onConfirm();
-
-        expect(callsTo(calls, 'db:clearAITags')).toHaveLength(1);
-        await waitFor(() => expect(screen.getByText('Successfully cleared all AI tags.')).toBeInTheDocument());
-    });
-
-    it('shows the failure message when clearing AI tags fails', async () => {
-        installIpc({ 'db:clearAITags': () => ({ success: false, error: 'locked' }) });
-        render(<Settings />);
-
-        fireEvent.click(screen.getByRole('button', { name: 'Clear Tags' }));
-        await showConfirm.mock.calls[0][0].onConfirm();
-
-        await waitFor(() => expect(screen.getByText('Failed to clear tags: locked')).toBeInTheDocument());
-    });
-
-    it('runs tag cleanup only after confirmation and reports the counts', async () => {
-        const calls = installIpc({ 'db:cleanupTags': () => ({ success: true, deletedCount: 4, mergedCount: 9 }) });
-        render(<Settings />);
-
-        fireEvent.click(screen.getByRole('button', { name: 'Cleanup Tags' }));
-        expect(callsTo(calls, 'db:cleanupTags')).toHaveLength(0);
-        expect(showConfirm).toHaveBeenCalledWith(expect.objectContaining({ title: 'Cleanup Tags', variant: 'danger' }));
-
-        await showConfirm.mock.calls[0][0].onConfirm();
-
-        expect(callsTo(calls, 'db:cleanupTags')).toHaveLength(1);
-        expect(showAlert).toHaveBeenCalledWith(expect.objectContaining({ title: 'Cleanup Complete', description: expect.stringContaining('Tags Deleted: 4') }));
     });
 
     it('removes duplicate faces only after confirmation', async () => {
@@ -312,22 +245,6 @@ describe('Settings view', () => {
         await waitFor(() => expect(window.ipcRenderer.invoke).toBeDefined());
 
         expect(showConfirm).not.toHaveBeenCalled();
-    });
-
-    // A library move has its own blocking modal; it must not touch the Clear Tags busy state.
-    it('keeps Clear Tags available after a failed library move', async () => {
-        installIpc({
-            'dialog:openDirectory': () => 'E:\\NewLibrary',
-            'settings:moveLibrary': () => ({ success: false, error: 'disk full' }),
-        });
-        render(<Settings />);
-
-        fireEvent.click(screen.getByRole('button', { name: 'Move Library' }));
-        await waitFor(() => expect(showConfirm).toHaveBeenCalled());
-        await showConfirm.mock.calls[0][0].onConfirm();
-
-        await waitFor(() => expect(showAlert).toHaveBeenCalledWith(expect.objectContaining({ title: 'Move Failed' })));
-        expect(screen.getByRole('button', { name: 'Clear Tags' })).toBeEnabled();
     });
 
     it('stores the chosen Photo Repair Shop executable', async () => {

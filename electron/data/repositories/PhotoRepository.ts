@@ -2,6 +2,7 @@ import path from 'node:path';
 import { promises as fs } from 'node:fs';
 import { getDB } from '../../db';
 import type { CompoundFilter, FilterCondition } from '../../types/filterTypes';
+import { buildPhotoWhere } from './photoFilterSql';
 
 export interface BlurryPhotoRow {
     id: number;
@@ -32,89 +33,8 @@ export class PhotoRepository {
             case 'name_desc': orderBy = 'file_path DESC'; break;
         }
 
-        const params: any[] = [];
-        const conditions: string[] = [];
-
-        if (filter.folder) {
-            conditions.push('file_path LIKE ?');
-            params.push(`${filter.folder}%`);
-        }
-        if (filter.search) {
-            conditions.push('file_path LIKE ?');
-            params.push(`%${filter.search}%`);
-        }
-        if (filter.tag) {
-            conditions.push('id IN (SELECT photo_id FROM photo_tags pt JOIN tags t ON pt.tag_id = t.id WHERE t.name = ?)');
-            params.push(filter.tag);
-        }
-        if (filter.people && filter.people.length > 0) {
-            const personId = filter.people[0];
-            conditions.push('id IN (SELECT photo_id FROM faces WHERE person_id = ?)');
-            params.push(personId);
-        }
-        if (filter.untagged === 'untagged') {
-            conditions.push('id IN (SELECT photo_id FROM faces WHERE person_id IS NULL)');
-        }
-
-        // --- Extended filters (Phase: Advanced Filtering) ---
-        // Photo sharpness (photos.blur_score via Variance of Laplacian): higher = sharper
-        if (filter.blurScoreMin !== undefined) {
-            conditions.push('blur_score IS NOT NULL AND blur_score >= ?');
-            params.push(filter.blurScoreMin);
-        }
-        if (filter.blurScoreMax !== undefined) {
-            conditions.push('blur_score IS NOT NULL AND blur_score <= ?');
-            params.push(filter.blurScoreMax);
-        }
-        if (filter.dateFrom) {
-            conditions.push('date_taken >= ?');
-            params.push(filter.dateFrom);
-        }
-        if (filter.dateTo) {
-            conditions.push('date_taken <= ?');
-            params.push(filter.dateTo);
-        }
-        if (filter.year !== undefined) {
-            conditions.push("strftime('%Y', date_taken) = ?");
-            params.push(String(filter.year));
-        }
-        if (filter.month !== undefined) {
-            conditions.push("strftime('%m', date_taken) = ?");
-            params.push(String(filter.month).padStart(2, '0'));
-        }
-        if (filter.camera) {
-            conditions.push("json_extract(metadata_json, '$.Model') = ?");
-            params.push(filter.camera);
-        }
-        if (filter.fileType) {
-            PhotoRepository.ensureFunctions(db);
-            conditions.push('EXTNAME(file_path) = ?');
-            params.push(filter.fileType.toLowerCase());
-        }
-        if (filter.hasFaces === true) {
-            conditions.push('id IN (SELECT DISTINCT photo_id FROM faces WHERE is_ignored = 0)');
-        } else if (filter.hasFaces === false) {
-            conditions.push('id NOT IN (SELECT DISTINCT photo_id FROM faces WHERE is_ignored = 0)');
-        }
-        if (filter.faceQualityMin !== undefined) {
-            conditions.push('id IN (SELECT DISTINCT photo_id FROM faces WHERE face_quality >= ? AND is_ignored = 0)');
-            params.push(filter.faceQualityMin);
-        }
-        if (filter.frontalFacesOnly) {
-            conditions.push('id IN (SELECT DISTINCT photo_id FROM faces WHERE ABS(pose_yaw) < 30 AND ABS(pose_pitch) < 30 AND is_ignored = 0)');
-        }
-        if (filter.unnamedFacesOnly) {
-            conditions.push('id IN (SELECT DISTINCT photo_id FROM faces WHERE person_id IS NULL AND is_ignored = 0)');
-        }
-        if (filter.confidenceTier) {
-            conditions.push('id IN (SELECT DISTINCT photo_id FROM faces WHERE confidence_tier = ? AND is_ignored = 0)');
-            params.push(filter.confidenceTier);
-        }
-
-        let whereClause = '';
-        if (conditions.length > 0) {
-            whereClause = ' WHERE ' + conditions.join(' AND ');
-        }
+        const { whereClause, params } = buildPhotoWhere(filter);
+        if (filter.fileType) PhotoRepository.ensureFunctions(db);
 
         try {
             const query = `SELECT * FROM photos${whereClause} ORDER BY ${orderBy} LIMIT ? OFFSET ?`;
@@ -127,6 +47,23 @@ export class PhotoRepository {
         } catch (e) {
             throw new Error(`PhotoRepository.getPhotos failed: ${String(e)}`);
         }
+    }
+
+    /** The ids of every photo the filter matches, for ranking them by something SQL cannot order by. */
+    static getPhotoIds(filter: any = {}): number[] {
+        const db = getDB();
+        const { whereClause, params } = buildPhotoWhere(filter);
+        if (filter.fileType) PhotoRepository.ensureFunctions(db);
+        return (db.prepare(`SELECT id FROM photos${whereClause}`).all(...params) as { id: number }[]).map(row => row.id);
+    }
+
+    /** Rows of the given photos, in the order given. */
+    static getPhotosByIds(ids: number[]): any[] {
+        const rows = getDB()
+            .prepare('SELECT * FROM photos WHERE id IN (SELECT value FROM json_each(?))')
+            .all(JSON.stringify(ids)) as { id: number }[];
+        const byId = new Map(rows.map(row => [row.id, row]));
+        return ids.flatMap(id => byId.get(id) ?? []);
     }
 
     static getLibraryStats() {
@@ -234,12 +171,6 @@ export class PhotoRepository {
     }
 
     /** Saves a photo's description and tags in one step. */
-    static saveCaption(photoId: number, description: string | undefined, tags: string[] | undefined) {
-        getDB().transaction(() => {
-            if (description) this.updatePhoto(photoId, { description });
-            if (tags) this.addTags(photoId, tags);
-        })();
-    }
 
     static getPhotosNeedingSha256(limit: number): { id: number; file_path: string }[] {
         return getDB().prepare(`
@@ -518,88 +449,6 @@ export class PhotoRepository {
             }
         });
         transaction();
-    }
-
-    static cleanupTags() {
-        console.log('[PhotoRepository] Starting cleanupTags...');
-        const db = getDB();
-        let deletedCount = 0;
-        let mergedCount = 0;
-
-        const transaction = db.transaction(() => {
-            // 1. Get all tags
-            const allTags = db.prepare('SELECT id, name FROM tags').all() as { id: number, name: string }[];
-
-            const insertTag = db.prepare('INSERT OR IGNORE INTO tags (name) VALUES (?)');
-            const getTagId = db.prepare('SELECT id FROM tags WHERE name = ?');
-            const linkTag = db.prepare('INSERT OR IGNORE INTO photo_tags (photo_id, tag_id, source) VALUES (?, ?, ?)');
-            const getPhotoIds = db.prepare('SELECT photo_id FROM photo_tags WHERE tag_id = ?');
-            const deleteTag = db.prepare('DELETE FROM tags WHERE id = ?');
-            const deleteLink = db.prepare('DELETE FROM photo_tags WHERE tag_id = ?');
-
-            for (const tag of allTags) {
-                // Normalize: lowercase, remove punctuation (keep alphanumeric), split by spaces
-                // Regex: remove anything that is NOT letter, number or space
-                // Then split by space > filter empty
-                const cleanName = tag.name.toLowerCase().replace(/[^a-z0-9\s]/g, '').trim();
-                const parts = cleanName.split(/\s+/).filter(p => p.length > 0);
-
-                // Conditions to change:
-                // 1. Name changed (case, punctuation)
-                // 2. Split into multiple
-                // 3. Merging with existing (e.g. "Cat" -> "cat" exists)
-
-                const needsUpdate = tag.name !== cleanName || parts.length > 1;
-
-                if (needsUpdate) {
-                    const photoIds = getPhotoIds.all(tag.id) as { photo_id: number }[];
-
-                    if (photoIds.length > 0) {
-                        for (const part of parts) {
-                            // Ensure new tag exists
-                            insertTag.run(part);
-                            const newTagId = getTagId.get(part) as { id: number };
-
-                            // Relink photos
-                            for (const p of photoIds) {
-                                linkTag.run(p.photo_id, newTagId.id, 'auto');
-                            }
-                        }
-                        mergedCount += photoIds.length;
-                    }
-
-                    // Delete old tag (cascade should handle links, but we can be explicit)
-                    deleteLink.run(tag.id);
-                    deleteTag.run(tag.id);
-                    deletedCount++;
-                }
-            }
-
-            // Final sweep: delete any tags with no photos
-            const finalSweep = db.prepare('DELETE FROM tags WHERE id NOT IN (SELECT DISTINCT tag_id FROM photo_tags)').run();
-            deletedCount += finalSweep.changes;
-        });
-
-        try {
-            transaction();
-            return { success: true, deletedCount, mergedCount };
-        } catch (e: any) {
-            return { success: false, error: e.message };
-        }
-    }
-    static clearAITags() {
-        const db = getDB();
-        try {
-            const transaction = db.transaction(() => {
-                db.prepare("DELETE FROM photo_tags WHERE source = 'auto'").run();
-                // Clean up orphan tags
-                db.prepare("DELETE FROM tags WHERE id NOT IN (SELECT DISTINCT tag_id FROM photo_tags)").run();
-            });
-            transaction();
-            return { success: true };
-        } catch (e: any) {
-            return { success: false, error: e.message };
-        }
     }
 
     static factoryReset() {

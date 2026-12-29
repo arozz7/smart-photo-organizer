@@ -10,12 +10,8 @@ import AiPerformanceSection from '../../../../src/components/settings/AiPerforma
 
 const baseProps = {
     aiProfile: 'high' as const,
-    vlmEnabled: true,
-    captionTiming: 'background' as const,
     backgroundDuringScan: false,
     onProfileChange: vi.fn(),
-    onVlmToggle: vi.fn(),
-    onCaptionTimingChange: vi.fn(),
     onBackgroundDuringScanChange: vi.fn(),
 };
 
@@ -41,35 +37,5 @@ describe('AiPerformanceSection: background tasks while scanning', () => {
         expect(onBackgroundDuringScanChange).toHaveBeenCalledWith(true);
     });
 
-    it('is offered whether or not Smart Tags are on (face checks and grouping are background tasks too)', () => {
-        render(<AiPerformanceSection {...baseProps} vlmEnabled={false} />);
-
-        expect(screen.getByLabelText('Run background tasks while scanning')).toBeTruthy();
-    });
 });
 
-describe('AiPerformanceSection: when descriptions and tags are made', () => {
-    it('offers "in the background" (the default) and "while scanning" when Smart Tags are on', () => {
-        render(<AiPerformanceSection {...baseProps} />);
-
-        const select = screen.getByLabelText('When to make descriptions and tags') as HTMLSelectElement;
-
-        expect(select.value).toBe('background');
-        expect(Array.from(select.options).map(option => option.value)).toEqual(['background', 'scan']);
-    });
-
-    it('reports the choice', () => {
-        const onCaptionTimingChange = vi.fn();
-        render(<AiPerformanceSection {...baseProps} onCaptionTimingChange={onCaptionTimingChange} />);
-
-        fireEvent.change(screen.getByLabelText('When to make descriptions and tags'), { target: { value: 'scan' } });
-
-        expect(onCaptionTimingChange).toHaveBeenCalledWith('scan');
-    });
-
-    it('hides the choice while Smart Tags are off (there is nothing to time)', () => {
-        render(<AiPerformanceSection {...baseProps} vlmEnabled={false} />);
-
-        expect(screen.queryByLabelText('When to make descriptions and tags')).toBeNull();
-    });
-});

@@ -1,11 +1,12 @@
 import { AppStateRepository } from '../../../data/repositories/AppStateRepository';
-import { CaptionRepository } from '../../../data/repositories/CaptionRepository';
+import { PhotoEmbeddingRepository } from '../../../data/repositories/PhotoEmbeddingRepository';
+import type { BackgroundEmbeddingService } from '../BackgroundEmbeddingService';
+import { SEARCH_MODEL } from '../searchModel';
 import { FaceRepository } from '../../../data/repositories/FaceRepository';
 import { AssignedVisibilityRepository } from '../../../data/repositories/AssignedVisibilityRepository';
 import { PictureRepository } from '../../../data/repositories/PictureRepository';
 import { VisibilityRepository } from '../../../data/repositories/VisibilityRepository';
 import { PhotoIdentityRepository } from '../../../data/repositories/PhotoIdentityRepository';
-import { getAISettings } from '../../../store';
 import logger from '../../../logger';
 import type { BackgroundBucketingService } from '../BackgroundBucketingService';
 import type { BackgroundDuplicateCheckerService } from '../BackgroundDuplicateCheckerService';
@@ -14,11 +15,10 @@ import type { BackgroundPropagationService } from '../BackgroundPropagationServi
 import type { FaceVisibilityService, VisibilityCounts } from '../FaceVisibilityService';
 import type { RematchService } from '../RematchService';
 import { getBackgroundAiPolicy } from '../BackgroundAiPolicyDeps';
-import { captionsRunInBackground } from '../captionTiming';
 import { NOTHING_TO_GROUP } from '../groupingStatus';
 import { BackgroundWorkService } from './BackgroundWorkService';
 import { cachedValue, createHeavyGate } from './cachedValue';
-import { backlogSource, type CheckStatus, groupingSource, periodicSource, policyJobSource, rematchSource, visibilitySource } from './jobSources';
+import { backlogSource, type CheckStatus, groupingSource, periodicSource, photoSearchSource, policyJobSource, rematchSource, visibilitySource } from './jobSources';
 
 /**
  * The counts below take 0.1 to 1 second each on a large library (about 4 seconds together), on the thread that serves the window.
@@ -35,6 +35,7 @@ export interface BackgroundServices {
     propagation: BackgroundPropagationService;
     duplicates: BackgroundDuplicateCheckerService;
     searchIndex: BackgroundFaissSyncService;
+    photoSearch: BackgroundEmbeddingService;
     faceVisibility: FaceVisibilityService;
     pictureCheck: FaceVisibilityService;
     assignedVisibility: FaceVisibilityService;
@@ -43,7 +44,6 @@ export interface BackgroundServices {
 
 /** The Queues page's list of background jobs, built from the app's real services (the glue; the parts are tested on their own). */
 export function createBackgroundWork(services: BackgroundServices): BackgroundWorkService {
-    const captions = getBackgroundAiPolicy('captions');
     const faceCheck = getBackgroundAiPolicy('faceCheck');
     const gate = createHeavyGate(HEAVY_READ_GAP_MS);
     const heavy = <T>(read: () => T) => cachedValue(read, COUNT_MAX_AGE_MS, Date.now, gate);
@@ -71,17 +71,14 @@ export function createBackgroundWork(services: BackgroundServices): BackgroundWo
             featureOn: () => true,
         }),
         groupingSource(() => services.grouping()?.getStatus() ?? NOTHING_TO_GROUP),
-        policyJobSource({
-            id: 'captions', label: 'Photo descriptions and tags',
-            mode: () => captions.getSettings().mode,
-            isHeldForAway: () => captions.isHeld(),
-            isBusyWithScan,
-            remaining: heavy(() => CaptionRepository.countPhotosNeedingCaption()),
-            featureOn: () => captionsRunInBackground(getAISettings()),
-        }),
         visibilitySource('face-visibility', 'Face visibility check', faceVisibilityStatus),
         visibilitySource('assigned-visibility', 'Visibility check of named faces', assignedVisibilityStatus),
         visibilitySource('picture-check', 'Picture check', pictureCheckStatus),
+        photoSearchSource({
+            remaining: heavy(() => PhotoEmbeddingRepository.countPhotosNeedingEmbedding(SEARCH_MODEL)),
+            problem: () => services.photoSearch.problem,
+            isBusyWithScan,
+        }),
         rematchSource(() => services.rematch.getProgress()),
         periodicSource({
             id: 'duplicates', label: 'Duplicate check',

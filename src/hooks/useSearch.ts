@@ -14,6 +14,11 @@ export interface SearchHook {
     sort: SearchSort
     metadata: FilterMetadata
     smartAlbums: SmartAlbum[]
+    /** Why a description search gave nothing, or 'error' when any search failed. */
+    problem: 'no-model' | 'failed' | 'error' | null
+    /** Photos the filters allow that a description search cannot rank yet. */
+    unindexed: number
+    searchByDescription: (description: string) => void
     setFilter: (filter: PhotoFilter) => void
     setCompoundFilter: (filter: CompoundFilter | null) => void
     setSort: (sort: SearchSort) => void
@@ -44,83 +49,85 @@ export function useSearch(): SearchHook {
     const [loading, setLoading] = useState(false)
     const [hasMore, setHasMore] = useState(false)
     const [filter, setFilter] = useState<PhotoFilter>(emptyFilter)
-    const [compoundFilter, setCompoundFilter] = useState<CompoundFilter | null>(null)
+    const [compoundFilter, setCompound] = useState<CompoundFilter | null>(null)
     const [sort, setSort] = useState<SearchSort>('date_desc')
     const [metadata, setMetadata] = useState<FilterMetadata>(emptyMetadata)
     const [smartAlbums, setSmartAlbums] = useState<SmartAlbum[]>([])
+    const [problem, setProblem] = useState<SearchHook['problem']>(null)
+    const [unindexed, setUnindexed] = useState(0)
     const loadingRef = useRef(false)
+    /** The number of the latest search: answers to earlier ones are dropped. */
+    const latest = useRef(0)
+
+    // A description and a compound filter do not combine: choosing one drops the other.
+    const setCompoundFilter = useCallback((next: CompoundFilter | null) => {
+        setCompound(next)
+        if (next) setFilter(emptyFilter)
+    }, [])
+
+    const searchByDescription = useCallback((description: string) => {
+        setCompound(null)
+        setFilter(({ description: _previous, ...rest }) => description ? { ...rest, description } : rest)
+    }, [])
+
+    const request = useCallback((offset: number): Promise<any> => compoundFilter
+        // Compound filters use a dedicated search channel
+        // @ts-ignore
+        ? window.ipcRenderer.invoke('db:searchPhotos', { compound: true, filter: compoundFilter, page: 1, limit: PAGE_SIZE, sort, offset })
+        // @ts-ignore
+        : window.ipcRenderer.invoke('db:getPhotos', { page: 1, limit: PAGE_SIZE, sort, filter, offset }),
+    [filter, compoundFilter, sort])
 
     const search = useCallback(async () => {
-        if (loadingRef.current) return
+        const mine = ++latest.current
         loadingRef.current = true
         setLoading(true)
+        // What is shown belongs to the previous search.
+        setPhotos([])
+        setTotal(0)
+        setHasMore(false)
+        setProblem(null)
+        setUnindexed(0)
+        let result: any
         try {
-            let result: any
-
-            if (compoundFilter) {
-                // Compound filters use dedicated search channel
-                // @ts-ignore
-                result = await window.ipcRenderer.invoke('db:searchPhotos', {
-                    compound: true, filter: compoundFilter, page: 1, limit: PAGE_SIZE, sort, offset: 0,
-                })
-            } else {
-                // Simple filters use existing db:getPhotos channel (always available)
-                // @ts-ignore
-                result = await window.ipcRenderer.invoke('db:getPhotos', {
-                    page: 1, limit: PAGE_SIZE, sort, filter, offset: 0,
-                })
-            }
-
-            const fetched = result?.photos || []
-            setPhotos(fetched)
-            setTotal(result?.total || 0)
-            setHasMore(fetched.length < (result?.total || 0))
+            result = await request(0)
         } catch (e) {
-            console.error('[useSearch] Search failed:', e)
-            setPhotos([])
-            setTotal(0)
-            setHasMore(false)
-        } finally {
-            setLoading(false)
-            loadingRef.current = false
+            result = { error: String(e) }
         }
-    }, [filter, compoundFilter, sort])
+        if (mine !== latest.current) return
+        const fetched = result?.photos || []
+        setPhotos(fetched)
+        setTotal(result?.total || 0)
+        setHasMore(fetched.length < (result?.total || 0))
+        setUnindexed(result?.unindexed || 0)
+        setProblem(result?.problem ?? (result?.error ? 'error' : null))
+        setLoading(false)
+        loadingRef.current = false
+    }, [request])
 
     const loadMore = useCallback(async () => {
         if (loadingRef.current || !hasMore) return
+        const mine = latest.current
         loadingRef.current = true
         setLoading(true)
+        let result: any
         try {
-            const offset = photos.length
-            let result: any
-
-            if (compoundFilter) {
-                // @ts-ignore
-                result = await window.ipcRenderer.invoke('db:searchPhotos', {
-                    compound: true, filter: compoundFilter, page: 1, limit: PAGE_SIZE, sort, offset,
-                })
-            } else {
-                // @ts-ignore
-                result = await window.ipcRenderer.invoke('db:getPhotos', {
-                    page: 1, limit: PAGE_SIZE, sort, filter, offset,
-                })
-            }
-
-            const fetched = result?.photos || []
-            setPhotos(prev => [...prev, ...fetched])
-            setHasMore(photos.length + fetched.length < (result?.total || 0))
+            result = await request(photos.length)
         } catch (e) {
             console.error('[useSearch] Load more failed:', e)
-        } finally {
-            setLoading(false)
-            loadingRef.current = false
         }
-    }, [filter, compoundFilter, sort, photos.length, hasMore])
+        if (mine !== latest.current) return
+        const fetched = result?.photos || []
+        setPhotos(prev => [...prev, ...fetched])
+        setHasMore(fetched.length > 0 && photos.length + fetched.length < (result?.total || 0))
+        setLoading(false)
+        loadingRef.current = false
+    }, [request, photos.length, hasMore])
 
     const clearFilters = useCallback(() => {
         setFilter(emptyFilter)
         setCompoundFilter(null)
-    }, [])
+    }, [setCompoundFilter])
 
     const loadMetadata = useCallback(async () => {
         try {
@@ -210,7 +217,7 @@ export function useSearch(): SearchHook {
         } catch (e) {
             console.error('Failed to parse smart album filter', e)
         }
-    }, [])
+    }, [setCompoundFilter])
 
     // Search when filter or sort changes (only if filters are active)
     useEffect(() => {
@@ -219,9 +226,14 @@ export function useSearch(): SearchHook {
             search()
         } else {
             // No filters — reset to empty (landing state)
+            latest.current++
+            loadingRef.current = false
+            setLoading(false)
             setPhotos([])
             setTotal(0)
             setHasMore(false)
+            setProblem(null)
+            setUnindexed(0)
         }
     }, [filter, compoundFilter, sort, search])
 
@@ -247,6 +259,9 @@ export function useSearch(): SearchHook {
         setFilter,
         setCompoundFilter,
         setSort,
+        problem,
+        unindexed,
+        searchByDescription,
         search,
         loadMore,
         clearFilters,

@@ -1,6 +1,6 @@
 /**
  * Decides when a request is written to the Python engine. The engine reads one command at a time, in the order it receives them, and cannot be
- * interrupted. Background work (captions, face checks, grouping batches) therefore kept the engine busy and a request the user was waiting for
+ * interrupted. Background work (face checks, grouping batches, search indexing) therefore kept the engine busy and a request the user was waiting for
  * (opening a page, the AI status) stood in line behind it: 47 seconds in the log of 2026-11-26.
  *
  * Two lanes:

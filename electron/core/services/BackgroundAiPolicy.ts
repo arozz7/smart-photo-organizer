@@ -1,7 +1,7 @@
 import { DEFAULT_AWAY_MINUTES, DEFAULT_MODE, MAX_AWAY_MINUTES, MIN_AWAY_MINUTES, RUN_MODES, type RunMode } from './FaceVisibilityService';
 
 /** The background jobs that each have their own "when may it use the GPU" choice. */
-export const BACKGROUND_JOBS = ['captions', 'faceCheck'] as const;
+export const BACKGROUND_JOBS = ['faceCheck'] as const;
 export type BackgroundJob = (typeof BACKGROUND_JOBS)[number];
 
 export interface BackgroundAiKeys {
@@ -9,9 +9,10 @@ export interface BackgroundAiKeys {
     awayMinutes: string;
 }
 
-/** The caption choice keeps the names of the single choice both jobs once shared. */
+/** The names of the single choice all background AI once shared: the face check starts from it. */
+const SHARED_KEYS: BackgroundAiKeys = { mode: 'background_ai_mode', awayMinutes: 'background_ai_away_minutes' };
+
 const KEYS: Record<BackgroundJob, BackgroundAiKeys> = {
-    captions: { mode: 'background_ai_mode', awayMinutes: 'background_ai_away_minutes' },
     faceCheck: { mode: 'face_check_mode', awayMinutes: 'face_check_away_minutes' },
 };
 
@@ -33,13 +34,13 @@ export interface BackgroundAiHold {
 }
 
 /**
- * When may one background job (photo captions, or the face verification) use the GPU: never, only while the user is away
+ * When may one background job (the face verification) use the GPU: never, only while the user is away
  * (the default, like the face checks), or whenever no scan or AI work is running.
  */
 export class BackgroundAiPolicy implements BackgroundAiHold {
     constructor(
         private readonly deps: BackgroundAiPolicyDeps,
-        private readonly keys: BackgroundAiKeys = KEYS.captions,
+        private readonly keys: BackgroundAiKeys = KEYS.faceCheck,
     ) {}
 
     getSettings(): BackgroundAiSettings {
@@ -73,16 +74,14 @@ export class BackgroundAiPolicy implements BackgroundAiHold {
 }
 
 /**
- * One policy per job. The first time, the face check starts from the choice the two jobs shared, and saves it as its own,
- * so a later change to captions cannot switch the face check on.
+ * One policy per job. The first time, the face check starts from the shared choice and saves it as its own.
  */
 export function createBackgroundAiPolicies(deps: BackgroundAiPolicyDeps): Record<BackgroundJob, BackgroundAiPolicy> {
-    const captions = new BackgroundAiPolicy(deps, KEYS.captions);
     const faceCheck = new BackgroundAiPolicy(deps, KEYS.faceCheck);
-    const shared = captions.getSettings();
+    const shared = new BackgroundAiPolicy(deps, SHARED_KEYS).getSettings();
     if (deps.readFlag(KEYS.faceCheck.mode) === null) faceCheck.setMode(shared.mode);
     if (deps.readFlag(KEYS.faceCheck.awayMinutes) === null) faceCheck.setAwayMinutes(shared.awayMinutes);
-    return { captions, faceCheck };
+    return { faceCheck };
 }
 
 function isAwayMinutes(value: number): boolean {
