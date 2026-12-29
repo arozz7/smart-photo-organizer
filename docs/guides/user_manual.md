@@ -405,6 +405,7 @@ Click **"Manage Models"** in Settings for a transparent overview of your AI engi
 - **AI GPU Runtime (REQUIRED FOR GPU):** The core Torch/CUDA engine. Download this to move from CPU to GPU processing.
 - **Buffalo_L (InsightFace):** The model responsible for finding and identifying faces.
 - **SmolVLM-Instruct:** The model that "reads" your photos and generates tags and descriptions.
+- **SigLIP2 Search Model:** About 190 MB. Once downloaded, the app indexes your photos in the background for search by description ("Photo search index" on the Queues page). The search itself is not available yet.
 - **Enhancement Models:** Models like `RealESRGAN` and `GFPGAN` for upscaling and restoration.
 
 Other Fine-Tuning controls:

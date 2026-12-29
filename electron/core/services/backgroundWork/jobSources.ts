@@ -129,6 +129,34 @@ export function backlogSource(deps: BacklogJobDeps): JobSource {
     };
 }
 
+export interface PhotoSearchJobDeps {
+    remaining(): number | null;
+    problem(): 'no-model' | 'failed' | null;
+    isBusyWithScan(): boolean;
+}
+
+/** Indexing photos for search by description. It cannot start until its model has been downloaded. */
+export function photoSearchSource(deps: PhotoSearchJobDeps): JobSource {
+    const id = 'photo-search';
+    const label = 'Photo search index';
+    return {
+        id,
+        label,
+        read(): JobFacts {
+            const remaining = deps.remaining();
+            const problem = deps.problem();
+            return {
+                id, label, enabled: true, remaining,
+                blocker: remaining !== 0 && deps.isBusyWithScan() ? 'scan' : null,
+                unableReason: problem === 'no-model' ? 'Download the SigLIP2 Search Model in Settings > Manage Models' : null,
+                lastProblem: problem === 'failed' ? 'The last attempt failed; trying again shortly' : null,
+                setAside: null,
+                controls: [],
+            };
+        },
+    };
+}
+
 export interface PeriodicJobDeps {
     id: string;
     label: string;
